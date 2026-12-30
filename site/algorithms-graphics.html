@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On the graphics card · godot-gogomotion</title>
+<meta name="description" content="The same formulas in a shader, for thousands of bodies at once. The curves once more, A whole body, A wave, Fading without sorting, Smoke, Another look, wiped across: film, chart, law and a sentence to change.">
+<meta name="theme-color" content="#0A0B0D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23555b63' d='M0 14h10v10H0z'/%3E%3Cpath fill='%23959ca4' d='M7 8h12v12H7z'/%3E%3Cpath fill='%23ee7a17' d='M17 12h15v15H17z'/%3E%3C/svg%3E">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="stylesheet" href="site.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">To the content</a>
+<div class="top"><div class="page"><a class="mark" href="index.html"><i>godot-</i>gogomotion</a>
+<nav aria-label="Pages"><a href="algorithms.html" aria-current=page>Algorithms</a><a href="contact.html">Ready-made pieces</a><a href="index.html#start">Get started</a></nav>
+<div class="tools"><div class="speed" role="group" aria-label="Speed of all films"><span>Speed</span><button data-speed="1" aria-pressed="true">1</button><button data-speed="0.25" aria-pressed="false" aria-label="A quarter">¼</button><button data-speed="0.1" aria-pressed="false" aria-label="A tenth">⅒</button></div><button class="theme" aria-pressed="false" aria-label="Light theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.4a6.6 6.6 0 0 1 0 13.2z" fill="currentColor"/></svg></button><a class="hub" href="https://github.com/styk-tv/godot-gogomotion" aria-label="The source on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a></div></div></div>
+<main id="main">
+<div class="page catalog"><nav class="rail" aria-label="Algorithms"><a href="algorithms.html">All sixty</a><a href="algorithms-curves.html">Ten curves</a><a href="algorithms-moves.html">Twelve ways to move a body</a><a href="algorithms-contact.html">Meeting the world</a><a href="algorithms-time.html">Time</a><a href="algorithms-values.html">Values</a><a href="algorithms-pose.html">How a body is held</a><a href="algorithms-camera.html">The camera</a><a href="algorithms-thrown.html">Rings, dust, sparks, debris</a><a href="algorithms-graphics.html" class="here" aria-current="page">On the graphics card</a><ol><li><a href="#G1"><span>G1</span>The curves once more</a></li><li><a href="#G2"><span>G2</span>A whole body</a></li><li><a href="#G3"><span>G3</span>A wave</a></li><li><a href="#G4"><span>G4</span>Fading without sorting</a></li><li><a href="#G5"><span>G5</span>Smoke</a></li><li><a href="#G6"><span>G6</span>Another look, wiped across</a></li></ol><a href="algorithms-ticks.html">Between two ticks</a><a href="algorithms-scale.html">At scale</a></nav>
+<div><section class="family"><header class="intro"><h1>On the graphics card</h1><p class="lead">The same formulas in a shader, for thousands of bodies at once.</p></header><div class="words"><p>These six run only on the graphics card, so their films come from Godot and there is nothing to change here. What the tests measured, they measured in the finished picture, point by point.</p><p class="small"><a href="algorithms.html#read">How to read a plate</a></p></div><ol class="jump"><li><a href="#G1"><span>G1</span>The curves once more</a></li><li><a href="#G2"><span>G2</span>A whole body</a></li><li><a href="#G3"><span>G3</span>A wave</a></li><li><a href="#G4"><span>G4</span>Fading without sorting</a></li><li><a href="#G5"><span>G5</span>Smoke</a></li><li><a href="#G6"><span>G6</span>Another look, wiped across</a></li></ol>
+<article class="entry" id="G1" data-plate>
+<header><h3><a href="#G1"><span class="no">G1</span>The curves once more</a></h3><span class="syntax">share()</span></header>
+<p class="line">A thousand bodies, each with a curve of its own, and the processor has nothing to do.</p>
+<p class="kind"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 0h5.500v5.500H0zM7.500 0H13v5.500H7.500zM0 7.500h5.500V13H0zM7.500 7.500H13V13H7.500z" fill="currentColor"/></svg><span><b>Graphics card</b> · within 0.002 of the processor’s</span></p>
+<div class="bench"><div><div class="plate full"><div class="film"><video data-src="plates/G1.mp4" data-poster="plates/G1.jpg" muted loop playsinline preload="none" aria-label="Film: The curves once more"></video></div><canvas aria-hidden="true"></canvas><span class="hud"></span></div>
+<div class="play"><button class="run" aria-label="Pause"></button><input type="range" min="0" max="1000" value="0" aria-label="Time"></div><div class="charts"></div></div><div class="side"><h4>The sentence</h4><div class="editor"><pre aria-hidden="false"><span class="w-id">demo</span><span class="w-id">.</span><span class="w-id">wave</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">hit</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">+</span> <span class="w-amount">2.4u</span> <span class="w-curve">kick</span><span class="w-curve">(</span><span class="w-curve">1.4hz</span><span class="w-curve">,</span> <span class="w-curve">0.3</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">up</span><span class="w-sign">,</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">stretch</span> <span class="w-amount">*</span> <span class="w-amount">0.7</span> <span class="w-curve">decay</span><span class="w-curve">(</span><span class="w-curve">200ms</span><span class="w-curve">)</span></pre></div>
+<div class="law"><h4>The law</h4><math><msub><mi>share</mi><mi>GPU</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>share</mi><mi>CPU</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>±</mo><mn>0.002</mn></math><p>nine of the ten curves, <code>fall</code> is not among them</p></div></div></div>
+<div class="facts3"><div class="how"><h4>How it works</h4><p>The processor only writes down what happened to whom and when: twelve numbers for each body. The sentences lie in a second picture. For every corner of every body the shader looks up both, works out the age and puts the corner where it belongs.</p></div>
+<div><h4>Godot does this part</h4><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_multimesh.html">MultiMesh</a> <span>one mesh, drawn thousands of times</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_shadermaterial.html#class-shadermaterial-method-set-shader-parameter">set_shader_parameter</a> <small>ShaderMaterial</small><span>hands over the clock</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_imagetexture.html#class-imagetexture-method-update">update</a> <small>ImageTexture</small><span>hands over the events</span></li></ul></div>
+<div></div></div>
+
+<div class="more"><details><summary>The code: crowd.gdshader, line 46</summary><pre>float share(int kind, float t, float a, float b, float seed) {
+	if (t &lt; 0.0) return 0.0;
+	float s = clamp(t / max(b, 0.00001), 0.0, 1.0);
+	float w = TURN * a, wd = w * sqrt(max(0.0, 1.0 - b * b));
+	switch (kind) {
+		case 1: return pow(s, a);
+		case 2: return 1.0 - pow(1.0 - s, a);
+		case 3: return s &lt; 0.5 ? 0.5 * pow(2.0 * s, a) : 1.0 - 0.5 * pow(2.0 - 2.0 * s, a);
+		case 4: return 1.0 - exp(-t / a);
+		case 5: return b &gt; 0.9999 ? creep(t, w, b) : 1.0 - exp(-b * w * t) * (cos(wd * t) + b * w / wd * sin(wd * t));
+		case 6: return exp(-t / a);
+		case 7: {
+			if (b &gt; 0.9999) return push(t, w, b);
+			float peak = atan(sqrt(1.0 - b * b), b) / wd;</pre></details></div>
+</article>
+<article class="entry" id="G2" data-plate>
+<header><h3><a href="#G2"><span class="no">G2</span>A whole body</a></h3><span class="syntax">crowd body</span></header>
+<p class="line">Position, stretch, spin and lean, put together in the same order as for a single body.</p>
+<p class="kind"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 0h5.500v5.500H0zM7.500 0H13v5.500H7.500zM0 7.500h5.500V13H0zM7.500 7.500H13V13H7.500z" fill="currentColor"/></svg><span><b>Graphics card</b> · outline within half a picture point</span></p>
+<div class="bench"><div><div class="plate full"><div class="film"><video data-src="plates/G2.mp4" data-poster="plates/G2.jpg" muted loop playsinline preload="none" aria-label="Film: A whole body"></video></div><canvas aria-hidden="true"></canvas><span class="hud"></span></div>
+<div class="play"><button class="run" aria-label="Pause"></button><input type="range" min="0" max="1000" value="0" aria-label="Time"></div><div class="charts"></div></div><div class="side"><h4>The sentence</h4><div class="editor"><pre aria-hidden="false"><span class="w-id">demo</span><span class="w-id">.</span><span class="w-id">tumble</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">hit</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">+</span> <span class="w-amount">1.6u</span> <span class="w-curve">kick</span><span class="w-curve">(</span><span class="w-curve">1.5hz</span><span class="w-curve">,</span> <span class="w-curve">0.4</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">up</span><span class="w-sign">,</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">spin</span> <span class="w-amount">+</span> <span class="w-amount">180deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">600ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">stretch</span> <span class="w-amount">*</span> <span class="w-amount">1.5</span> <span class="w-curve">decay</span><span class="w-curve">(</span><span class="w-curve">250ms</span><span class="w-curve">)</span></pre></div>
+<div class="law"><h4>The law</h4><math><mi>M</mi><mo>=</mo><mi>T</mi><mo>·</mo><mi>R</mi><mo stretchy="false">(</mo><mi>yaw</mi><mo>,</mo><mi>roll</mi><mo>,</mo><mi>lean</mi><mo>+</mo><mi>spin</mi><mo stretchy="false">)</mo><mo>·</mo><mi>S</mi><mo stretchy="false">(</mo><mi>s</mi><mo>,</mo><mfrac><mn>1</mn><mi>s</mi></mfrac><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></math><math><mi>corner</mi><mo>'</mo><mo>=</mo><mi>M</mi><mo>·</mo><mi>corner</mi></math><p>first scaled, then turned, then moved</p></div></div></div>
+<div class="facts3"><div class="how"><h4>How it works</h4><p>The test puts one crowd body in front of the camera and an ordinary one beside it, plays the same sentence and compares the outlines in twelve pictures. They differ by less than half a point.</p></div>
+<div><h4>Godot does this part</h4><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_multimeshinstance3d.html">MultiMeshInstance3D</a> <span>draws the crowd in one call</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_multimesh.html#class-multimesh-method-set-instance-transform">set_instance_transform</a> <small>MultiMesh</small><span>where each one stands</span></li></ul></div>
+<div></div></div>
+
+<div class="more"><details><summary>The code: crowd.gdshader, line 101</summary><pre>void vertex() {
+	int at = INSTANCE_ID * 3;
+	vec4 newest = texelFetch(bodies, ivec2(at % WIDE, at / WIDE), 0);
+	vec4 older = texelFetch(bodies, ivec2(at % WIDE + 1, at / WIDE), 0);
+	vec4 own = texelFetch(bodies, ivec2(at % WIDE + 2, at / WIDE), 0);
+	vec2 varied = mix(vec2(vary.x), vec2(vary.y), vec2(dice(own.w), dice(own.w + 31.7)));
+	vec3 pos = vec3(0.0);
+	float v[7] = float[7](1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
+	answer(older, own.w, varied, pos, v);
+	answer(newest, own.w, varied, pos, v);
+	float s = max(0.05, v[0]);
+	vec3 scale = own.xyz * (upright ? vec3(1.0 / sqrt(s), s, 1.0 / sqrt(s)) : vec3(s, 1.0 / s, 1.0));
+	float lean = radians(-v[1] - v[2]), roll = radians(v[3]), yaw = radians(v[4]);
+	mat3 turn = mat3(vec3(cos(yaw), 0.0, -sin(yaw)), vec3(0.0, 1.0, 0.0), vec3(sin(yaw), 0.0, cos(yaw)))
+		* mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(roll), sin(roll)), vec3(0.0, -sin(roll), cos(roll)))
+		* mat3(vec3(cos(lean), sin(lean), 0.0), vec3(-sin(lean), cos(lean), 0.0), vec3(0.0, 0.0, 1.0));</pre></details></div>
+</article>
+<article class="entry" id="G3" data-plate>
+<header><h3><a href="#G3"><span class="no">G3</span>A wave</a></h3><span class="syntax">send_from</span></header>
+<p class="line">One hit in the middle. Everybody hears it when it reaches them, and is pushed away from it.</p>
+<p class="kind"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 0h5.500v5.500H0zM7.500 0H13v5.500H7.500zM0 7.500h5.500V13H0zM7.500 7.500H13V13H7.500z" fill="currentColor"/></svg><span><b>Graphics card</b> · exact</span></p>
+<div class="bench"><div><div class="plate full"><div class="film"><video data-src="plates/G3.mp4" data-poster="plates/G3.jpg" muted loop playsinline preload="none" aria-label="Film: A wave"></video></div><canvas aria-hidden="true"></canvas><span class="hud"></span></div>
+<div class="play"><button class="run" aria-label="Pause"></button><input type="range" min="0" max="1000" value="0" aria-label="Time"></div><div class="charts"></div></div><div class="side"><h4>The sentence</h4><div class="editor"><pre aria-hidden="false"><span class="w-id">demo</span><span class="w-id">.</span><span class="w-id">shove</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">hit</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">+</span> <span class="w-amount">1.8u</span> <span class="w-curve">kick</span><span class="w-curve">(</span><span class="w-curve">1.3hz</span><span class="w-curve">,</span> <span class="w-curve">0.35</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">hit</span> <span class="w-only">by</span> <span class="w-only">strength</span><span class="w-sign">,</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">+</span> <span class="w-amount">50deg</span> <span class="w-curve">kick</span><span class="w-curve">(</span><span class="w-curve">1.3hz</span><span class="w-curve">,</span> <span class="w-curve">0.35</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">flash</span> <span class="w-amount">=</span> <span class="w-amount">1</span> <span class="w-curve">decay</span><span class="w-curve">(</span><span class="w-curve">160ms</span><span class="w-curve">)</span></pre></div>
+<div class="law"><h4>The law</h4><math><msub><mi>t</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" lspace="0" rspace="0">|</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><mi>p</mi><mo stretchy="false" lspace="0" rspace="0">|</mo></mrow><mi>speed</mi></mfrac></math><math><msub><mi>strength</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mo stretchy="false" lspace="0" rspace="0">|</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><mi>p</mi><mo stretchy="false" lspace="0" rspace="0">|</mo></mrow><mi>reach</mi></mfrac></math><p><i>p</i> where it happened · <i>p<sub>i</sub></i> where the body stands</p></div></div></div>
+<div class="facts3"><div class="how"><h4>How it works</h4><p>Each body gets its own start, which may lie in the future: the shader waits for it. For ten thousand bodies the processor works once, when the event is sent, and then not at all.</p></div>
+<div><h4>Godot does this part</h4><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_vector3.html#class-vector3-method-length">length</a> <small>Vector3</small><span>how far away</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_multimesh.html#class-multimesh-method-get-instance-transform">get_instance_transform</a> <small>MultiMesh</small><span>where each one stands</span></li></ul></div>
+<div></div></div>
+
+<div class="more"><details><summary>The code: feel_crowd.gd, line 141</summary><pre>func send_from(event: String, at: Vector3, speed: float, reach: float) -&gt; void:
+	for i in multimesh.instance_count:
+		var place := multimesh.get_instance_transform(i)
+		var gap := place.origin - at
+		var far := gap.length()
+		if far &lt; reach:
+			var way := gap * place.basis<span class="c"> # seen from the body</span>
+			send(event, i, 1.0 - far / reach, -far / speed, atan2(-way.z, way.x))</pre></details></div>
+</article>
+<article class="entry" id="G4" data-plate>
+<header><h3><a href="#G4"><span class="no">G4</span>Fading without sorting</a></h3><span class="syntax">alpha</span></header>
+<p class="line">Glass is expensive: it has to be drawn from back to front. A sieve is not.</p>
+<p class="kind"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 0h5.500v5.500H0zM7.500 0H13v5.500H7.500zM0 7.500h5.500V13H0zM7.500 7.500H13V13H7.500z" fill="currentColor"/></svg><span><b>Graphics card</b> · draws exactly 25, 50 and 75 % of the points</span></p>
+<div class="bench"><div><div class="plate full"><div class="film"><video data-src="plates/G4.mp4" data-poster="plates/G4.jpg" muted loop playsinline preload="none" aria-label="Film: Fading without sorting"></video></div><canvas aria-hidden="true"></canvas><span class="hud"></span></div>
+<div class="play"><button class="run" aria-label="Pause"></button><input type="range" min="0" max="1000" value="0" aria-label="Time"></div><div class="charts"></div></div><div class="side"><h4>The sentence</h4><div class="editor"><pre aria-hidden="false"><span class="w-id">demo</span><span class="w-id">.</span><span class="w-id">fade</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">hit</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">alpha</span> <span class="w-amount">=</span> <span class="w-amount">0.12</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">900ms</span><span class="w-curve">)</span></pre></div>
+<div class="law"><h4>The law</h4><math><mi>α</mi><mo>&lt;</mo><mi>pattern</mi><mo stretchy="false">(</mo><mi>x</mi><mo>mod</mo><mn>4</mn><mo>,</mo><mi>y</mi><mo>mod</mo><mn>4</mn><mo stretchy="false">)</mo></math><p>then the point is left out; the pattern has 4 × 4 thresholds</p></div></div></div>
+<div class="facts3"><div class="how"><h4>How it works</h4><p>Every point is either drawn or not, by a pattern of sixteen thresholds. From a distance the eye mixes them. Nothing has to be sorted, and bodies may stand in each other.</p></div>
+<div><h4>Godot does this part</h4><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_shadermaterial.html">ShaderMaterial</a> <span>discard in the fragment function</span></li></ul></div>
+<div></div></div>
+
+<div class="more"><details><summary>The code: crowd.gdshader, line 122</summary><pre>	paint = COLOR.rgb;
+	shown = vec2(clamp(v[5], 0.0, 1.0), clamp(v[6], 0.0, 1.0));
+}
+
+void fragment() {
+	int m[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+	ivec2 p = ivec2(FRAGCOORD.xy) % 4;
+	if (shown.y &lt; 0.996 &amp;&amp; shown.y &lt;= (float(m[p.y * 4 + p.x]) + 0.5) / 16.0) discard; <span class="c">// fades as a pattern, so nothing needs sorting</span></pre></details></div>
+</article>
+<article class="entry" id="G5" data-plate>
+<header><h3><a href="#G5"><span class="no">G5</span>Smoke</a></h3><span class="syntax">smoke</span></header>
+<p class="line">Flat pieces that face you, torn by noise until nothing is left.</p>
+<p class="kind"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 0h5.500v5.500H0zM7.500 0H13v5.500H7.500zM0 7.500h5.500V13H0zM7.500 7.500H13V13H7.500z" fill="currentColor"/></svg><span><b>Graphics card</b> · fainter in every quarter of its life</span></p>
+<div class="bench"><div><div class="plate"><div class="film"><video data-src="plates/G5.mp4" data-poster="plates/G5.jpg" muted loop playsinline preload="none" aria-label="Film: Smoke"></video></div><canvas aria-hidden="true"></canvas><span class="hud"></span></div>
+<div class="play"><button class="run" aria-label="Pause"></button><input type="range" min="0" max="1000" value="0" aria-label="Time"></div><div class="charts"></div></div><div class="side"><h4>The sentence</h4><div class="editor"><pre aria-hidden="false"><span class="w-id">demo</span><span class="w-id">.</span><span class="w-id">crash</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">hit</span> <span class="w-what">emit</span> <span class="w-what">dust</span> <span class="w-amount">34</span> <span class="w-curve">out</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">1300ms</span><span class="w-curve">)</span> <span class="w-only">at</span> <span class="w-only">feet</span></pre></div>
+<div class="law"><h4>The law</h4><math><mi>α</mi><mo>=</mo><mtext>&#160;smoothstep</mtext><mo stretchy="false">(</mo><mi>wear</mi><mo>,</mo><mn>1</mn><mo>,</mo><mi>noise</mi><mo stretchy="false">)</mo><mo>·</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>age</mi><mo stretchy="false">)</mo></math><p><i>wear</i> grows with the age: the noise is eaten from its thin places</p></div></div></div>
+<div class="facts3"><div class="how"><h4>How it works</h4><p>All puffs of a scene are one <code>MultiMesh</code> and one draw call, 512 at most. Two layers of noise move across each other; as a puff gets older the threshold rises, so it is torn into shreds instead of just growing pale.</p></div>
+<div><h4>Godot does this part</h4><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_multimesh.html">MultiMesh</a> <span>all puffs in one call</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_multimesh.html#class-multimesh-method-set-instance-custom-data">set_instance_custom_data</a> <small>MultiMesh</small><span>age and chance of each</span></li></ul></div>
+<div></div></div>
+
+<div class="more"><details><summary>The code: feel_smoke.gd, line 33</summary><pre>func puff(at: Vector3, wide: float, way: Vector3, age: float, dice: float, color: Color, strength := 1.0, stretch := 1.6) -&gt; void:
+	if _count &gt;= multimesh.instance_count or strength &lt;= 0.004:
+		return
+	var x := (way.normalized() if way.length() &gt; 0.001 else Vector3.RIGHT) * wide
+	var n := _count * FLOATS
+	for v: float in [x.x, 0.0, 0.0, at.x, x.y, wide, 0.0, at.y, x.z, 0.0, wide, at.z, color.r, color.g, color.b, 1.0, age, dice, stretch, strength]:
+		_numbers[n] = v
+		n += 1
+	_count += 1</pre></details></div>
+</article>
+<article class="entry" id="G6" data-plate>
+<header><h3><a href="#G6"><span class="no">G6</span>Another look, wiped across</a></h3><span class="syntax">style</span></header>
+<p class="line">The same bodies as a woodcut, a blueprint, a film noir. The sentence is the art direction.</p>
+<p class="kind"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 0h5.500v5.500H0zM7.500 0H13v5.500H7.500zM0 7.500h5.500V13H0zM7.500 7.500H13V13H7.500z" fill="currentColor"/></svg><span><b>Graphics card</b> · the edge is where its curve says, to one point</span></p>
+<div class="bench"><div><div class="plate full"><div class="film"><video data-src="plates/G6.mp4" data-poster="plates/G6.jpg" muted loop playsinline preload="none" aria-label="Film: Another look, wiped across"></video></div><canvas aria-hidden="true"></canvas><span class="hud"></span></div>
+<div class="play"><button class="run" aria-label="Pause"></button><input type="range" min="0" max="1000" value="0" aria-label="Time"></div><div class="charts"></div></div><div class="side"><h4>The sentence</h4><div class="editor"><pre aria-hidden="false"><span class="w-id">demo</span><span class="w-id">.</span><span class="w-id">noir</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">style</span><span class="w-when">(</span><span class="w-when">noir</span><span class="w-when">)</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">surface</span> <span class="w-amount">=</span> <span class="w-amount">black_white</span><span class="w-sign">,</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">light</span> <span class="w-amount">=</span> <span class="w-amount">hard_shadow</span><span class="w-sign">,</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">finish</span> <span class="w-amount">=</span> <span class="w-amount">gobo_rim</span><span class="w-sign">,</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">wipe</span> <span class="w-amount">=</span> <span class="w-amount">0</span><span class="w-sign">,</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">wipe</span> <span class="w-amount">=</span> <span class="w-amount">1</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">700ms</span><span class="w-curve">)</span>
+<span class="w-id">demo</span><span class="w-id">.</span><span class="w-id">blueprint</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">style</span><span class="w-when">(</span><span class="w-when">blueprint</span><span class="w-when">)</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">surface</span> <span class="w-amount">=</span> <span class="w-amount">cyanotype</span><span class="w-sign">,</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">light</span> <span class="w-amount">=</span> <span class="w-amount">contour</span><span class="w-sign">,</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">finish</span> <span class="w-amount">=</span> <span class="w-amount">drafting_grid</span><span class="w-sign">,</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">wipe</span> <span class="w-amount">=</span> <span class="w-amount">0</span><span class="w-sign">,</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">wipe</span> <span class="w-amount">=</span> <span class="w-amount">1</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">700ms</span><span class="w-curve">)</span></pre></div>
+<div class="law"><h4>The law</h4><math><mi>colour</mi><mo>=</mo><mi>finish</mi><mo stretchy="false">(</mo><mi>light</mi><mo stretchy="false">(</mo><mi>surface</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo></math><p>three passes, each with twelve kinds</p></div></div></div>
+<div class="facts3"><div class="how"><h4>How it works</h4><p>Two helper cameras draw how brightly each point is lit and which way it faces. From those two pictures and the colours a full-screen shader makes the look, in three passes. <code>look.wipe</code> is a value like any other, so any curve may pull the curtain.</p></div>
+<div><h4>Godot does this part</h4><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_subviewport.html">SubViewport</a> <span>the two helper pictures</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_canvaslayer.html">CanvasLayer</a> <span>lies over the picture</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_shadermaterial.html">ShaderMaterial</a> <span>the three passes</span></li></ul></div>
+<div></div></div>
+
+<div class="more"><details><summary>The code: feel_style.gd, line 176</summary><pre>func update(time: float, places: Array, stand := Vector3.ZERO) -&gt; void:
+	var size := camera.get_viewport().get_visible_rect().size
+	for i in 2:
+		_views[i].size = Vector2i(size * fine)
+		var eye := _eyes[i]
+		eye.far = far
+		eye.global_transform = camera.get_global_transform_interpolated() if camera.is_physics_interpolated_and_enabled() else camera.global_transform
+		eye.projection = camera.projection
+		eye.fov = camera.fov
+		eye.size = camera.size
+		eye.h_offset = camera.h_offset
+		eye.v_offset = camera.v_offset
+		if eye.projection == Camera3D.PROJECTION_ORTHOGONAL:<span class="c"> # nearer looks the same and gives sharper shadows</span>
+			eye.global_position += eye.global_basis.z * (20.0 - (camera.global_position - stand).dot(camera.global_basis.z))</pre></details><details><summary>12 ready-made pieces use it</summary><ul class="prints old" style="margin-top:12px"><li><a href="style.html#style.painted_toon"><span class="shot"><img src="thumbs/style/painted_toon.jpg" alt="" width="480" height="300" loading="lazy"></span>Painted toon</a></li><li><a href="style.html#style.rubber_hose"><span class="shot"><img src="thumbs/style/rubber_hose.jpg" alt="" width="480" height="300" loading="lazy"></span>Rubber hose</a></li><li><a href="style.html#style.noir"><span class="shot"><img src="thumbs/style/noir.jpg" alt="" width="480" height="300" loading="lazy"></span>Noir</a></li><li><a href="style.html#style.pbr_realism"><span class="shot"><img src="thumbs/style/pbr_realism.jpg" alt="" width="480" height="300" loading="lazy"></span>PBR realism</a></li><li><a href="style.html#style.claymation"><span class="shot"><img src="thumbs/style/claymation.jpg" alt="" width="480" height="300" loading="lazy"></span>Claymation</a></li><li><a href="style.html#style.blueprint"><span class="shot"><img src="thumbs/style/blueprint.jpg" alt="" width="480" height="300" loading="lazy"></span>Blueprint</a></li><li><a href="style.html#style.pixel_art"><span class="shot"><img src="thumbs/style/pixel_art.jpg" alt="" width="480" height="300" loading="lazy"></span>Pixel art</a></li><li><a href="style.html#style.retro_dither"><span class="shot"><img src="thumbs/style/retro_dither.jpg" alt="" width="480" height="300" loading="lazy"></span>Retro dither</a></li><li><a href="style.html#style.pop_art"><span class="shot"><img src="thumbs/style/pop_art.jpg" alt="" width="480" height="300" loading="lazy"></span>Pop art</a></li><li><a href="style.html#style.iridescent_chrome"><span class="shot"><img src="thumbs/style/iridescent_chrome.jpg" alt="" width="480" height="300" loading="lazy"></span>Iridescent chrome</a></li><li><a href="style.html#style.jelly"><span class="shot"><img src="thumbs/style/jelly.jpg" alt="" width="480" height="300" loading="lazy"></span>Jelly</a></li><li><a href="style.html#style.woodcut"><span class="shot"><img src="thumbs/style/woodcut.jpg" alt="" width="480" height="300" loading="lazy"></span>Woodcut</a></li></ul></details></div>
+</article></section>
+<nav class="onward" aria-label="Next section"><a href="algorithms-thrown.html"><span>Before</span>Rings, dust, sparks, debris</a><a href="algorithms-ticks.html"><span>Next</span>Between two ticks</a></nav></div></div>
+</main>
+<footer><div class="page">
+<div class="cols"><div><p class="name">godot-gogomotion</p><p>Movement, impact and camera feel for Godot 4.8. What moves on these pages was filmed in Godot or is worked out in your browser. Nothing is loaded from another site.</p><p class="thanks">Motion visualisation: inspired by the motion GIFs in a series of posts by <a href="https://www.linkedin.com/in/daniel-%F0%9F%94%9Cgdc-davis-36670a410/" rel="noopener">Daniel Davis</a>.</p></div>
+<nav aria-label="More"><a href="algorithms.html">Sixty algorithms</a><a href="contact.html">119 ready-made pieces</a><a href="index.html#start">Get started</a><a href="licences.html">Licences and attribution</a></nav>
+<nav aria-label="Elsewhere"><a href="https://github.com/styk-tv/godot-gogomotion" rel="noopener">styk-tv/godot-gogomotion</a><a href="https://styk.tv" rel="noopener me">styk.tv</a><a href="https://www.linkedin.com/in/peterstyk" rel="noopener me">Peter Styk on LinkedIn</a><a href="https://discord.gg/sTbfxV9xyU" rel="noopener">Discord</a></nav></div>
+<p>Texts, films, pictures and charts <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>, credited to <a href="https://styk.tv" rel="noopener">Peter Styk</a> with links to godot-gogomotion.styk.tv and <a href="https://github.com/styk-tv/godot-gogomotion" rel="noopener">the project</a> · library and all other code <a href="licences.html#code">MIT</a> · <a href="licences.html#use">how to credit it</a></p>
+<p>© 2026 <a href="https://styk.tv" rel="noopener">Peter Styk</a> · <a href="https://www.linkedin.com/in/peterstyk" rel="noopener">LinkedIn</a> · <a href="https://github.com/styk-tv/godot-gogomotion" rel="noopener">GitHub</a> · <a href="https://discord.gg/sTbfxV9xyU" rel="noopener">Discord</a></p>
+</div></footer>
+<script src="motion.js"></script>
+<script src="catalog-graphics.js"></script>
+<script src="plate.js"></script>
+</body>
+</html>

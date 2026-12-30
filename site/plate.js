@@ -215,17 +215,18 @@ chart.wide = 700;
 /** Data that does not come from a scene: lines or bars, plain or logarithmic, with a value on hover. */
 function still(d, W = 640) {
   if (d.curve) { const [kind, a, b, from, by] = d.curve; d = { high: 128, ...d, smooth: true, line: Array.from({ length: 201 }, (_, i) => [i * d.to / 200, from + by * M.share(kind, i * d.to / 200000, a, b)]) }; d.y0 = Math.min(...d.line.map(p => p[1])) - 1e-6; }
+  const tight = !!d.series && W < 620, right = tight ? 16 : d.right ?? 16, hues = ["var(--trace)", "var(--what)", "var(--only)"]; // too narrow for names beside the lines: they go above
   const H = d.high ?? 220, L = d.smooth ? 42 : 54, B = d.smooth ? 24 : 40, log = d.log, S = d.series ?? [{ pts: d.line }], all = S.flatMap(s => s.pts), xs = all.map(p => p[0]), ys = all.map(p => p[1]), g = v => log ? Math.log10(v) : v;
-  const x0 = d.x0 ?? Math.min(...xs), x1 = d.x1 ?? Math.max(...xs), y0 = d.y0 ?? Math.min(0, ...ys), y1 = d.y1 ?? Math.max(...ys) * 1.06, X = x => L + (W - L - (d.right ?? 16)) * (g(x) - g(x0)) / (g(x1) - g(x0)), Y = y => 14 + (H - 14 - B) * (1 - (g(y) - g(y0)) / (g(y1) - g(y0)));
+  const x0 = d.x0 ?? Math.min(...xs), x1 = d.x1 ?? Math.max(...xs), y0 = d.y0 ?? Math.min(0, ...ys), y1 = d.y1 ?? Math.max(...ys) * 1.06, X = x => L + (W - L - right) * (g(x) - g(x0)) / (g(x1) - g(x0)), Y = y => 14 + (H - 14 - B) * (1 - (g(y) - g(y0)) / (g(y1) - g(y0)));
   const tens = (a, b) => { const o = []; for (let p = Math.ceil(Math.log10(a) - 1e-9); p <= Math.log10(b) + 1e-9; p++) o.push(10 ** p); return o; }, big = n => n >= 1000 ? n.toLocaleString("en").replace(/,/g, " ") : label(n);
   let s = `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.t)}">`;
-  for (const y of log ? tens(y0, y1) : ticksOf(y0, y1, 4)) s += `<path d="M${L} ${Y(y)}H${W - (d.right ?? 16)}" stroke="var(--edge)"/><text x="${L - 8}" y="${Y(y) + 4}" text-anchor="end">${big(y)}</text>`;
-  for (const x of log ? tens(x0, x1) : ticksOf(x0, x1, 5)) s += `<text x="${X(x)}" y="${H - B + 18}" text-anchor="middle">${big(x)}${d.smooth && !x ? " ms" : ""}</text>`;
+  for (const y of log ? tens(y0, y1) : ticksOf(y0, y1, 4)) s += `<path d="M${L} ${Y(y)}H${W - right}" stroke="var(--edge)"/><text x="${L - 8}" y="${Y(y) + 4}" text-anchor="end">${big(y)}</text>`;
+  for (const x of log ? tens(x0, x1).filter((_, i) => !tight || i % 2 === 0) : ticksOf(x0, x1, 5)) s += `<text x="${X(x)}" y="${H - B + 18}" text-anchor="middle">${big(x)}${d.smooth && !x ? " ms" : ""}</text>`;
   if (d.xt) s += `<text x="${(L + W) / 2}" y="${H - 4}" text-anchor="middle">${d.xt}</text>`;
-  for (const l of d.lines ?? []) s += `<g class="ref"><path d="M${L} ${Y(l.y)}H${W - (d.right ?? 16)}" stroke="var(--dim)" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${L + 6}" y="${Y(l.y) - 6}">${l.t}</text></g>`;
-  S.forEach((r, i) => { const c = ["var(--trace)", "var(--what)", "var(--only)"][i]; s += `<path fill="none" stroke="${c}" stroke-width="2" d="M${r.pts.map(p => `${X(p[0])} ${Y(p[1])}`).join("L")}"/>` + (d.smooth ? [] : r.pts).map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${c}" stroke="var(--ground)" stroke-width="2"/>`).join("") + (r.n ? `<text x="${X(r.pts.at(-1)[0]) + 10}" y="${Y(r.pts.at(-1)[1]) + ((d.lines ?? []).some(l => Math.abs(Y(l.y) - Y(r.pts.at(-1)[1])) < 9) ? -7 : 4)}" style="fill:var(--text)">${r.n}</text>` : ""); });
+  for (const l of d.lines ?? []) s += `<g class="ref"><path d="M${L} ${Y(l.y)}H${W - right}" stroke="var(--dim)" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${L + 6}" y="${Y(l.y) - 6}">${tight && l.short || l.t}</text></g>`;
+  S.forEach((r, i) => { const c = hues[i]; s += `<path fill="none" stroke="${c}" stroke-width="2" d="M${r.pts.map(p => `${X(p[0])} ${Y(p[1])}`).join("L")}"/>` + (d.smooth ? [] : r.pts).map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${c}" stroke="var(--ground)" stroke-width="2"/>`).join("") + (r.n && !tight ? `<text x="${X(r.pts.at(-1)[0]) + 10}" y="${Y(r.pts.at(-1)[1]) + ((d.lines ?? []).some(l => Math.abs(Y(l.y) - Y(r.pts.at(-1)[1])) < 9) ? -7 : 4)}" style="fill:var(--text)">${r.n}</text>` : ""); });
   const box = el("figure", { className: "chart" });
-  box.innerHTML = `<figcaption><b>${d.t}${d.u ? ` <span style="color:var(--dim);font-weight:400">${d.u}</span>` : ""}</b><output></output></figcaption>${s}</svg>${d.note ? `<p class="small">${esc(d.note)}</p>` : ""}`;
+  box.innerHTML = `<figcaption><b>${d.t}${d.u ? ` <span style="color:var(--dim);font-weight:400">${d.u}</span>` : ""}</b>${tight ? S.map((r, i) => `<span class="key" style="--c:${hues[i]}">${r.n}</span>`).join("") : ""}<output></output></figcaption>${s}</svg>${d.note ? `<p class="small">${esc(d.note)}</p>` : ""}`;
   const svg = box.querySelector("svg"), out = box.querySelector("output"), pts = S.flatMap(r => r.pts.map(p => ({ p, x: X(p[0]), y: Y(p[1]), n: r.n })));
   svg.onpointermove = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height, q = pts.reduce((a, b) => Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b); out.textContent = `${q.n ? q.n + ": " : ""}${big(Math.round(q.p[0] * 10) / 10)} → ${big(q.p[1])}`; };
   svg.onpointerleave = () => { out.textContent = ""; };
@@ -447,8 +448,9 @@ document.addEventListener("visibilitychange", () => { for (const p of live) p.sy
 for (const b of document.querySelectorAll("[data-speed]")) b.onclick = () => { speed = +b.dataset.speed; for (const o of document.querySelectorAll("[data-speed]")) o.setAttribute("aria-pressed", o === b); for (const p of live) { p.held = false; p.sync?.(); } };
 
 // the index beside the text follows the reader
-const links = new Map([...document.querySelectorAll(".rail a")].map(a => [a.hash.slice(1), a]));
-const spy = () => { let fam = "", ent = ""; for (const s of document.querySelectorAll(".family, .entry")) if (s.getBoundingClientRect().top < innerHeight * 0.4) { if (s.classList.contains("family")) { fam = s.id; ent = ""; } else ent = s.id; } for (const [id, a] of links) a.classList.toggle("here", id === fam || id === ent); };
+const links = new Map([...document.querySelectorAll(".rail li a")].map(a => [a.hash.slice(1), a]));
+const spy = () => { let at = ""; for (const s of document.querySelectorAll(".entry")) if (s.getBoundingClientRect().top < innerHeight * 0.4) at = s.id; for (const [id, a] of links) a.classList.toggle("here", id === at); };
+const here = document.querySelector(".rail > .here"); if (here) here.parentNode.scrollLeft = here.offsetLeft - 18; // on a phone the sections stand in one row
 let waiting = false; addEventListener("scroll", () => { if (!waiting) { waiting = true; setTimeout(() => { waiting = false; spy(); }, 90); } }, { passive: true }); spy();
 document.addEventListener("theme", () => { for (const p of plates) p.repaint(); });
 window.PLATES = plates;

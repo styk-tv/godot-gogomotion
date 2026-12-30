@@ -26,7 +26,7 @@
 <h2>Direct follow</h2>
 <p>Cube pinned to the centre, the world slides</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">direct_follow</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">actor</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V1" title="Many effects on one value">V1</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V1" title="Many effects on one value">V1</a></p>
 
 </article>
 <article class="card" id="camera.damping">
@@ -35,7 +35,7 @@
 <h2>Damping</h2>
 <p>Camera trails and eases in with <i>τ</i> = 140 ms</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">damping</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">actor</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">140ms</span><span class="w-curve">)</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V2" title="Chasing something that moves">V2</a></p>
 
 </article>
 <article class="card" id="camera.dead_zone">
@@ -44,7 +44,7 @@
 <h2>Dead zone</h2>
 <p>Camera moves only when the cube is more than 2.7 u from the centre</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">dead_zone</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">actor</span> <span class="w-only">outside</span> <span class="w-only">2.7u</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V5" title="A dead zone">V5</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V5" title="A dead zone">V5</a></p>
 
 </article>
 <article class="card" id="camera.look_ahead">
@@ -53,7 +53,7 @@
 <h2>Look-ahead</h2>
 <p>Camera leads by 1.5 u in the travel direction, about 300 ms to swing over</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">look_ahead</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">travel</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">+</span> <span class="w-amount">-1.5u</span><span class="w-amount">..</span><span class="w-amount">1.5u</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">90ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">side</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V2" title="Chasing something that moves">V2</a><a href="algorithms-values.html#V9" title="From a signal to a range">V9</a></p>
 <details><summary>Plays together with</summary><pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">direct_follow</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">actor</span></pre></details>
 </article>
 <article class="card" id="camera.vertical_framing">
@@ -62,7 +62,7 @@
 <h2>Vertical framing</h2>
 <p>Small hops (1.5 u) are ignored, tall jumps are followed</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">vertical_framing</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">height</span> <span class="w-amount">=</span> <span class="w-amount">actor</span> <span class="w-only">outside</span> <span class="w-only">2.2u</span> <span class="w-only">at</span> <span class="w-only">home</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V5" title="A dead zone">V5</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V5" title="A dead zone">V5</a></p>
 
 </article>
 <article class="card" id="camera.bounds">
@@ -71,7 +71,7 @@
 <h2>Camera bounds</h2>
 <p>Stops at the edge of the world</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">bounds</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">actor</span> <span class="w-only">inside</span> <span class="w-only">world</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V7" title="Kept in a box">V7</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V7" title="Kept in a box">V7</a></p>
 
 </article>
 <article class="card" id="camera.room_transitions">
@@ -80,7 +80,7 @@
 <h2>Room transitions</h2>
 <p>Pans one room in 200 ms when the cube crosses the door</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">room_transitions</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">enter</span> <span class="w-what">cam</span> <span class="w-what">go</span> <span class="w-what">to</span> <span class="w-what">room</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">200ms</span><span class="w-curve">)</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#M2" title="To a place">M2</a></p>
+<p class="algos">Algorithms<a href="algorithms-moves.html#M2" title="To a place">M2</a></p>
 
 </article>
 <article class="card" id="camera.rails">
@@ -89,7 +89,7 @@
 <h2>Camera rails</h2>
 <p>Camera stays on its own curve next to the path</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">rails</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">nearest</span><span class="w-amount">(</span><span class="w-amount">rail</span><span class="w-amount">,</span> <span class="w-amount">actor</span><span class="w-amount">)</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">140ms</span><span class="w-curve">)</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V2" title="Chasing something that moves">V2</a></p>
 
 </article>
 <article class="card" id="camera.orbit_recenter">
@@ -98,7 +98,7 @@
 <h2>Orbit &amp; recenter</h2>
 <p>The player turns the view up to 90°, let go it is back within 280 ms</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">orbit_recenter</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">yaw</span> <span class="w-amount">+</span> <span class="w-amount">-90deg</span><span class="w-amount">..</span><span class="w-amount">90deg</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">80ms</span><span class="w-curve">)</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V2" title="Chasing something that moves">V2</a><a href="algorithms-values.html#V9" title="From a signal to a range">V9</a></p>
 
 </article>
 <article class="card" id="camera.shoulder_switch">
@@ -107,7 +107,7 @@
 <h2>Shoulder switch</h2>
 <p>Side swaps in 180 ms</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">shoulder_switch</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">switch</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">side</span> <span class="w-amount">*</span> <span class="w-amount">-1</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">1.5</span><span class="w-curve">,</span> <span class="w-curve">180ms</span><span class="w-curve">)</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V1" title="Many effects on one value">V1</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V1" title="Many effects on one value">V1</a></p>
 
 </article>
 <article class="card" id="camera.state_blending">
@@ -118,7 +118,7 @@
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">state_blending</span><span class="w-id">:</span> <span class="w-when">while</span> <span class="w-when">aim</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">dist</span> <span class="w-amount">*</span> <span class="w-amount">0.42</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">160ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">+</span> <span class="w-amount">1.1u</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">160ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">side</span><span class="w-sign">,</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pitch</span> <span class="w-amount">+</span> <span class="w-amount">-5deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">160ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
 <span class="w-when">while</span> <span class="w-when">combat</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">dist</span> <span class="w-amount">*</span> <span class="w-amount">1.3</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">260ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pitch</span> <span class="w-amount">+</span> <span class="w-amount">13deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">260ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">yaw</span> <span class="w-amount">+</span> <span class="w-amount">9deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">260ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
 <span class="w-when">while</span> <span class="w-when">sprint</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">zoom</span> <span class="w-amount">*</span> <span class="w-amount">0.8</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">200ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pitch</span> <span class="w-amount">+</span> <span class="w-amount">-6deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">200ms</span><span class="w-curve">)</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V4" title="As long as something is true">V4</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V4" title="As long as something is true">V4</a></p>
 
 </article>
 <article class="card" id="camera.low_camera">
@@ -127,7 +127,7 @@
 <h2>Low camera</h2>
 <p>At speed the camera sinks from 2.1 u to 0.8 u above the ground</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">low_camera</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pitch</span> <span class="w-amount">+</span> <span class="w-amount">0deg</span><span class="w-amount">..</span><span class="w-amount">-13deg</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">160ms</span><span class="w-curve">)</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V2" title="Chasing something that moves">V2</a><a href="algorithms-values.html#V9" title="From a signal to a range">V9</a></p>
 <details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre></details>
 </article>
 <article class="card" id="camera.camera_lag">
@@ -136,7 +136,7 @@
 <h2>Camera lag</h2>
 <p>Camera falls back to 1.7 times the distance</p>
 <pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">camera_lag</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">dist</span> <span class="w-amount">*</span> <span class="w-amount">1</span><span class="w-amount">..</span><span class="w-amount">1.7</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">180ms</span><span class="w-curve">)</span></pre>
-<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<p class="algos">Algorithms<a href="algorithms-values.html#V2" title="Chasing something that moves">V2</a><a href="algorithms-values.html#V9" title="From a signal to a range">V9</a></p>
 <details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre></details>
 </article>
 </div></div>

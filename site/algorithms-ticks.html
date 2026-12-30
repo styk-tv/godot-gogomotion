@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Between two ticks · godot-gogomotion</title>
+<meta name="description" content="Feel works 60 times a second. What does a screen show that draws 240 pictures? The pictures between two ticks: film, chart, law and a sentence to change.">
+<meta name="theme-color" content="#0A0B0D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23555b63' d='M0 14h10v10H0z'/%3E%3Cpath fill='%23959ca4' d='M7 8h12v12H7z'/%3E%3Cpath fill='%23ee7a17' d='M17 12h15v15H17z'/%3E%3C/svg%3E">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="stylesheet" href="site.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">To the content</a>
+<div class="top"><div class="page"><a class="mark" href="index.html"><i>godot-</i>gogomotion</a>
+<nav aria-label="Pages"><a href="algorithms.html" aria-current=page>Algorithms</a><a href="contact.html">Ready-made pieces</a><a href="index.html#start">Get started</a></nav>
+<div class="tools"><div class="speed" role="group" aria-label="Speed of all films"><span>Speed</span><button data-speed="1" aria-pressed="true">1</button><button data-speed="0.25" aria-pressed="false" aria-label="A quarter">¼</button><button data-speed="0.1" aria-pressed="false" aria-label="A tenth">⅒</button></div><button class="theme" aria-pressed="false" aria-label="Light theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.4a6.6 6.6 0 0 1 0 13.2z" fill="currentColor"/></svg></button><a class="hub" href="https://github.com/styk-tv/godot-gogomotion" aria-label="The source on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a></div></div></div>
+<main id="main">
+<div class="page catalog"><nav class="rail" aria-label="Algorithms"><a href="algorithms.html">All sixty</a><a href="algorithms-curves.html">Ten curves</a><a href="algorithms-moves.html">Twelve ways to move a body</a><a href="algorithms-contact.html">Meeting the world</a><a href="algorithms-time.html">Time</a><a href="algorithms-values.html">Values</a><a href="algorithms-pose.html">How a body is held</a><a href="algorithms-camera.html">The camera</a><a href="algorithms-thrown.html">Rings, dust, sparks, debris</a><a href="algorithms-graphics.html">On the graphics card</a><a href="algorithms-ticks.html" class="here" aria-current="page">Between two ticks</a><ol><li><a href="#S1"><span>S1</span>The pictures between two ticks</a></li></ol><a href="algorithms-scale.html">At scale</a></nav>
+<div><section class="family"><header class="intro"><h1>Between two ticks</h1><p class="lead">Feel works 60 times a second. What does a screen show that draws 240 pictures?</p></header><div class="words"><p class="small"><a href="algorithms.html#read">How to read a plate</a></p></div>
+<article class="entry" id="S1">
+<header><h3><a href="#S1"><span class="no">S1</span>The pictures between two ticks</a></h3><span class="syntax">interpolation</span></header>
+<p class="line">Three of four pictures on a fast screen fall between two ticks. Godot fills them in.</p>
+<p class="kind"><svg viewBox="0 0 13 13" aria-hidden="true"><circle cx="6.5" cy="6.500" r="5.500" fill="none" stroke="currentColor"/></svg><span><b>Godot’s engine</b> · every picture moves, at 240 a second</span></p>
+<div class="bench"><div><div data-panel="between"></div><div class="charts"></div></div><div class="side"><div class="law"><h4>The law</h4><math><msub><mi>p</mi><mi>shown</mi></msub><mo>=</mo><mtext>&#160;lerp</mtext><mo stretchy="false">(</mo><msub><mi>p</mi><mi>last</mi></msub><mo>,</mo><msub><mi>p</mi><mi>now</mi></msub><mo>,</mo><mi>f</mi><mo stretchy="false">)</mo></math><p><i>f</i> how far the picture is between the two ticks</p></div></div></div>
+<div class="facts3"><div class="how"><h4>How it works</h4><p>The physics works at a steady beat, the screen at its own. Without help a body would stand still for three pictures and jump in the fourth. Godot’s <b>physics interpolation</b> draws each body between its last two places. The price is one tick of delay, 16.7 ms.</p></div>
+<div><h4>Godot does this part</h4><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_node.html#class-node-property-physics-interpolation-mode">physics_interpolation_mode</a> <small>Node</small><span>is on; Feel sees to it</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_engine.html#class-engine-method-get-physics-interpolation-fraction">get_physics_interpolation_fraction</a> <small>Engine</small><span>for what Feel draws itself</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_node3d.html#class-node3d-method-get-global-transform-interpolated">get_global_transform_interpolated</a> <small>Node3D</small><span>where the body is seen</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_node.html#class-node-method-reset-physics-interpolation">reset_physics_interpolation</a> <small>Node</small><span>after a jump cut</span></li></ul></div>
+<div></div></div>
+<div class="scroll"><table><tr><th>What</th><th>Moves</th><th>Who does it</th></tr><tr><td>Place, turn and stretch of the body</td><td>in every picture</td><td>Godot’s physics interpolation</td></tr><tr><td>Place and turn of the camera</td><td>in every picture</td><td>Godot’s physics interpolation</td></tr><tr><td>Opening of the camera, <code>cam.zoom</code></td><td>in every picture</td><td>Feel, once per picture</td></tr><tr><td>Thrown things</td><td>in every picture</td><td>Feel, from their age</td></tr><tr><td>Crowds</td><td>in every picture</td><td>The graphics card</td></tr><tr><td><code>flash</code></td><td>only with the tick</td><td>Nobody yet</td></tr></table></div>
+<div class="more"><details><summary>The code: feel.gd, line 467</summary><pre>func _process(_dt: float) -&gt; void:
+	if camera:<span class="c"> # Godot moves the camera between two ticks, but does not open it</span>
+		camera.fov = clampf(rad_to_deg(2.0 * atan(lerpf(_opens.x, _opens.y, Engine.get_physics_interpolation_fraction()))), 1.0, 170.0)
+	if not draws or _wait &gt; 0:
+		return
+	var ago := (1.0 - Engine.get_physics_interpolation_fraction()) / Engine.physics_ticks_per_second
+	things.global_transform = Transform3D(frame.scaled(Vector3.ONE * unit), Vector3.ZERO)
+	if camera:
+		things.face = frame.inverse() * camera.get_global_transform_interpolated().basis</pre></details></div>
+</article></section>
+<nav class="onward" aria-label="Next section"><a href="algorithms-graphics.html"><span>Before</span>On the graphics card</a><a href="algorithms-scale.html"><span>Next</span>At scale</a></nav></div></div>
+</main>
+<footer><div class="page">
+<div class="cols"><div><p class="name">godot-gogomotion</p><p>Movement, impact and camera feel for Godot 4.8. What moves on these pages was filmed in Godot or is worked out in your browser. Nothing is loaded from another site.</p><p class="thanks">Motion visualisation: inspired by the motion GIFs in a series of posts by <a href="https://www.linkedin.com/in/daniel-%F0%9F%94%9Cgdc-davis-36670a410/" rel="noopener">Daniel Davis</a>.</p></div>
+<nav aria-label="More"><a href="algorithms.html">Sixty algorithms</a><a href="contact.html">119 ready-made pieces</a><a href="index.html#start">Get started</a><a href="licences.html">Licences and attribution</a></nav>
+<nav aria-label="Elsewhere"><a href="https://github.com/styk-tv/godot-gogomotion" rel="noopener">styk-tv/godot-gogomotion</a><a href="https://styk.tv" rel="noopener me">styk.tv</a><a href="https://www.linkedin.com/in/peterstyk" rel="noopener me">Peter Styk on LinkedIn</a><a href="https://discord.gg/sTbfxV9xyU" rel="noopener">Discord</a></nav></div>
+<p>Texts, films, pictures and charts <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>, credited to <a href="https://styk.tv" rel="noopener">Peter Styk</a> with links to godot-gogomotion.styk.tv and <a href="https://github.com/styk-tv/godot-gogomotion" rel="noopener">the project</a> · library and all other code <a href="licences.html#code">MIT</a> · <a href="licences.html#use">how to credit it</a></p>
+<p>© 2026 <a href="https://styk.tv" rel="noopener">Peter Styk</a> · <a href="https://www.linkedin.com/in/peterstyk" rel="noopener">LinkedIn</a> · <a href="https://github.com/styk-tv/godot-gogomotion" rel="noopener">GitHub</a> · <a href="https://discord.gg/sTbfxV9xyU" rel="noopener">Discord</a></p>
+</div></footer>
+<script src="motion.js"></script>
+<script src="catalog-ticks.js"></script>
+<script src="plate.js"></script>
+</body>
+</html>
