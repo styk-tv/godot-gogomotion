@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Gogomotion">
+  <!-- store/thumbnail.jpg is this, drawn by Chrome: store/thumbnail.sh. wave.jpg is scene G3 of the catalog, filmed with the library. -->
+  <style>@font-face { font-family: Unbounded; src: url("../site/fonts/unbounded.woff2"); font-weight: 300 800; }</style>
+  <defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#0A0B0D"/><stop offset=".17" stop-color="#0A0B0D" stop-opacity=".9"/><stop offset=".36" stop-color="#0A0B0D" stop-opacity="0"/></linearGradient></defs>
+  <image href="wave.jpg" width="1920" height="1080"/>
+  <rect width="1920" height="1080" fill="url(#g)"/>
+  <g transform="translate(90 48) scale(5.6)"><path fill="#7d848c" d="M0 14h10v10H0z"/><path fill="#b4bac1" d="M7 8h12v12H7z"/><path fill="#ee7a17" d="M17 12h15v15H17z"/></g>
+  <text x="312" y="188" font-family="Unbounded" font-weight="700" font-size="132" letter-spacing="-8" fill="#F4F6F8">gogomotion</text>
+</svg>

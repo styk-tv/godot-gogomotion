@@ -1,0 +1,9 @@
+# `git archive` and the zips of GitHub hold the addon only, as the Asset Store wants it.
+* text=auto eol=lf
+
+/**                          export-ignore
+/addons                     -export-ignore
+/addons/gogomotion          -export-ignore
+/addons/gogomotion/**       -export-ignore
+/addons/gogomotion/tools     export-ignore
+/addons/gogomotion/tools/**  export-ignore

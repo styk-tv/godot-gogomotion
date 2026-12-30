@@ -1,0 +1,12 @@
+{
+  "name": "Gogomotion",
+  "version": "0.2.0",
+  "addon_directory": "gogomotion",
+  "license": "MIT",
+  "uses_ai": true,
+  "archive": "gogomotion-0.2.0.zip",
+  "thumbnail": "store/thumbnail.jpg",
+  "thumbnail_source": "store/thumbnail.svg",
+  "listing": "store/listing.md",
+  "minimum_thumbnail": [1280, 720]
+}

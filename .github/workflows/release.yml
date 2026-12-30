@@ -1,0 +1,49 @@
+# A tag like v0.2.0 becomes a release: the zip that has passed all tests, unchanged, with a signed record of where it was made.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      ZIP: ${{ needs.test.outputs.name }}
+      SHA256: ${{ needs.test.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: addon
+      - name: It is the zip that was tested, and the tag names its version
+        run: |
+          echo "$SHA256  $ZIP" | sha256sum --check --strict
+          [ "$ZIP" = "gogomotion-${TAG#v}.zip" ] || { echo "::error::$TAG is not the version in plugin.cfg: $ZIP"; exit 1; }
+          sed -n "/^## ${TAG#v}\$/,/^## /{/^## /!p;}" CHANGELOG.md > notes.md
+          grep -q . notes.md || { echo "::error::CHANGELOG.md says nothing about ${TAG#v}"; exit 1; }
+          cat >> notes.md <<END
+
+          **Install:** unzip it into your project, so that \`addons/gogomotion\` is there, and switch on **gogomotion** under *Project Settings → Plugins*.
+
+          **Check it:** SHA-256 \`$SHA256\`. \`gh attestation verify $ZIP --repo $GITHUB_REPOSITORY\` shows that it was made here, from this tag.
+          END
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ env.ZIP }}
+      - run: gh release create "$TAG" "$ZIP" --verify-tag --title "gogomotion ${TAG#v}" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
