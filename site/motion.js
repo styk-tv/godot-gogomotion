@@ -1,5 +1,5 @@
 /* The library once more, in JavaScript, so that a sentence can be changed and played on a page.
-   Every part has the name it has in addons/feel. site/parity.mjs compares it with recordings from Godot. */
+   Every part has the name it has in addons/feel. pages/parity.mjs compares it with recordings from Godot. */
 const Motion = (() => {
 "use strict";
 

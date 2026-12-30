@@ -1,8 +1,8 @@
-// Writes all pages of docs/ from site/catalog.mjs, site/pieces.json, the recordings and the source of the library:
-//   node site/pages.mjs [folder with recordings]      (site/make.mjs calls it)
+// Writes all pages of site/ from pages/catalog.mjs, pages/pieces.json, the recordings and the source of the library:
+//   node pages/pages.mjs [folder with recordings]      (pages/make.mjs calls it)
 import fs from "fs"; import { createRequire } from "module";
 import { ENTRIES, FAMILIES } from "./catalog.mjs"; import { scenes, compare } from "./parity.mjs";
-const here = new URL(".", import.meta.url).pathname, docs = here + "../docs/", lib = here + "../addons/feel/", Motion = createRequire(import.meta.url)(docs + "motion.js");
+const here = new URL(".", import.meta.url).pathname, docs = here + "../site/", lib = here + "../addons/feel/", Motion = createRequire(import.meta.url)(docs + "motion.js");
 const read = f => fs.readFileSync(f, "utf8"), words = read(lib + "words.txt"), pieces = JSON.parse(read(here + "pieces.json")), scale = JSON.parse(read(here + "scale.json")), rec = process.argv[2] ?? here + ".work/ticks";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), plain = s => s.replace(/<[^>]+>/g, "");
 const NAME = "godot-gogomotion";
@@ -158,7 +158,7 @@ const atScale = `<section class="family" id="scale"><h2>At scale</h2><p class="l
 <div class="words"><p>A <b>Feel node</b> moves a real body, with collisions and floors: about ${med("feel", 1).toFixed(2)} ms a tick for a hero that runs, jumps and lands. A bare <b>FeelPlayer</b> does the sums and leaves the world to you: ${med("player", 1).toFixed(2)} ms. A <b>crowd</b> costs the processor only when something happens to it: ${(med("crowd_event", 10000) / 10000 * 1000).toFixed(2)} µs for each body that is hit, and between two hits 0.0002 ms for all of them together, whether they are a hundred or a hundred thousand.</p></div>
 <div data-still='${esc(JSON.stringify(scaleData)).replace(/'/g, "&#39;")}' style="margin-top:26px"></div>
 <div class="scroll"><table><tr><th>Bodies</th>${[1, 10, 100, 1000, 10000, 100000].map(n => `<th>${n.toLocaleString("en").replace(/,/g, " ")}</th>`).join("")}</tr>${[["Feel node, with collisions", "feel"], ["Bare FeelPlayer", "player"], ["Crowd, all hit at once", "crowd_event"], ["Crowd, nothing new", "crowd_tick"]].map(([n, k]) => `<tr><td>${n}</td>${[1, 10, 100, 1000, 10000, 100000].map(c => { const r = scale[k].find(r => r[0] === c); return `<td>${r ? (r[1] < 0.01 ? "0.0002" : r[1].toFixed(r[1] < 1 ? 2 : 1)) + " ms" : "–"}</td>`; }).join("")}</tr>`).join("")}</table></div>
-<p class="small" style="margin-top:14px">Middle of three runs with Godot 4.8 on an Apple M2 Max, editor build, by site/scale.gd. What the graphics card needs is not included: it was not measured.</p></section>`;
+<p class="small" style="margin-top:14px">Middle of three runs with Godot 4.8 on an Apple M2 Max, editor build, by pages/scale.gd. What the graphics card needs is not included: it was not measured.</p></section>`;
 
 const EXTRA = { C: ten + cost, M: matrix, H: contact };
 const catalog = `<div class="page catalog"><nav class="rail" aria-label="Algorithms">${FAMILIES.map(f => `<a href="#${f.id === "S" ? "fS" : "f" + f.id}">${f.title}</a><ol>${ENTRIES.filter(e => e.id.match(/^[A-Z]/)[0] === f.id).map(e => `<li><a href="#${e.id}"><span>${e.id}</span>${esc(plain(e.title))}</a></li>`).join("")}</ol>`).join("")}<a href="#scale">At scale</a></nav>
@@ -170,7 +170,7 @@ ${FAMILIES.map(f => `<section class="family" id="f${f.id}"><h2>${f.title}</h2><p
 ${ENTRIES.filter(e => e.id.match(/^[A-Z]/)[0] === f.id).map(entry).join("\n")}</section>`).join("\n")}
 ${atScale}</div></div>`;
 const slim = e => ({ say: e.say, scene: e.scene, plots: e.plots, ways: e.ways, data: e.data, rec: recorded(e) });
-fs.writeFileSync(docs + "catalog.js", `// Written by site/pages.mjs from site/catalog.mjs.\nconst CATALOG = ${JSON.stringify({ words, entries: Object.fromEntries(ENTRIES.map(e => [e.id, slim(e)])) })};\n`);
+fs.writeFileSync(docs + "catalog.js", `// Written by pages/pages.mjs from pages/catalog.mjs.\nconst CATALOG = ${JSON.stringify({ words, entries: Object.fromEntries(ENTRIES.map(e => [e.id, slim(e)])) })};\n`);
 fs.writeFileSync(docs + "algorithms.html", page({ title: `Sixty algorithms · ${NAME}`, about: "Every algorithm behind godot-gogomotion: film, chart, law, Godot features and a sentence to change, for each of the sixty.", here: "algorithms.html", body: catalog, speed: 1, scripts: `<script src="motion.js"></script>\n<script src="catalog.js"></script>\n<script src="plate.js"></script>` }));
 
 // ─── the first page ──────────────────────────────────────────────────────────────────────────────────────────────────

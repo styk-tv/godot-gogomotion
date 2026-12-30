@@ -11,18 +11,18 @@ hero.library: use jump.body, trace.afterimages, camera.look_ahead
 
 In code it is called `Feel`: the folder is `addons/feel`, the classes are `Feel`, `FeelPlayer`, `FeelCrowd` and so on, and the text files end in `.feel`.
 
-![A wave runs through 2760 blocks](docs/plates/G3.jpg)
+![A wave runs through 2760 blocks](site/plates/G3.jpg)
 
-**Open [docs/index.html](docs/index.html) in a browser**, or publish the `docs` folder with GitHub Pages:
+**Open [site/index.html](site/index.html) in a browser**, or see it at [godot-gogomotion.styk.tv](https://godot-gogomotion.styk.tv). Every push to `main` publishes the `site` folder there. It holds:
 
-- [Sixty algorithms](docs/algorithms.html): each with its film, charts, law, the parts of Godot behind it, what happens at walls, with gravity and in a freeze, and a sentence to change on the page.
-- [119 ready-made pieces](docs/contact.html), each with its film and its sentence.
+- [Sixty algorithms](site/algorithms.html): each with its film, charts, law, the parts of Godot behind it, what happens at walls, with gravity and in a freeze, and a sentence to change on the page.
+- [119 ready-made pieces](site/contact.html), each with its film and its sentence.
 
 | | | | |
 |---|---|---|---|
-| ![](docs/thumbs/contact/vfx.jpg) Contact | ![](docs/thumbs/trace/afterimages.jpg) Traces | ![](docs/thumbs/dash/air_dash.jpg) Dash | ![](docs/thumbs/ground/motion_matching.jpg) On the ground |
-| ![](docs/thumbs/jump/pivot_jump.jpg) Jumps | ![](docs/thumbs/parkour/wall_kick.jpg) Surfaces and obstacles | ![](docs/thumbs/speed/combined_3d.jpg) Sense of speed | ![](docs/thumbs/camera/state_blending.jpg) Camera: following |
-| ![](docs/thumbs/framing/lock_on.jpg) Camera: framing | ![](docs/thumbs/lens/focus_kick.jpg) Camera: reactions | ![](docs/thumbs/tell/direction_reach.jpg) Warnings | ![](docs/thumbs/style/blueprint.jpg) Render styles |
+| ![](site/thumbs/contact/vfx.jpg) Contact | ![](site/thumbs/trace/afterimages.jpg) Traces | ![](site/thumbs/dash/air_dash.jpg) Dash | ![](site/thumbs/ground/motion_matching.jpg) On the ground |
+| ![](site/thumbs/jump/pivot_jump.jpg) Jumps | ![](site/thumbs/parkour/wall_kick.jpg) Surfaces and obstacles | ![](site/thumbs/speed/combined_3d.jpg) Sense of speed | ![](site/thumbs/camera/state_blending.jpg) Camera: following |
+| ![](site/thumbs/framing/lock_on.jpg) Camera: framing | ![](site/thumbs/lens/focus_kick.jpg) Camera: reactions | ![](site/thumbs/tell/direction_reach.jpg) Warnings | ![](site/thumbs/style/blueprint.jpg) Render styles |
 
 ## Install
 
@@ -149,17 +149,17 @@ The second compares every algorithm with a textbook formula or with Godot's own 
 
 They do not see shaders: without a window Godot does not compile them.
 
-## The pages in `docs`
+## The pages in `site`
 
-They are made from the library itself. `site/catalog.mjs` holds the sixty scenes and texts:
+They are made from the library itself. `pages/catalog.mjs` holds the sixty scenes and texts:
 
 ```
-node site/make.mjs               # plays and films every scene, compares, writes the pages
-node site/make.mjs M4 T3         # films only these
-node site/make.mjs --texts       # writes the pages from the last recordings
+node pages/make.mjs               # plays and films every scene, compares, writes the pages
+node pages/make.mjs M4 T3         # films only these
+node pages/make.mjs --texts       # writes the pages from the last recordings
 ```
 
-`docs/motion.js` is a copy of the library in JavaScript, so that sentences can be changed on the page. `make.mjs` plays every scene in both and stops if they differ by more than 0.002 cube edges in any tick. After a change to the library, change `docs/motion.js` as well. You need Node 20, Godot 4.8 and ffmpeg; `GODOT` and `FFMPEG` say where they are.
+`site/motion.js` is a copy of the library in JavaScript, so that sentences can be changed on the page. `make.mjs` plays every scene in both and stops if they differ by more than 0.002 cube edges in any tick. After a change to the library, change `site/motion.js` as well. You need Node 20, Godot 4.8 and ffmpeg; `GODOT` and `FFMPEG` say where they are.
 
 ## Thousands
 

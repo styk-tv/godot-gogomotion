@@ -1,8 +1,8 @@
 // Plays every scene of the catalog, and every "what if" of it, in the browser's version of the library and compares it
-// tick by tick with what Godot recorded:   node site/parity.mjs <folder with recordings>
+// tick by tick with what Godot recorded:   node pages/parity.mjs <folder with recordings>
 import fs from "fs"; import { createRequire } from "module";
 import { ENTRIES } from "./catalog.mjs";
-const here = new URL(".", import.meta.url).pathname, Motion = createRequire(import.meta.url)(here + "../docs/motion.js"), { sub, len } = Motion.v;
+const here = new URL(".", import.meta.url).pathname, Motion = createRequire(import.meta.url)(here + "../site/motion.js"), { sub, len } = Motion.v;
 const words = fs.readFileSync(here + "../addons/feel/words.txt", "utf8");
 export const LIMIT = 0.002;
 

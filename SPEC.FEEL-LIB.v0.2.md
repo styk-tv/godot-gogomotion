@@ -1,6 +1,6 @@
 # SPEC.FEEL-LIB v0.2: how Feel moves things
 
-This is a guide to every algorithm in the Feel library: what it is for, the mathematics behind it, which parts Godot does, and how exact it is. You need no background in animation or mathematics beyond school level. If you only want to use the library, start with the [README](README.md). To see each algorithm move, with charts and a sentence to change, open [docs/algorithms.html](docs/algorithms.html).
+This is a guide to every algorithm in the Feel library: what it is for, the mathematics behind it, which parts Godot does, and how exact it is. You need no background in animation or mathematics beyond school level. If you only want to use the library, start with the [README](README.md). To see each algorithm move, with charts and a sentence to change, open [site/algorithms.html](site/algorithms.html).
 
 Every number here was measured on this version with Godot 4.8, by [tests/algorithms.gd](tests/algorithms.gd) unless the text says otherwise. [Section 9](#9-check-it-yourself) shows how to repeat it.
 
@@ -304,7 +304,7 @@ For thousands of bodies use a crowd (G1): there the processor only works when an
 
 ## 7. What was wrong
 
-Checking the algorithms one by one found the first five of these mistakes, and making the pages in `docs` the other three. All are fixed in this version, and each has a test that failed before and passes now.
+Checking the algorithms one by one found the first five of these mistakes, and making the pages in `site` the other three. All are fixed in this version, and each has a test that failed before and passes now.
 
 | | What happened | Who could notice | Cause | Fix |
 |---|---|---|---|---|

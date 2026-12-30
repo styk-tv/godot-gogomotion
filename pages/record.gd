@@ -3,7 +3,7 @@ extends SceneTree
 ##
 ##     godot --fixed-fps 60 --path . --script <copy of this file> -- <scenes.json> <folder for films> <folder for traces> <ffmpeg or -> [name ...]
 ##
-## site/make.mjs calls it. Without a graphics card it still writes the traces.
+## pages/make.mjs calls it. Without a graphics card it still writes the traces.
 
 const SIZE := Vector2i(1120, 560)
 const CROWD := ["many"]

@@ -1,13 +1,13 @@
-// Makes docs/ from the library itself:   node site/make.mjs [--texts | --no-films] [name …]
-//   1. plays every scene of site/catalog.mjs in Godot and writes down each tick,
+// Makes site/ from the library itself:   node pages/make.mjs [--texts | --no-films] [name …]
+//   1. plays every scene of pages/catalog.mjs in Godot and writes down each tick,
 //   2. films them (small windows open for a minute), and joins exposures of each film to a still,
-//   3. compares the recordings with docs/motion.js, tick by tick,
+//   3. compares the recordings with site/motion.js, tick by tick,
 //   4. writes the pages.
 // --no-films leaves 2 out, --texts leaves 1 and 2 out. With names only those scenes are played.
 // Needs Node 20, Godot 4.8 and ffmpeg. GODOT and FFMPEG say where they are, if not on the path.
 import { spawn, spawnSync } from "child_process"; import fs from "fs"; import path from "path";
 import { scenes } from "./parity.mjs";
-const here = path.dirname(new URL(import.meta.url).pathname), root = path.dirname(here), work = here + "/.work", plates = root + "/docs/plates";
+const here = path.dirname(new URL(import.meta.url).pathname), root = path.dirname(here), work = here + "/.work", plates = root + "/site/plates";
 const mac = "/Applications/Godot.app/Contents/MacOS/Godot", godot = process.env.GODOT ?? (fs.existsSync(mac) ? mac : "godot"), ffmpeg = process.env.FFMPEG ?? "ffmpeg";
 const flags = process.argv.slice(2).filter(a => a.startsWith("--")), names = process.argv.slice(2).filter(a => !a.startsWith("--"));
 const start = (what, args) => new Promise((ok, no) => { let said = ""; const p = spawn(what, args, { stdio: ["ignore", "pipe", "pipe"] }); p.on("error", no); for (const s of [p.stdout, p.stderr]) s.on("data", d => { said += d; }); const late = setTimeout(() => p.kill(), 180000); p.on("close", (code, signal) => { clearTimeout(late); code || signal ? no(Error(`${what} ended with ${code ?? "no answer after three minutes"}\n${said.slice(-1500)}`)) : ok(said); }); });

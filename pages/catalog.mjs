@@ -1,7 +1,7 @@
 // Every algorithm of the library, once: what it is for, its law, the Godot features behind it, and a scene that shows it.
-// site/make.mjs turns this into films, recordings and pages. The names (M4, K2 …) are those of the tests and of the spec.
+// pages/make.mjs turns this into films, recordings and pages. The names (M4, K2 …) are those of the tests and of the spec.
 //
-// A scene plays in Godot (site/record.gd) and in the browser (docs/motion.js). `acts` are the hands of the player:
+// A scene plays in Godot (pages/record.gd) and in the browser (site/motion.js). `acts` are the hands of the player:
 // [seconds, "send", event, detail, keep] · [seconds, "signal", name, value] · [seconds, "state", name, true] · …
 // `ways` are the "What if" buttons: each changes the sentence (swap), the place (boxes, start …) or the hands (acts).
 // `plots`: k names the values, a number in front multiplies ("30*signal.speed").

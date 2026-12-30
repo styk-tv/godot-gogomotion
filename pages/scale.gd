@@ -1,5 +1,5 @@
 extends SceneTree
-## What do many bodies cost? godot --headless --fixed-fps 60 --path . --script site/scale.gd -- <out.json>
+## What do many bodies cost? godot --headless --fixed-fps 60 --path . --script pages/scale.gd -- <out.json>
 ## Three ways to move them: a Feel node with a body that collides, a bare FeelPlayer, and a crowd on the graphics card.
 
 const HERO := """hero.run: with stick actor.vel = 0u/s..13u/s follow(60ms) along aim if ground
