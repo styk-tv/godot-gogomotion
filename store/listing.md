@@ -13,6 +13,7 @@ What stands in the forms of https://store.godotengine.org. A change there belong
 - **Tags:** Game-feel, Juice, Animation, Movement, Camera Shake, 3D, Procedural, Easing, VFX, CharacterBody3D
 - **Archive:** `gogomotion-0.2.0.zip`
 - **Thumbnail:** `store/thumbnail.jpg`
+- **Screenshots:** the `.webp` files in `store`, drawn by `node pages/cards.mjs --store <page …>`
 
 ## Detailed description
 
