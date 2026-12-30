@@ -6,7 +6,7 @@ const here = new URL(".", import.meta.url).pathname, docs = here + "../site/", l
 const read = f => fs.readFileSync(f, "utf8"), words = read(lib + "words.txt"), pieces = JSON.parse(read(here + "pieces.json")), scale = JSON.parse(read(here + "scale.json")), rec = process.argv[2] ?? here + ".work/ticks";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), plain = s => s.replace(/<[^>]+>/g, "");
 const NAME = "godot-gogomotion";
-const SOURCE = "https://github.com/styk-tv/godot-gogomotion";
+const SOURCE = "https://github.com/styk-tv/godot-gogomotion", INSPIRED = "https://www.linkedin.com/in/daniel-%F0%9F%94%9Cgdc-davis-36670a410/";
 const tau = s => s?.replace(/(?<!<i>)τ/g, "<i>τ</i>");
 for (const e of ENTRIES) { for (const k of ["line", "how", "where", "note"]) if (e[k]) e[k] = tau(e[k]); for (const w of e.ways ?? []) { w.n = tau(w.n); w.t = tau(w.t); } }
 
@@ -82,6 +82,7 @@ const page = ({ title, about, here: at, body, scripts = "", speed }) => `<!docty
 <meta name="description" content="${esc(about)}">
 <meta name="theme-color" content="#0A0B0D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23555b63' d='M0 14h10v10H0z'/%3E%3Cpath fill='%23959ca4' d='M7 8h12v12H7z'/%3E%3Cpath fill='%23ee7a17' d='M17 12h15v15H17z'/%3E%3C/svg%3E">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="stylesheet" href="site.css">
 <script src="theme.js"></script>
 </head>
@@ -93,7 +94,11 @@ const page = ({ title, about, here: at, body, scripts = "", speed }) => `<!docty
 <main id="main">
 ${body}
 </main>
-<footer><div class="page"><span>${NAME}, for Godot 4.8</span><a href="algorithms.html">60 algorithms</a><a href="contact.html">119 ready-made pieces</a><span>Fonts, all under the OFL: <a href="fonts/unbounded-OFL.txt">Unbounded</a>, <a href="fonts/archivo-OFL.txt">Archivo</a>, <a href="fonts/jetbrains-mono-OFL.txt">JetBrains Mono</a></span></div></footer>
+<footer><div class="page">
+<div><p><b>${NAME}</b>, for Godot 4.8<br>by <a href="https://styk.tv">Peter Styk</a></p><p><a href="algorithms.html">60 algorithms</a><br><a href="contact.html">119 ready-made pieces</a><br><a href="${SOURCE}">Source on GitHub</a></p></div>
+<div><p class="thanks">Inspired by a series of posts by <a href="${INSPIRED}">Daniel Davis</a>.</p></div>
+<div><p>The code is under the <a href="${SOURCE}/blob/main/LICENSE">MIT License</a>, © 2026 Peter Styk.</p><p>Texts, films, pictures and charts are under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons BY 4.0</a>. Use them as you like, and credit ${NAME} with a link to this site.</p><p>Fonts, all under the OFL: <a href="fonts/unbounded-OFL.txt">Unbounded</a>, <a href="fonts/archivo-OFL.txt">Archivo</a>, <a href="fonts/jetbrains-mono-OFL.txt">JetBrains Mono</a></p></div>
+</div></footer>
 ${scripts}
 </body>
 </html>

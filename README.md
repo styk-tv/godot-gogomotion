@@ -9,6 +9,8 @@ hero.camera: always cam.pos = actor follow(120ms)
 hero.library: use jump.body, trace.afterimages, camera.look_ahead
 ```
 
+Inspired by a series of posts by [Daniel Davis](https://www.linkedin.com/in/daniel-%F0%9F%94%9Cgdc-davis-36670a410/).
+
 In code it is called `Feel`: the folder is `addons/feel`, the classes are `Feel`, `FeelPlayer`, `FeelCrowd` and so on, and the text files end in `.feel`.
 
 ![A wave runs through 2760 blocks](site/plates/G3.jpg)
@@ -220,3 +222,9 @@ func _process(_dt: float) -> void:
 | `colors(of, haze)` | The colour of each numbered body, and how far it sinks into the ground |
 
 `look.dark` and `look.reach` leave only a circle of light around the first body. The events `surface`, `light` and `finish` wipe one more pass in, `return` takes them away.
+
+## License
+
+- **The library and all other code** are under the [MIT License](LICENSE), © 2026 [Peter Styk](https://styk.tv). `addons/feel` has a copy of it, so that it comes along when you copy the folder.
+- **The content of the site**, its texts, films, pictures and charts, is under [Creative Commons Attribution 4.0](site/CC-BY-4.0.txt). Whoever uses any of it credits the project, for example: "godot-gogomotion, https://godot-gogomotion.styk.tv, CC BY 4.0".
+- **What others made** keeps its own license: the fonts in `site/fonts` (OFL) and `addons/godot_ai` (MIT, only used for development).
