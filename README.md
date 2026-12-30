@@ -13,18 +13,18 @@ Motion visualisation credit: [Daniel Davis](https://www.linkedin.com/in/daniel-%
 
 The folder is `addons/gogomotion`, the classes are `Gogomotion`, `GogomotionPlayer`, `GogomotionCrowd` and so on, and the text files end in `.gogomotion`.
 
-![A wave runs through 2760 blocks](site/plates/G3.jpg)
+[![A wave runs through 2760 blocks](site/plates/G3.jpg)](https://godot-gogomotion.styk.tv/algorithms-graphics.html#graphics.wave)
 
-**Open [site/index.html](site/index.html) in a browser**, or see it at [godot-gogomotion.styk.tv](https://godot-gogomotion.styk.tv). Every push to `main` publishes the `site` folder there. It holds:
+**See it all move at [godot-gogomotion.styk.tv](https://godot-gogomotion.styk.tv).** Every push to `main` publishes the `site` folder there. It holds:
 
-- [Sixty algorithms](site/algorithms.html): each with its film, charts, law, the parts of Godot behind it, what happens at walls, with gravity and in a freeze, and a sentence to change on the page.
-- [119 ready-made pieces](site/pieces.html), each with its film and its sentence.
+- [Sixty algorithms](https://godot-gogomotion.styk.tv/algorithms.html): each with its film, charts, law, the parts of Godot behind it, what happens at walls, with gravity and in a freeze, and a sentence to change on the page.
+- [119 ready-made pieces](https://godot-gogomotion.styk.tv/pieces.html), each with its film and its sentence.
 
 | | | | |
 |---|---|---|---|
-| ![](site/thumbs/contact/vfx.jpg) Contact | ![](site/thumbs/trace/afterimages.jpg) Traces | ![](site/thumbs/dash/air_dash.jpg) Dash | ![](site/thumbs/ground/motion_matching.jpg) On the ground |
-| ![](site/thumbs/jump/pivot_jump.jpg) Jumps | ![](site/thumbs/parkour/wall_kick.jpg) Surfaces and obstacles | ![](site/thumbs/speed/combined_3d.jpg) Sense of speed | ![](site/thumbs/camera/state_blending.jpg) Camera: following |
-| ![](site/thumbs/framing/lock_on.jpg) Camera: framing | ![](site/thumbs/lens/focus_kick.jpg) Camera: reactions | ![](site/thumbs/tell/direction_reach.jpg) Warnings | ![](site/thumbs/style/blueprint.jpg) Render styles |
+| [![](site/thumbs/contact/vfx.jpg) Contact](https://godot-gogomotion.styk.tv/pieces-contact.html) | [![](site/thumbs/trace/afterimages.jpg) Traces](https://godot-gogomotion.styk.tv/pieces-trace.html) | [![](site/thumbs/dash/air_dash.jpg) Dash](https://godot-gogomotion.styk.tv/pieces-dash.html) | [![](site/thumbs/ground/motion_matching.jpg) On the ground](https://godot-gogomotion.styk.tv/pieces-ground.html) |
+| [![](site/thumbs/jump/pivot_jump.jpg) Jumps](https://godot-gogomotion.styk.tv/pieces-jump.html) | [![](site/thumbs/parkour/wall_kick.jpg) Surfaces and obstacles](https://godot-gogomotion.styk.tv/pieces-parkour.html) | [![](site/thumbs/speed/combined_3d.jpg) Sense of speed](https://godot-gogomotion.styk.tv/pieces-speed.html) | [![](site/thumbs/camera/state_blending.jpg) Camera: following](https://godot-gogomotion.styk.tv/pieces-camera.html) |
+| [![](site/thumbs/framing/lock_on.jpg) Camera: framing](https://godot-gogomotion.styk.tv/pieces-framing.html) | [![](site/thumbs/lens/focus_kick.jpg) Camera: reactions](https://godot-gogomotion.styk.tv/pieces-lens.html) | [![](site/thumbs/tell/direction_reach.jpg) Warnings](https://godot-gogomotion.styk.tv/pieces-tell.html) | [![](site/thumbs/style/blueprint.jpg) Render styles](https://godot-gogomotion.styk.tv/pieces-style.html) |
 
 ## Install
 
