@@ -1,3 +1,4 @@
+@icon("res://addons/gogomotion/icon.svg")
 class_name Gogomotion
 extends Node
 ## Gives a body its feel from setup files. Works in the physics tick; Godot itself draws the pictures between
@@ -203,7 +204,13 @@ static func find(path: String) -> String:
 ## Reads all files again. If a line is wrong the last good sentences stay.
 func reload() -> bool:
 	_files.clear()
-	for file in DirAccess.get_files_at(SETS):
+	var sets := DirAccess.open(SETS)
+	if sets == null:
+		book.errors = ["%s is not in this game. Switch on gogomotion under Project Settings > Plugins and export again." % SETS]
+		push_error("gogomotion: " + book.errors[0])
+		reloaded.emit(book.errors)
+		return false
+	for file in sets.get_files():
 		if file.get_extension() == "gogomotion":
 			_files.append(find(SETS + file))
 	for path in setup:
@@ -298,8 +305,8 @@ func _collide(dt: float) -> void:
 		player.send("leave", _wall_name)
 	player.states.wall = _wall != Vector3.ZERO and up
 	var on: String = "" if up else _under.get("name", "")
-	for name: String in ["ramp", "rail"]:
-		player.states[name] = on == name
+	for kind: String in ["ramp", "rail"]:
+		player.states[kind] = on == kind
 	_left_at = solid.global_position
 
 
@@ -380,21 +387,22 @@ func _ray_down(pos: Vector3) -> Dictionary:
 	return {y = to_own(hit.position).y, normal = normal, name = _name_of(hit.collider, "floor"), what = hit.collider} if normal.y >= STEEP else {}
 
 
-## `about` is the name of the subject, or for `inside` the place that has to stay in there.
-func _where(words: Array, about: Variant) -> Variant:
-	if words[0] == "inside":
-		var room: Variant = places.get(words[1])
+## `asked` is a place and its arguments, `about` is the name of the subject, or for `inside` the place that has to stay in there.
+func _where(asked: Array, about: Variant) -> Variant:
+	if asked[0] == "inside":
+		var room: Variant = places.get(asked[1])
+		@warning_ignore("incompatible_ternary")
 		return (about as Vector3).clamp(room.position, room.end) if room is AABB else null
-	var mine: Variant = places.get(words[0])
+	var mine: Variant = places.get(asked[0])
 	match typeof(mine):
 		TYPE_VECTOR3: return mine
 		TYPE_CALLABLE:
-			mine = mine.call(words)
+			mine = mine.call(asked)
 			if mine != null:
 				return mine
 		TYPE_OBJECT: return to_own((mine as Node3D).global_position)
 	var here: Vector3 = player.base.get("actor.pos", Vector3.ZERO)
-	match words[0]:
+	match asked[0]:
 		"aim", "stick", "hit": return aim
 		"side": # across the picture
 			var across := frame.inverse() * camera.global_basis.x if camera else Vector3.RIGHT
@@ -403,7 +411,7 @@ func _where(words: Array, about: Variant) -> Variant:
 		"contact":
 			if _wall != Vector3.ZERO: return _touched_at
 			return player.base["target.pos"] - aim * things.ring_size + Vector3.UP * 0.6 if player.base.has("target.pos") else here + aim * 0.5 + Vector3.UP * 0.6
-		"touching" when words[1] == "target": return player.base["target.pos"] - aim * (things.ring_size + 0.5)
+		"touching" when asked[1] == "target": return player.base["target.pos"] - aim * (things.ring_size + 0.5)
 		"rail": # the way a rail runs, seen from someone who moves along it
 			var what: Node3D = _under.get("what")
 			if what:

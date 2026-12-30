@@ -4,7 +4,7 @@ extends Node3D
 
 const SIDE := 100
 const GAP := 1.9
-const FILE := "res://example/crowd.gogomotion"
+const FILE := "res://addons/gogomotion/example/crowd.gogomotion"
 const SHOW := [["hit", Vector2(-6, 22)], ["jump", Vector2(14, 8)], ["hit", Vector2(22, -4)], ["jump", Vector2(-14, 4)]]
 
 var crowd := GogomotionCrowd.new()
@@ -43,7 +43,9 @@ func _ready() -> void:
 	var sizes := []
 	var colors := []
 	for i in SIDE * SIDE:
+		@warning_ignore("integer_division")
 		var x := i % SIDE - SIDE / 2
+		@warning_ignore("integer_division")
 		var z := i / SIDE - SIDE / 2
 		var dice := float(absi(hash(i * 31)) % 1000) / 1000.0
 		var high := 0.5 + 0.5 * dice + 5.0 * pow(dice, 9.0)

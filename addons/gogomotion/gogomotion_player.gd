@@ -13,6 +13,7 @@ const DIRECTIONS := ["aim", "vel", "up", "down", "side", "hit", "normal", "stick
 const BENDS := ["stick", "best", "rail"] # ways that are asked for again at every step
 const ENOUGH := 1.0e-6
 const STEP_UP := 0.6 # u a walking body can step up
+const LONGEST := 1.0 / 120.0 # s; contacts are noticed between steps, so steps are short, however slowly pictures come
 
 var signals := {} # name -> number, set by the game
 var states := {} # name -> true, set by the game
@@ -205,10 +206,6 @@ func home_of(subject: String) -> Vector3:
 	return _home.get(subject, Vector3.ZERO)
 
 
-## Contacts are noticed between steps, so steps are short, however slowly pictures come.
-const LONGEST := 1.0 / 120.0
-
-
 ## In how many steps a game should take `dt`, looking for contacts after each.
 static func steps_for(dt: float) -> int:
 	return maxi(1, ceili(dt / LONGEST - 0.01))
@@ -272,9 +269,11 @@ func value(key: String) -> Variant:
 
 func _parts(key: String) -> Array:
 	var channel := key.get_slice(".", 1)
+	@warning_ignore("incompatible_ternary")
 	var rest: Variant = Vector3.ZERO if channel in VECTORS else (1.0 if channel in ONES else 0.0)
 	var v: Variant = base.get(key, rest)
 	if v is String: return [v] # a name, as in look.surface = warm
+	@warning_ignore("incompatible_ternary")
 	var plus: Variant = Vector3.ZERO if channel in VECTORS else 0.0
 	var times := 1.0
 	for s in _standing:
@@ -329,10 +328,10 @@ func _handle(q: Dictionary) -> void:
 
 ## Whether something would move now. A squash alone is no answer to a jump.
 func _can_answer(heard: Array) -> bool:
-	var moves := []
+	var going := []
 	for l: Array in heard:
-		moves.append_array(l[3].filter(func(c: Dictionary) -> bool: return c.kind == "go" or c.get("channel", "") == "vel"))
-	return moves.is_empty() or moves.any(func(c: Dictionary) -> bool: return not c.cond or has_state(c.cond))
+		going.append_array(l[3].filter(func(c: Dictionary) -> bool: return c.kind == "go" or c.get("channel", "") == "vel"))
+	return going.is_empty() or going.any(func(c: Dictionary) -> bool: return not c.cond or has_state(c.cond))
 
 
 func _begin(id: String, c: Dictionary, late: float, event: String) -> void:
@@ -399,6 +398,7 @@ func _start_set(id: String, c: Dictionary, late: float, event := "") -> void:
 		return
 	_dice += 17
 	var shaky: bool = c.channel in VECTORS and amount is float
+	@warning_ignore("incompatible_ternary")
 	_effects.append({id = id, c = c, age = late, from = now, amount = amount, dice = _dice, shaky = shaky,
 		pivot = _where(c.at, c.subject) if c.at and c.channel == "zoom" else null})
 
@@ -445,6 +445,7 @@ func _amount(c: Dictionary, from: Variant = null) -> Variant:
 	if c.by:
 		var s: float = signals.get(c.by, 0.0)
 		size = lerpf(c.lo, c.hi, s) if c.lo != c.hi else c.lo * s
+	@warning_ignore("incompatible_ternary")
 	return _where(c.along, c.subject).normalized() * size if c.along and c.channel in VECTORS else size
 
 
@@ -499,6 +500,7 @@ func _stand_set(s: Dictionary, d: float) -> void:
 	if c.kernel == GogomotionKernel.SHAKE:
 		var size: float = x if x is float else x.length()
 		var t := Vector3(GogomotionKernel.tremble(clock * c.a, 1), 0.7 * GogomotionKernel.tremble(clock * c.a, 2), 0.0)
+		@warning_ignore("incompatible_ternary")
 		s.y = t * size if c.channel in VECTORS else t.x * size
 	elif s.y == null or c.kernel == GogomotionKernel.NONE or s.lead == "while" and c.kernel != GogomotionKernel.FOLLOW:
 		s.y = _held_back(c, base.get(c.key, x * 0.0) if s.y == null else s.y, x) if c.outside > 0.0 else x

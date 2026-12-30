@@ -11,7 +11,7 @@ var hands := {left = 0.0, right = 0.0} # what is held down; a test can press as 
 
 
 func _ready() -> void:
-	var course: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Gogomotion.find("res://example/course.json")))
+	var course: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Gogomotion.find("res://addons/gogomotion/example/course.json")))
 	_light()
 	for solid: Dictionary in course.solids:
 		add_child(_solid(solid))
@@ -31,7 +31,7 @@ func _ready() -> void:
 	motion.body = hero
 	motion.looks = mesh
 	motion.camera = camera
-	motion.setup = ["res://example/hero.gogomotion"]
+	motion.setup = ["res://addons/gogomotion/example/hero.gogomotion"]
 	add_child(motion)
 
 

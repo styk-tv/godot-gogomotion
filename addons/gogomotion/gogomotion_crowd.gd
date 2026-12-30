@@ -1,3 +1,4 @@
+@icon("res://addons/gogomotion/icon.svg")
 class_name GogomotionCrowd
 extends MultiMeshInstance3D
 ## Thousands of bodies that answer events with sentences. The graphics card works out the formulas, so a body
@@ -77,7 +78,7 @@ func use_book(book: GogomotionBook, only: Array = []) -> void:
 		table.append_array([rows.size() / 12.0, of_event[event].size() / 12.0, 0.0, 0.0])
 		rows.append_array(of_event[event])
 	_paint.set_shader_parameter("clauses", _as_picture(rows, WIDE))
-	_paint.set_shader_parameter("events", _as_picture(table, maxi(1, table.size() / 4)))
+	_paint.set_shader_parameter("events", _as_picture(table, maxi(1, _events.size())))
 
 
 func _row(c: Dictionary) -> PackedFloat32Array:
@@ -169,6 +170,7 @@ func show_now() -> void:
 	if not _changed or _bodies.is_empty():
 		return
 	_changed = false
+	@warning_ignore("integer_division")
 	var image := Image.create_from_data(WIDE, _bodies.size() / 4 / WIDE, false, Image.FORMAT_RGBAF, _bodies.to_byte_array())
 	if _picture:
 		_picture.update(image)

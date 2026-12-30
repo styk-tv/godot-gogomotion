@@ -7,3 +7,6 @@ _WIP/
 
 # recordings that the pages are made from: node pages/make.mjs
 pages/.work/
+
+# the zip of a release, made by GitHub
+/gogomotion*.zip

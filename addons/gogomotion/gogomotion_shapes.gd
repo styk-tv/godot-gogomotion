@@ -9,17 +9,16 @@ static var LINE := Color("8A9199")
 static var TENSION := Color("FF8A1F") ## Rings, sparks, warnings, and the flash of a body.
 static var DONE := Color("3FA7FF")
 
+var smoke := GogomotionSmoke.new()
+
 var _pool: Array[MeshInstance3D] = []
 var _used := 0
 var _paints := {}
 var _tori := {}
 var _box := BoxMesh.new()
 var _ball := _make_ball()
-var _arrow := PrismMesh.new()
-var _wedges: Array = range(9).map(func(i: int) -> ArrayMesh: return _make_taper(lerpf(1.0, 0.2, i / 8.0), 1.0, 1.0))
 var _ribbon := _make_taper(0.45, 0.0, 0.0)
 var _fade := _make_taper(1.0, 0.0, 0.0)
-var smoke := GogomotionSmoke.new()
 
 
 func begin_drawing() -> void:

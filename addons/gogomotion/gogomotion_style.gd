@@ -15,6 +15,7 @@ const FINISHES := ["", "ink", "stretchy", "gobo_rim", "fog_grade", "stop_motion"
 const STEPS := ["return", "surface", "light", "finish"]
 const LIT := 1 << 18 # the layers of the two helper pictures
 const BENT := 1 << 19
+const MOST_PANES := 24 # as many as the shader has room for
 
 var camera: Camera3D
 var player: GogomotionPlayer: set = follow
@@ -33,8 +34,6 @@ var _eyes: Array[Camera3D] = []
 var _views: Array[SubViewport] = []
 var _paint := ShaderMaterial.new()
 var _paper := Node2D.new()
-
-const MOST_PANES := 24 # as many as the shader has room for
 
 
 ## A rectangle in the world that is seen in another style than all around it: a wing that is still a plan beside walls of stone.
@@ -108,6 +107,7 @@ static func add(mesh: MeshInstance3D, number: int) -> void:
 		twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i == 0 and number > 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var paint := ShaderMaterial.new()
 		paint.shader = [preload("style_lit.gdshader"), preload("style_bent.gdshader")][i]
+		@warning_ignore("incompatible_ternary")
 		paint.set_shader_parameter(["even", "number"][i], number == 1 if i == 0 else float(number))
 		twin.material_override = paint
 		mesh.add_child(twin)

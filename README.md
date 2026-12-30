@@ -28,11 +28,14 @@ The folder is `addons/gogomotion`, the classes are `Gogomotion`, `GogomotionPlay
 
 ## Install
 
-Copy `addons/gogomotion` into your project's `addons` folder. There is no plugin to switch on. Then switch on **Project Settings → Physics → Common → Physics Interpolation**.
+Take the zip of the [latest release](https://github.com/styk-tv/godot-gogomotion/releases/latest) and unzip it into your project, so that `addons/gogomotion` is there. Then switch on
 
-Built and tested with Godot 4.8 and the Compatibility renderer.
+- **Project Settings → Plugins → gogomotion**, which packs your sentences into exported games, and
+- **Project Settings → Physics → Common → Physics Interpolation**.
 
-To see it move first, open this folder in Godot and press F5: a small course with a body that runs, jumps, dashes and kicks off walls. `example/crowd.tscn` shows ten thousand bodies at once.
+Every release is tested with Godot 4.6, 4.7 and 4.8 and with the Forward+, Mobile and Compatibility renderers.
+
+To see it move first, open this folder in Godot and press F5: a small course with a body that runs, jumps, dashes and kicks off walls. `addons/gogomotion/example/crowd.tscn` shows ten thousand bodies at once.
 
 ## From an empty scene
 
@@ -137,7 +140,7 @@ Arrows run, Enter or space jumps. Now change `2.6u` in `hero.gogomotion` while i
 - **Gravity:** `motion.turn(basis)` makes another way up. The body keeps its speed.
 - **Many things, one book:** give every door or weight a `GogomotionPlayer` of its own with `player.cast = ["door"]`; it then plays only the clauses about doors. `player.moves("door")` says whether it is still under way.
 - **Freeze:** `motion.pace()` is 0 while `world.time = 0`, for everything else that should stop too.
-- **Exported games:** add `*.gogomotion, *.txt` to the export filter. A `.gogomotion` file beside the program, at the same path as in the project, is meant to win over the one inside.
+- **Exported games:** the plugin packs every `.gogomotion` file, and a `words.txt` of your own that lies beside one. Words in a file of another name have to be in the export filter. A `.gogomotion` file beside the program, at the same path as in the project, is meant to win over the one inside.
 
 ## Tests
 
@@ -150,6 +153,22 @@ godot --headless --fixed-fps 240 --path . --script tests/algorithms.gd
 The second compares every algorithm with a textbook formula or with Godot's own functions. [SPEC.GOGOMOTION.v0.2.md](SPEC.GOGOMOTION.v0.2.md) explains them all.
 
 They do not see shaders: without a window Godot does not compile them.
+
+Two more look at the zip that others get, in a project that holds nothing else:
+
+```
+git archive --format=zip -o gogomotion.zip HEAD
+tests/zip.sh gogomotion.zip             # the rules of the Asset Store, script warnings, and a body that moves in an exported game
+tests/suites.sh gogomotion.zip          # both suites above; with names of renderers also what these draw, in windows
+```
+
+GitHub runs all of it on every push, on Linux and with all three renderers.
+
+## A release
+
+1. Write the version into `addons/gogomotion/plugin.cfg`, `asset-guard.json`, `store/listing.md` and `CHANGELOG.md`.
+2. `git tag v0.2.0 && git push origin v0.2.0`. GitHub tests the zip and publishes that same file with its checksum. `gh attestation verify gogomotion-0.2.0.zip --repo styk-tv/godot-gogomotion` shows that it was made there.
+3. Upload it by hand under *Versions* in the [Asset Store](https://store.godotengine.org), which has no other way yet. `store/listing.md` holds the texts of the page.
 
 ## The pages in `site`
 
@@ -181,7 +200,7 @@ crowd.fill(places)                          # one Transform3D each
 crowd.send_from("hit", at, 30.0, 52.0)      # a wave from there: speed, reach
 ```
 
-`vary` makes each body's amounts and times a little different, `seed` always in the same way. A crowd understands `on` clauses with formulas (`pos`, `stretch`, `lean`, `spin`, `roll`, `yaw`, `flash`, `alpha`, `go … along`). What it leaves out is listed in `left_out`. `example/crowd.gd` is a complete example.
+`vary` makes each body's amounts and times a little different, `seed` always in the same way. A crowd understands `on` clauses with formulas (`pos`, `stretch`, `lean`, `spin`, `roll`, `yaw`, `flash`, `alpha`, `go … along`). What it leaves out is listed in `left_out`. `addons/gogomotion/example/crowd.gd` is a complete example.
 
 ## Styles
 

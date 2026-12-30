@@ -1,0 +1,5 @@
+# The rules of gdlint (github.com/Scony/godot-gdscript-toolkit) as this library keeps them. What is not named here is as usual.
+max-line-length: 250            # a sentence of the language, or a formula, stays on one line
+max-returns: 20                 # one for each kind of curve
+max-public-methods: 30
+class-variable-name: "(_?[a-z][a-z0-9]*(_[a-z0-9]+)*|[A-Z][A-Z0-9]*(_[A-Z0-9]+)*)"   # colours that a game may set are written like constants

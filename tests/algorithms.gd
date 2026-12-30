@@ -87,7 +87,7 @@ func _follow(what: String, sentences: String, seconds: float, key: String, truth
 # --- no keyframes ---------------------------------------------------------
 
 func test_algorithm_nothing_is_animated_by_keyframes_or_tweens() -> void:
-	for path: String in ["res://example/example.tscn", "res://example/crowd.tscn"]:
+	for path: String in ["res://addons/gogomotion/example/example.tscn", "res://addons/gogomotion/example/crowd.tscn"]:
 		var scene: Node3D = (load(path) as PackedScene).instantiate()
 		scene.set_meta("of_a_test", true)
 		root.add_child(scene)
@@ -946,7 +946,9 @@ func test_algorithm_G5_a_puff_of_smoke_wears_away() -> void:
 		var picture := await _photo(view, 4)
 		var sum := 0.0
 		for y in range(0, 600, 4):
-			for x in range(0, 600, 4): sum += picture.get_pixel(x, y).r
+			for x in range(0, 600, 4):
+				var seen := picture.get_pixel(x, y)
+				sum += seen.r if RenderingServer.get_current_rendering_method() == "gl_compatibility" else seen.srgb_to_linear().r # Forward+ and Mobile mix light, not colours
 		note("G5 age %.2f: brightness %.1f" % [age, sum])
 		check("it is brighter at %s than before" % age, sum < was)
 		was = sum

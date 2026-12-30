@@ -188,7 +188,7 @@ func test_a_setup_file_may_have_the_name_of_a_library_file() -> void:
 
 
 func test_a_setup_path_may_leave_out_res() -> void:
-	var motion := _scene("example/hero.gogomotion")
+	var motion := _scene("addons/gogomotion/example/hero.gogomotion")
 	await _ticks(5)
 	same("sentences that play", motion.sentences(), ["hero.run", "hero.jump", "hero.wall", "hero.dash", "hero.crash", "hero.camera", "hero.library"])
 
@@ -264,7 +264,7 @@ func test_a_body_that_begins_in_the_air_falls_and_lands() -> void:
 
 
 func test_start_over_in_the_middle_of_a_jump_lets_it_land_and_run_on() -> void:
-	var motion := _scene("example/hero.gogomotion")
+	var motion := _scene("addons/gogomotion/example/hero.gogomotion")
 	await _ticks(5)
 	motion.send("jump")
 	await _ticks(12)
