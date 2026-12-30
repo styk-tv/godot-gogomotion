@@ -335,6 +335,19 @@ func test_what_does_not_feel_the_floor_stays_in_the_air() -> void:
 
 ## With a = 1 / TAU a swing has an angular speed of 1, so these follow from the textbook by hand:
 ## damping 1: 1 - (1 + t) / e^t. Damping 1.25 has the rates 0.5 and 2: 1 - (2 e^(-t/2) - 0.5 e^(-2t)) / 1.5
+func test_what_is_thrown_may_have_other_colours() -> void:
+	var was := FeelShapes.TENSION
+	FeelShapes.TENSION = Color("123456")
+	var things := FeelThings.new()
+	things.player = _player("on hit emit ring out(2, 300ms) size 0.3u..1.2u")
+	things.begin_drawing()
+	things.draw_things(0.0)
+	var shown := things._pool.slice(0, things._used).map(func(m: MeshInstance3D) -> Color: return (m.material_override as ShaderMaterial).get_shader_parameter("paint"))
+	check("drawn in %s" % [shown], shown.size() > 0 and shown.all(func(c: Color) -> bool: return Color(c, 1.0).is_equal_approx(Color("123456"))))
+	things.free()
+	FeelShapes.TENSION = was
+
+
 func test_a_spring_may_be_damped_as_much_as_one_likes() -> void:
 	for row: Array in [[1.0, 1.0, 0.26424], [1.0, 2.0, 0.59399], [1.25, 1.0, 0.23640], [1.25, 2.0, 0.51560], [0.9999, 1.0, 0.26424], [1.0001, 1.0, 0.26424]]:
 		same("damping %s after %s" % [row[0], row[1]], FeelKernel.share(FeelKernel.SPRING, row[1], 1.0 / TAU, row[0]), row[2])

@@ -129,7 +129,7 @@ Arrows run, Enter or space jumps. Now change `2.6u` in `hero.feel` while it runs
 | `feel_book.gd` | Reads `.feel` files |
 | `feel_crowd.gd` | Thousands of small bodies that answer the same sentences, worked out by the graphics card |
 | `feel_style.gd` | Draws simple shapes in a style made of three passes: surface, light, finish |
-| `feel_things.gd`, `feel_shapes.gd`, `feel_smoke.gd` | Draw thrown things as plain shapes. Set `draws` to false and listen to `threw` to show your own particles or play sounds |
+| `feel_things.gd`, `feel_shapes.gd`, `feel_smoke.gd` | Draw thrown things as plain shapes. Their colours can be set, for example `FeelShapes.TENSION = Color.CRIMSON`. Set `draws` to false and listen to `threw` to show your own particles or play sounds |
 | `tools/film.gd` | Films a running scene with ffmpeg. Only for development |
 
 - **Surfaces:** `set_meta("feel", "ramp")` on a collider gives it a name for `while ramp` or `on touch(box)`.
@@ -226,5 +226,8 @@ func _process(_dt: float) -> void:
 ## License
 
 - **The library and all other code** are under the [MIT License](LICENSE), © 2026 [Peter Styk](https://styk.tv). `addons/feel` has a copy of it, so that it comes along when you copy the folder.
-- **The content of the site**, its texts, films, pictures and charts, is under [Creative Commons Attribution 4.0](site/CC-BY-4.0.txt). Whoever uses any of it credits the project, for example: "godot-gogomotion, https://godot-gogomotion.styk.tv, CC BY 4.0".
+- **The content of the site**, its texts, films, pictures and charts, is under [Creative Commons Attribution 4.0](site/CC-BY-4.0.txt). Whoever uses any of it credits the project:
+
+  > From [godot-gogomotion](https://godot-gogomotion.styk.tv) by [Peter Styk](https://styk.tv), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Project: [styk-tv/godot-gogomotion](https://github.com/styk-tv/godot-gogomotion).
+
 - **What others made** keeps its own license: the fonts in `site/fonts` (OFL) and `addons/godot_ai` (MIT, only used for development).

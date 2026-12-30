@@ -2,11 +2,12 @@ class_name FeelShapes
 extends Node3D
 ## Plain shapes from a pool: everything the stage shows is drawn anew each frame from numbers.
 
-const GROUND := Color("0A0B0D")
-const SHAPE := Color("C9CDD2")
-const LINE := Color("8A9199")
-const TENSION := Color("FF8A1F")
-const DONE := Color("3FA7FF")
+# Colours of what is drawn. A game may set its own before it begins: `FeelShapes.TENSION = Color.CRIMSON`.
+static var GROUND := Color("0A0B0D")
+static var SHAPE := Color("C9CDD2") ## Bodies, dust, debris.
+static var LINE := Color("8A9199")
+static var TENSION := Color("FF8A1F") ## Rings, sparks, warnings, and the flash of a body.
+static var DONE := Color("3FA7FF")
 
 var _pool: Array[MeshInstance3D] = []
 var _used := 0

@@ -530,7 +530,7 @@ godot --headless --fixed-fps 240 --path . --script tests/algorithms.gd      # is
 godot --fixed-fps 240 --path . --script tests/algorithms.gd -- _G           # the graphics card; opens a window for a moment
 ```
 
-- In this version `run.gd` passes all 25 tests and `algorithms.gd` all 59, six of which need a graphics card.
+- In this version `run.gd` passes all 26 tests and `algorithms.gd` all 59, six of which need a graphics card.
 - A name after `--` runs only the tests that contain it: `-- _M4` is the jump.
 - Each algorithm is compared with something that does not come from Feel: Godot's own easing, a formula from a textbook, or the equation of motion solved in steps of 0.0001 s. Moves are played with four step lengths, from 1/30 to 1/240 s, to show whether the frame rate matters.
 - Without a graphics card the tests G1 to G6 are left out and say so.
