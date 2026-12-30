@@ -6,6 +6,7 @@ const here = new URL(".", import.meta.url).pathname, docs = here + "../docs/", l
 const read = f => fs.readFileSync(f, "utf8"), words = read(lib + "words.txt"), pieces = JSON.parse(read(here + "pieces.json")), scale = JSON.parse(read(here + "scale.json")), rec = process.argv[2] ?? here + ".work/ticks";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), plain = s => s.replace(/<[^>]+>/g, "");
 const NAME = "godot-gogomotion";
+const SOURCE = "https://github.com/styk-tv/godot-gogomotion";
 const tau = s => s?.replace(/(?<!<i>)τ/g, "<i>τ</i>");
 for (const e of ENTRIES) { for (const k of ["line", "how", "where", "note"]) if (e[k]) e[k] = tau(e[k]); for (const w of e.ways ?? []) { w.n = tau(w.n); w.t = tau(w.t); } }
 
@@ -82,12 +83,13 @@ const page = ({ title, about, here: at, body, scripts = "", speed }) => `<!docty
 <meta name="theme-color" content="#0A0B0D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23555b63' d='M0 14h10v10H0z'/%3E%3Cpath fill='%23959ca4' d='M7 8h12v12H7z'/%3E%3Cpath fill='%23ee7a17' d='M17 12h15v15H17z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="site.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">To the content</a>
 <div class="top"><div class="page"><a class="mark" href="index.html"><i>godot-</i>gogomotion</a>
 <nav aria-label="Pages">${[["algorithms.html", "Algorithms"], ["contact.html", "Ready-made pieces"], ["index.html#start", "Get started"]].map(([u, n]) => `<a href="${u}"${at === u ? " aria-current=page" : ""}>${n}</a>`).join("")}</nav>
-${speed ? `<div class="speed" role="group" aria-label="Speed of all films"><span>Speed</span><button data-speed="1" aria-pressed="true">1</button><button data-speed="0.25" aria-pressed="false" aria-label="A quarter">¼</button><button data-speed="0.1" aria-pressed="false" aria-label="A tenth">⅒</button></div>` : ""}</div></div>
+<div class="tools">${speed ? `<div class="speed" role="group" aria-label="Speed of all films"><span>Speed</span><button data-speed="1" aria-pressed="true">1</button><button data-speed="0.25" aria-pressed="false" aria-label="A quarter">¼</button><button data-speed="0.1" aria-pressed="false" aria-label="A tenth">⅒</button></div>` : ""}<button class="theme" aria-pressed="false" aria-label="Light theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.4a6.6 6.6 0 0 1 0 13.2z" fill="currentColor"/></svg></button><a class="hub" href="${SOURCE}" aria-label="The source on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a></div></div></div>
 <main id="main">
 ${body}
 </main>
@@ -138,7 +140,7 @@ const ten = `<div class="ten">${TEN.map(([id, say, kind, a, b]) => {
   const f = t => kind === "fall" ? 1 - ((t - 0.2) / 0.2) ** 2 : Motion.share(kind, t, a, b, 17), X = t => t / 0.5 * 200, Y = y => 78 - y * 52;
   let d = `M0 ${Y(returnsTo(kind) ? 0 : 0)}`; const start = 0.05; let was = 0;
   for (let i = 0; i <= 180; i++) { const t = i / 180 * 0.45, y = kind === "fall" && t > 0.4 ? 0 : f(t); if (kind === "hold" && y !== was) d += `H${X(t + start).toFixed(1)}`; d += `L${X(t + start).toFixed(1)} ${Y(y).toFixed(1)}`; was = y; if (!i) d = `M0 ${Y(0)}H${X(start)}` + (y ? `V${Y(y).toFixed(1)}` : ""); }
-  return `<a href="#${id}"><svg viewBox="0 0 200 122" aria-hidden="true"><path d="M0 ${Y(0)}H200M0 ${Y(1)}H200" stroke="#24282D"/><path class="c" d="${d}" fill="none" stroke="#EE7A17" stroke-width="2" stroke-linejoin="round"/></svg>${say}</a>`;
+  return `<a href="#${id}"><svg viewBox="0 0 200 122" aria-hidden="true"><path d="M0 ${Y(0)}H200M0 ${Y(1)}H200" stroke="var(--edge)"/><path class="c" d="${d}" fill="none" stroke="var(--trace)" stroke-width="2" stroke-linejoin="round"/></svg>${say}</a>`;
 }).join("")}</div>`;
 function returnsTo() { return 0; }
 const COST = [["Godot ease()", 0.02, 0.02, 1], ["Godot Tween.interpolate_value", 0.05, 0.07, 1], ["in, out, both", 0.26, 0.45], ["follow", 0.48, 0.48], ["decay", 0.62, 0.62], ["spring", 0.66, 0.73], ["hold", 0.82, 0.82], ["kick", 0.85, 0.93], ["shake", 1.3, 1.3]];
@@ -162,7 +164,7 @@ const EXTRA = { C: ten + cost, M: matrix, H: contact };
 const catalog = `<div class="page catalog"><nav class="rail" aria-label="Algorithms">${FAMILIES.map(f => `<a href="#${f.id === "S" ? "fS" : "f" + f.id}">${f.title}</a><ol>${ENTRIES.filter(e => e.id.match(/^[A-Z]/)[0] === f.id).map(e => `<li><a href="#${e.id}"><span>${e.id}</span>${esc(plain(e.title))}</a></li>`).join("")}</ol>`).join("")}<a href="#scale">At scale</a></nav>
 <div><header class="intro"><h1>Sixty algorithms</h1><p class="lead">Everything that moves in ${NAME} is worked out from time, by one of these. Here they are with films from Godot, charts of the same moment, the law behind each, and sentences that you can change right here.</p>
 <ul class="facts"><li><b>0 keyframes</b>No AnimationPlayer, no Tween, no drawn curve. Every value is calculated for its moment.</li><li><b>${[...checked.values()].reduce((n, c) => n + c.n, 0)} scenes</b>played in Godot and in this page, and compared tick by tick.</li><li><b>≤ ${(Math.ceil(Math.max(...[...checked.values()].map(c => c.off)) * 1e4) / 1e4)}</b>is the largest difference between the two, in cube edges.</li></ul>
-<div class="panel"><h4>How to read a plate</h4><p>One cube edge is 1 u. The outlines are exposures, twelve a second: where they stand close together, the body is slow. <span class="w-what">Blue</span> is its speed, grey its gravity, <span class="w-only">green</span> the normal of a wall and the states <em>air</em>, <em>wall</em> and <em>freeze</em>, <span class="w-when">pink</span> what happens. White dots in a chart were recorded in Godot. Point at a chart to hold the film at that moment.</p>
+<div class="panel"><h4>How to read a plate</h4><p>One cube edge is 1 u. The outlines are exposures, twelve a second: where they stand close together, the body is slow. <span class="w-what">Blue</span> is its speed, grey its gravity, <span class="w-only">green</span> the normal of a wall and the states <em>air</em>, <em>wall</em> and <em>freeze</em>, <span class="w-when">pink</span> what happens. The dots in a chart were recorded in Godot. Point at a chart to hold the film at that moment.</p>
 <p>Four kinds: ${Object.values(KIND).map(([n, t, i]) => `<span class="kind" style="display:inline-flex;margin:0 18px 0 0"><svg viewBox="0 0 13 13" aria-hidden="true">${i}</svg><span><b>${n}</b>, ${t}</span></span>`).join("")}</p></div></header>
 ${FAMILIES.map(f => `<section class="family" id="f${f.id}"><h2>${f.title}</h2><p class="lead">${f.line}</p><div class="words">${f.text}</div>${EXTRA[f.id] ?? ""}
 ${ENTRIES.filter(e => e.id.match(/^[A-Z]/)[0] === f.id).map(entry).join("\n")}</section>`).join("\n")}
@@ -190,7 +192,7 @@ func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed("ui_accept"):
 		feel.send("jump", "", 0.12)`;
 const HERO = "hero.run: with stick actor.vel = 0u/s..13u/s follow(60ms) along aim if ground\nhero.jump: on jump actor go 2.6u along up fall(74u/s2) if ground keep 1, emit dust 5 out(2, 300ms) at feet\nhero.crash: on touch(wall) actor.stretch * 0.8 decay(50ms)\nhero.camera: always cam.pos = actor follow(120ms)";
-const first = `<section class="hero"><h1><span>gogomotion</span></h1><canvas aria-hidden="true"></canvas>
+const first = `<section class="hero"><canvas class="field" role="img" aria-label="Yes, let’s go."></canvas><h1><span>gogomotion</span></h1><canvas class="letters" aria-hidden="true"></canvas>
 <div class="page"><div><p class="pitch">Movement, impact and camera feel for Godot 4. <span>Written as sentences, calculated from time. Not a single keyframe.</span></p><p class="go"><a href="algorithms.html">See the sixty algorithms</a><a href="#start">Get started</a></p></div>
 <div><p class="hint">This sentence moves the letters. Touch one, then change a number.</p><div class="editor"><pre aria-hidden="true">${coloured(HELLO)}</pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The sentence that moves the letters">${esc(HELLO)}</textarea></div><p class="fault" role="status"></p></div></div></section>
 <section class="band"><div class="page"><h2>One line says it all</h2><p class="lead">No timeline, no curve editor, no state machine. A sentence says when, what, how much, along which curve and on which condition. Save the file, and the running game moves differently.</p>
@@ -202,7 +204,7 @@ ${FAMILIES.map(f => `<div class="sheet"><h3><a href="algorithms.html#f${f.id}">$
 <div class="bench" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div class="side"><h4>hero.feel</h4><div class="editor"><pre>${coloured(HERO)}</pre></div><p class="small" style="margin-top:12px">Switch on Project Settings → Physics → Common → Physics Interpolation. The collision shape should begin 0.3 u above the feet: floors and steps are felt with rays.</p></div><div class="side"><h4>hero.gd</h4><div class="editor"><pre style="overflow-wrap:normal;white-space:pre;overflow-x:auto">${esc(START).replace(/(#.*)$/gm, '<span class="w-note">$1</span>')}</pre></div></div></div></div></section>
 <section class="band" id="pieces"><div class="page"><h2>119 ready-made pieces</h2><p class="lead">You need not start from nothing. <code>use jump.body, camera.look_ahead</code> takes these into your own file.</p>
 ${pieces.map(s => `<div class="sheet"><h3><a href="${s.id}.html">${esc(s.name)}</a></h3><p>${esc(s.line)}</p><ul class="prints old">${s.pieces.map(p => print({ ...p, s: s.id })).join("")}</ul></div>`).join("\n")}</div></section>`;
-fs.writeFileSync(docs + "index.html", page({ title: `${NAME}: movement, impact and camera feel for Godot 4`, about: "Movement, impact and camera feel for Godot 4. Written as sentences in text files, calculated from time, without a single keyframe.", here: "index.html", body: first, scripts: `<script src="motion.js"></script>\n<script>const WORDS = ${JSON.stringify(words)};</script>\n<script src="hello.js"></script>` }));
+fs.writeFileSync(docs + "index.html", page({ title: `${NAME}: movement, impact and camera feel for Godot 4`, about: "Movement, impact and camera feel for Godot 4. Written as sentences in text files, calculated from time, without a single keyframe.", here: "index.html", body: first, scripts: `<script src="motion.js"></script>\n<script>const WORDS = ${JSON.stringify(words)};</script>\n<script src="field.js"></script>\n<script src="hello.js"></script>` }));
 
 // ─── the ready-made pieces ───────────────────────────────────────────────────────────────────────────────────────────
 const together = text => text.split("\n\n").map(b => { const [id, ...rest] = b.split("\n"), whole = `${id}: ${rest.join("\n")}`; return coloured(whole).replace(/^(<span class="w-id">.*?)<span class="w-sign">:<\/span> /, "$1\n"); }).join("\n\n");

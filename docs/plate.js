@@ -170,25 +170,25 @@ function chart(run, plot, last, rec, first) {
   for (const x of run.spec.pressed ?? []) { const w = wide("pressed"), a = X(x) - 6 - w, y = PAD.t + h - 6; keep(a, a + w, y); tags += `<text x="${a}" y="${y}">pressed</text>`; }
   const own = [...new Set((run.spec.acts ?? []).filter(a => a[1] === "state").map(a => a[2]))].map(n => [n, q => q.on.includes(n)]);
   for (const [name, test] of [["air", q => q.up], ["wall", q => len(q.wall) > 0], ["freeze", q => q.pace === 0], ...own]) // states are bands
-    for (let i = 0; i < S.length; i++) if (test(S[i]) && !(i && test(S[i - 1]))) { let j = i; while (j + 1 < S.length && test(S[j + 1])) j++; const a = X(S[Math.max(0, i - 1)].t), b = X(S[j].t); if (b - a > 3) s += `<rect x="${a}" y="${PAD.t}" width="${b - a}" height="${h}" fill="${ONLY}" opacity="${name === "wall" || name === "freeze" ? 0.24 : 0.11}"/>`; if (b - a > wide(name) + 10) { const w = wide(name), at = best([[b - 5 - w, PAD.t + h - 6], [a + 5, PAD.t + h - 6], [b - 5 - w, PAD.t + 13], [a + 5, PAD.t + 13], [(a + b - w) / 2, PAD.t + h - 6], [(a + b - w) / 2, PAD.t + h / 2]].map(([x, y]) => ({ x, y, d: near(x, x + w, y - 4) + free(x, x + w, y) }))); keep(at.x, at.x + w, at.y); tags += `<text x="${at.x}" y="${at.y}">${name}</text>`; } }
+    for (let i = 0; i < S.length; i++) if (test(S[i]) && !(i && test(S[i - 1]))) { let j = i; while (j + 1 < S.length && test(S[j + 1])) j++; const a = X(S[Math.max(0, i - 1)].t), b = X(S[j].t); if (b - a > 3) s += `<rect x="${a}" y="${PAD.t}" width="${b - a}" height="${h}" fill="var(--only)" opacity="${name === "wall" || name === "freeze" ? 0.24 : 0.11}"/>`; if (b - a > wide(name) + 10) { const w = wide(name), at = best([[b - 5 - w, PAD.t + h - 6], [a + 5, PAD.t + h - 6], [b - 5 - w, PAD.t + 13], [a + 5, PAD.t + 13], [(a + b - w) / 2, PAD.t + h - 6], [(a + b - w) / 2, PAD.t + h / 2]].map(([x, y]) => ({ x, y, d: near(x, x + w, y - 4) + free(x, x + w, y) }))); keep(at.x, at.x + w, at.y); tags += `<text x="${at.x}" y="${at.y}">${name}</text>`; } }
   s += tags;
-  for (const y of ticksOf(lo, hi)) s += `<path d="M${PAD.l} ${Y(y)}H${W - PAD.r}" stroke="${EDGE}"/><text x="${PAD.l - 8}" y="${Y(y) + 4}" text-anchor="end">${label(y)}</text>`;
+  for (const y of ticksOf(lo, hi)) s += `<path d="M${PAD.l} ${Y(y)}H${W - PAD.r}" stroke="var(--edge)"/><text x="${PAD.l - 8}" y="${Y(y) + 4}" text-anchor="end">${label(y)}</text>`;
   let end = 0, before = -9;
   for (const e of [...run.events].sort((a, b) => a.t - b.t)) { // each name as near to its line as the one before it allows
     const x = X(e.t), w = wide(e.event); if (x - before < 2) continue; before = x;
-    s += `<path d="M${x} ${PAD.t - 3}V${PAD.t + h}" stroke="${WHEN}" opacity=".55"/>`;
+    s += `<path d="M${x} ${PAD.t - 3}V${PAD.t + h}" stroke="var(--when)" opacity=".55"/>`;
     const at = Math.min(Math.max(x - w / 2, end + 8), W - w); if (at > x + 3) continue;
     s += `<text x="${at}" y="${PAD.t - 6}">${esc(e.event)}</text>`; end = at + w; keep(at, at + w, PAD.t - 6);
   }
-  for (const x of run.spec.pressed ?? []) s += `<path d="M${X(x)} ${PAD.t - 3}V${PAD.t + h}" stroke="${WHEN}" stroke-dasharray="2 3"/>`;
-  for (const l of plot.lines ?? []) s += `<g class="ref"><path d="M${PAD.l} ${Y(l.y)}H${W - PAD.r}" stroke="${DIM}" stroke-dasharray="5 4" stroke-width="1.2"/>${l.t ? (w => { const at = best([[W - PAD.r - w, -5], [W - PAD.r - w, 14], [PAD.l + 6, -5], [PAD.l + 6, 14], [(W - w) / 2, -5]].filter(([, o]) => Y(l.y) + o < PAD.t + h + 2 && Y(l.y) + o > PAD.t - 9).map(([x, o]) => ({ x, y: Y(l.y) + o, d: apart(rows, S, X, Y, x, x + w, Y(l.y) + o - 4) + free(x, x + w, Y(l.y) + o) }))); keep(at.x, at.x + w, at.y); return `<text x="${at.x}" y="${at.y}">${l.t.replace("τ", '<tspan class="var">τ</tspan>')}</text>`; })(wide(l.t)) : ""}</g>`;
-  if (plot.even) { const a = S.findIndex((q, i) => i && rows[0][i] !== rows[0][0]), b = rows[0].findLastIndex((y, i) => i && Math.abs(y - rows[0][i - 1]) > 1e-5); if (a > 0) s += `<g class="ref"><path d="M${X(S[a - 1].t)} ${Y(rows[0][0])}L${X(S[b].t)} ${Y(rows[0][b])}" stroke="${DIM}" stroke-dasharray="5 4" stroke-width="1.2"/>${beside(S, rows[0], a, b, X, Y)}</g>`; }
-  const colours = [CURVE, WHAT];
+  for (const x of run.spec.pressed ?? []) s += `<path d="M${X(x)} ${PAD.t - 3}V${PAD.t + h}" stroke="var(--when)" stroke-dasharray="2 3"/>`;
+  for (const l of plot.lines ?? []) s += `<g class="ref"><path d="M${PAD.l} ${Y(l.y)}H${W - PAD.r}" stroke="var(--dim)" stroke-dasharray="5 4" stroke-width="1.2"/>${l.t ? (w => { const at = best([[W - PAD.r - w, -5], [W - PAD.r - w, 14], [PAD.l + 6, -5], [PAD.l + 6, 14], [(W - w) / 2, -5]].filter(([, o]) => Y(l.y) + o < PAD.t + h + 2 && Y(l.y) + o > PAD.t - 9).map(([x, o]) => ({ x, y: Y(l.y) + o, d: apart(rows, S, X, Y, x, x + w, Y(l.y) + o - 4) + free(x, x + w, Y(l.y) + o) }))); keep(at.x, at.x + w, at.y); return `<text x="${at.x}" y="${at.y}">${l.t.replace("τ", '<tspan class="var">τ</tspan>')}</text>`; })(wide(l.t)) : ""}</g>`;
+  if (plot.even) { const a = S.findIndex((q, i) => i && rows[0][i] !== rows[0][0]), b = rows[0].findLastIndex((y, i) => i && Math.abs(y - rows[0][i - 1]) > 1e-5); if (a > 0) s += `<g class="ref"><path d="M${X(S[a - 1].t)} ${Y(rows[0][0])}L${X(S[b].t)} ${Y(rows[0][b])}" stroke="var(--dim)" stroke-dasharray="5 4" stroke-width="1.2"/>${beside(S, rows[0], a, b, X, Y)}</g>`; }
+  const colours = ["var(--trace)", "var(--what)"];
   rows.map((r, i) => [r, i]).reverse().forEach(([r, i]) => { s += `<path d="${trace(r)}" fill="none" stroke="${colours[i]}" stroke-width="2" stroke-linejoin="round"/>`; });
-  if (plot.births) for (const e of run.thrown) if (e.thing === plot.births) s += `<circle cx="${X(e.born)}" cy="${Y(e.at[0])}" r="4" fill="#0A0B0D" stroke="${INK}" stroke-width="1.6"/>`;
-  if (rec) plot.k.forEach((k, i) => (rec[k] ?? []).forEach((y, n) => { if (n % 4 === 0 && y !== null) s += `<circle cx="${X(n * TICK)}" cy="${Y(y)}" r="1.9" fill="${INK}"/>`; }));
+  if (plot.births) for (const e of run.thrown) if (e.thing === plot.births) s += `<circle cx="${X(e.born)}" cy="${Y(e.at[0])}" r="4" fill="var(--ground)" stroke="var(--ink)" stroke-width="1.6"/>`;
+  if (rec) plot.k.forEach((k, i) => (rec[k] ?? []).forEach((y, n) => { if (n % 4 === 0 && y !== null) s += `<circle cx="${X(n * TICK)}" cy="${Y(y)}" r="1.9" fill="var(--ink)"/>`; }));
   if (last) for (const t of ticksOf(0, run.seconds, 6)) s += `<text x="${X(t)}" y="${H - 5}" text-anchor="${t ? "middle" : "start"}">${Math.round(t * 1000)}${t ? "" : " ms"}</text>`;
-  s += `<g class="now"><path stroke="${INK}" opacity=".75" d="M0 ${PAD.t}V${PAD.t + h}"/>${rows.map((_, i) => `<circle r="4" fill="${colours[i]}" stroke="#0A0B0D" stroke-width="2"/>`).join("")}</g></svg>`;
+  s += `<g class="now"><path stroke="var(--ink)" opacity=".75" d="M0 ${PAD.t}V${PAD.t + h}"/>${rows.map((_, i) => `<circle r="4" fill="${colours[i]}" stroke="var(--ground)" stroke-width="2"/>`).join("")}</g></svg>`;
   const box = el("figure", { className: "chart" }), names = plot.names ?? [];
   box.innerHTML = `<figcaption><b>${plot.t}${plot.u ? ` <span style="color:var(--dim);font-weight:400">${plot.u}</span>` : ""}</b>${names.map((n, i) => `<span class="key" style="--c:${colours[i]}">${n}</span>`).join("")}${first && rec && plot.k.some(k => rec[k]) ? `<span class="key dot">recorded in Godot</span>` : ""}<output></output></figcaption>${s}`;
   const now = box.querySelector(".now"), out = box.querySelector("output"), dots = [...now.querySelectorAll("circle")];
@@ -210,11 +210,11 @@ function still(d, W = 640) {
   const x0 = d.x0 ?? Math.min(...xs), x1 = d.x1 ?? Math.max(...xs), y0 = d.y0 ?? Math.min(0, ...ys), y1 = d.y1 ?? Math.max(...ys) * 1.06, X = x => L + (W - L - (d.right ?? 16)) * (g(x) - g(x0)) / (g(x1) - g(x0)), Y = y => 14 + (H - 14 - B) * (1 - (g(y) - g(y0)) / (g(y1) - g(y0)));
   const tens = (a, b) => { const o = []; for (let p = Math.ceil(Math.log10(a) - 1e-9); p <= Math.log10(b) + 1e-9; p++) o.push(10 ** p); return o; }, big = n => n >= 1000 ? n.toLocaleString("en").replace(/,/g, " ") : label(n);
   let s = `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.t)}">`;
-  for (const y of log ? tens(y0, y1) : ticksOf(y0, y1, 4)) s += `<path d="M${L} ${Y(y)}H${W - (d.right ?? 16)}" stroke="${EDGE}"/><text x="${L - 8}" y="${Y(y) + 4}" text-anchor="end">${big(y)}</text>`;
+  for (const y of log ? tens(y0, y1) : ticksOf(y0, y1, 4)) s += `<path d="M${L} ${Y(y)}H${W - (d.right ?? 16)}" stroke="var(--edge)"/><text x="${L - 8}" y="${Y(y) + 4}" text-anchor="end">${big(y)}</text>`;
   for (const x of log ? tens(x0, x1) : ticksOf(x0, x1, 5)) s += `<text x="${X(x)}" y="${H - B + 18}" text-anchor="middle">${big(x)}${d.smooth && !x ? " ms" : ""}</text>`;
   if (d.xt) s += `<text x="${(L + W) / 2}" y="${H - 4}" text-anchor="middle">${d.xt}</text>`;
-  for (const l of d.lines ?? []) s += `<g class="ref"><path d="M${L} ${Y(l.y)}H${W - (d.right ?? 16)}" stroke="${DIM}" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${L + 6}" y="${Y(l.y) - 6}">${l.t}</text></g>`;
-  S.forEach((r, i) => { const c = [CURVE, WHAT, ONLY][i]; s += `<path fill="none" stroke="${c}" stroke-width="2" d="M${r.pts.map(p => `${X(p[0])} ${Y(p[1])}`).join("L")}"/>` + (d.smooth ? [] : r.pts).map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${c}" stroke="#0A0B0D" stroke-width="2"/>`).join("") + (r.n ? `<text x="${X(r.pts.at(-1)[0]) + 10}" y="${Y(r.pts.at(-1)[1]) + ((d.lines ?? []).some(l => Math.abs(Y(l.y) - Y(r.pts.at(-1)[1])) < 9) ? -7 : 4)}" style="fill:${TEXT}">${r.n}</text>` : ""); });
+  for (const l of d.lines ?? []) s += `<g class="ref"><path d="M${L} ${Y(l.y)}H${W - (d.right ?? 16)}" stroke="var(--dim)" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${L + 6}" y="${Y(l.y) - 6}">${l.t}</text></g>`;
+  S.forEach((r, i) => { const c = ["var(--trace)", "var(--what)", "var(--only)"][i]; s += `<path fill="none" stroke="${c}" stroke-width="2" d="M${r.pts.map(p => `${X(p[0])} ${Y(p[1])}`).join("L")}"/>` + (d.smooth ? [] : r.pts).map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${c}" stroke="var(--ground)" stroke-width="2"/>`).join("") + (r.n ? `<text x="${X(r.pts.at(-1)[0]) + 10}" y="${Y(r.pts.at(-1)[1]) + ((d.lines ?? []).some(l => Math.abs(Y(l.y) - Y(r.pts.at(-1)[1])) < 9) ? -7 : 4)}" style="fill:var(--text)">${r.n}</text>` : ""); });
   const box = el("figure", { className: "chart" });
   box.innerHTML = `<figcaption><b>${d.t}${d.u ? ` <span style="color:var(--dim);font-weight:400">${d.u}</span>` : ""}</b><output></output></figcaption>${s}</svg>${d.note ? `<p class="small">${esc(d.note)}</p>` : ""}`;
   const svg = box.querySelector("svg"), out = box.querySelector("output"), pts = S.flatMap(r => r.pts.map(p => ({ p, x: X(p[0]), y: Y(p[1]), n: r.n })));
@@ -384,13 +384,13 @@ const panels = {
     let hz = 60; const draw = () => {
       const W = Math.max(330, box.clientWidth), all = 100, X = t => 92 + (W - 106) * t / all, tick = 1000 / hz, n = Math.ceil(tick / 1000 * 120 - 0.01), step = tick / n, land = 37.4, heard = Math.ceil(land / step) * step;
       let s = `<svg viewBox="0 0 ${W} 268" height="268" role="img" aria-label="Ticks, steps and pictures on a line of time">`;
-      const lane = (y, name, gap, colour, h) => { s += `<text x="0" y="${y + h / 2 + 4}" style="fill:${TEXT}">${name}</text>`; for (let t = 0; t < all - 0.01; t += gap) s += `<rect x="${X(t) + 1}" y="${y}" width="${Math.max(1, X(Math.min(all, t + gap)) - X(t) - 2)}" height="${h}" rx="2" fill="${colour}"/>`; };
-      lane(34, "ticks", tick, "#2A2F35", 34); lane(78, "steps", step, "#3A4149", 24);
+      const lane = (y, name, gap, colour, h) => { s += `<text x="0" y="${y + h / 2 + 4}" style="fill:var(--text)">${name}</text>`; for (let t = 0; t < all - 0.01; t += gap) s += `<rect x="${X(t) + 1}" y="${y}" width="${Math.max(1, X(Math.min(all, t + gap)) - X(t) - 2)}" height="${h}" rx="2" fill="${colour}"/>`; };
+      lane(34, "ticks", tick, "var(--edge)", 34); lane(78, "steps", step, "color-mix(in srgb, var(--line) 55%, var(--ground))", 24);
       for (let t = 0; t < all; t += tick) s += `<text x="${X(t) + 8}" y="55">${label(Math.round(tick * 10) / 10)} ms</text>`;
-      s += `<text x="0" y="135" style="fill:${TEXT}">pictures</text>`; for (let t = 0; t <= all; t += 1000 / 144) s += `<path d="M${X(t)} 122V140" stroke="${TEXT}"/>`;
-      s += `<path d="M${X(land)} 22V176" stroke="${WHEN}" stroke-width="1.6"/><text x="${X(land) - 7}" y="18" text-anchor="end" style="fill:${WHEN}">the feet touch the floor</text>`;
-      s += `<path d="M${X(heard)} 78V176" stroke="${CURVE}" stroke-width="1.6"/><path d="M${X(land)} 168H${X(heard)}" stroke="${CURVE}" stroke-width="7"/>`;
-      s += `<text x="${X(heard) + 8}" y="172" style="fill:${TEXT}">heard here, ${label(Math.round((heard - land) * 10) / 10)} ms late</text><text x="${X(land) - 7}" y="206" text-anchor="end">the answer begins here …</text><text x="${X(heard) + 8}" y="206">… and is moved on to here at once</text><path d="M${X(land)} 214C${X(land)} 236 ${X(heard)} 236 ${X(heard)} 214" fill="none" stroke="${DIM}"/>`;
+      s += `<text x="0" y="135" style="fill:var(--text)">pictures</text>`; for (let t = 0; t <= all; t += 1000 / 144) s += `<path d="M${X(t)} 122V140" stroke="var(--text)"/>`;
+      s += `<path d="M${X(land)} 22V176" stroke="var(--when)" stroke-width="1.6"/><text x="${X(land) - 7}" y="18" text-anchor="end" style="fill:var(--when)">the feet touch the floor</text>`;
+      s += `<path d="M${X(heard)} 78V176" stroke="var(--trace)" stroke-width="1.6"/><path d="M${X(land)} 168H${X(heard)}" stroke="var(--trace)" stroke-width="7"/>`;
+      s += `<text x="${X(heard) + 8}" y="172" style="fill:var(--text)">heard here, ${label(Math.round((heard - land) * 10) / 10)} ms late</text><text x="${X(land) - 7}" y="206" text-anchor="end">the answer begins here …</text><text x="${X(heard) + 8}" y="206">… and is moved on to here at once</text><path d="M${X(land)} 214C${X(land)} 236 ${X(heard)} 236 ${X(heard)} 214" fill="none" stroke="var(--dim)"/>`;
       for (let t = 0; t <= all; t += 20) s += `<text x="${X(t)}" y="262" text-anchor="middle">${t}${t ? "" : " ms"}</text>`;
       box.innerHTML = s + "</svg>";
     };
@@ -398,7 +398,7 @@ const panels = {
     draw(); new ResizeObserver(draw).observe(box); return null;
   },
   between(box) { // S1: a body at 12 u/s on a screen with 240 pictures a second, sixteen times slower
-    const c = el("canvas"); c.style.cssText = "width:100%;aspect-ratio:2;display:block"; box.append(c); let t = 0;
+    const c = el("canvas", { className: "pane" }); c.style.cssText = "width:100%;aspect-ratio:2;display:block"; box.append(c); let t = 0;
     const draw = dt => {
       t = (t + dt / 16) % 0.4; const w = c.clientWidth, k = Math.min(2, devicePixelRatio || 1) * w / VIEW.w; if (!w) return; if (c.width !== Math.round(VIEW.w * k)) { c.width = Math.round(VIEW.w * k); c.height = Math.round(VIEW.h * k); }
       const x = c.getContext("2d"), big = clamp(VIEW.w / w * 0.92, 1, 2.1), shown = Math.floor(t * 240) / 240, n = Math.floor(shown * 60 + 1e-6), at = s => 90 + s * 12 * 180, size = 92, font = s => { x.font = `500 ${s * big}px Archivo, sans-serif`; };
@@ -408,7 +408,7 @@ const panels = {
         for (let i = 0; i <= Math.floor(shown * 240 + 1e-6); i++) { const p = i / 240, z = row ? Math.max(0, p - TICK) : Math.floor(p * 60 + 1e-6) * TICK; x.fillStyle = colour2; x.globalAlpha = 0.75; x.fillRect(at(z) + size / 2 - 1.5, y + size + 12, 3, row ? 14 : 14); x.globalAlpha = 1; }
         x.fillStyle = "#C3C7CC"; x.fillRect(at(s), y, size, size); x.fillStyle = TEXT; font(19); x.textAlign = "left"; x.fillText(name, 40, y - 26);
       });
-      font(15); x.fillStyle = DIM; x.fillText(`${(shown * 1000).toFixed(1)} ms · tick ${n} · picture ${Math.floor(shown * 240 + 1e-6)}   (16 times slower)`, 40, 548);
+      font(15); x.fillStyle = DIM; x.fillText(`${(shown * 1000).toFixed(1)} ms · tick ${n} · picture ${Math.floor(shown * 240 + 1e-6)}   (16 times slower)`, 40, 538);
     };
     draw(0.8); return { beat: draw };
   },

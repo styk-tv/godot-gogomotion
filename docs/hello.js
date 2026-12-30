@@ -3,11 +3,11 @@
 (() => {
 "use strict";
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, V = Motion.v, TICK = 1 / 60;
-const title = document.querySelector(".hero h1"), name = title.querySelector("span"), canvas = document.querySelector(".hero canvas"), pen = canvas.getContext("2d");
+const title = document.querySelector(".hero h1"), name = title.querySelector("span"), canvas = document.querySelector(".hero .letters"), pen = canvas.getContext("2d");
 const area = document.querySelector(".hero textarea"), pre = document.querySelector(".hero pre"), fault = document.querySelector(".hero .fault");
 const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const book = new Motion.Book(WORDS);
-let letters = [], waves = [], u = 90, base = 0, size = 100, wide = 0, high = 0, sharp = 1, seen = false, going = false, touched = false, now = 0, last = 0, rest = 0, next = 0.7;
+let letters = [], waves = [], u = 90, base = 0, size = 100, wide = 0, high = 0, sharp = 1, seen = false, going = false, touched = false, now = 0, last = 0, rest = 0, next = 0.7, ink = [244, 246, 248], trail = "", ruler = [], hot = [];
 
 // ─── the sentence ────────────────────────────────────────────────────────────────────────────────────────────────────
 function coloured(text) {
@@ -23,6 +23,11 @@ function read() {
   return good;
 }
 const heard = () => { const events = Object.keys(letters[0]?.body.listeners ?? {}).filter(e => e !== "land" && e !== "leave"); return events.includes("jump") || !events.length ? "jump" : events[0]; };
+
+function colours() {
+  const css = getComputedStyle(document.documentElement), of = name => { const h = css.getPropertyValue(name).trim(); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  ink = of("--ink"); hot = of("--trace"); ruler = of("--dim"); trail = css.getPropertyValue("--text").trim();
+}
 
 // ─── the letters ─────────────────────────────────────────────────────────────────────────────────────────────────────
 function measure() {
@@ -47,6 +52,7 @@ for (const [i, c] of [...name.textContent].entries()) {
 function wave(x, alone) { // one event, heard later further away
   const event = heard();
   for (const l of letters) { const far = Math.abs(l.x + l.w / 2 - x) / u; if (!alone || far * u < l.w / 2) waves.push({ l, event, at: now + (alone ? 0 : far / 16), from: [Math.sign(l.x + l.w / 2 - x) || 1, 0, 0] }); }
+  if (!alone) window.FIELD?.wave(x, base);
   wake();
 }
 const pose = l => ({ pos: l.body.value("actor.pos"), s: Math.max(0.05, l.body.value("actor.stretch")), turn: (l.body.value("actor.lean") + l.body.value("actor.spin")) * V.RAD, flash: l.body.value("actor.flash"), alpha: l.body.value("actor.alpha") });
@@ -70,14 +76,14 @@ function put(l, p, draw) {
 function draw() {
   pen.setTransform(sharp, 0, 0, sharp, 0, 0); pen.clearRect(0, 0, wide, high);
   const y = base + size * 0.045, fade = pen.createLinearGradient(0, 0, wide, 0); // the ruler of the films, a line for every unit
-  for (const [at, a] of [[0, 0], [0.12, 1], [0.88, 1], [1, 0]]) fade.addColorStop(at, `rgba(138,145,153,${a * 0.75})`);
+  for (const [at, a] of [[0, 0], [0.12, 1], [0.88, 1], [1, 0]]) fade.addColorStop(at, `rgba(${ruler.join()},${a * 0.75})`);
   pen.strokeStyle = fade; pen.lineWidth = 1.5; pen.beginPath(); pen.moveTo(0, y); pen.lineTo(wide, y);
   for (let i = -40; i <= 40; i++) { const x = wide / 2 + i * u / 2; if (x > 0 && x < wide) { pen.moveTo(x, y); pen.lineTo(x, y + (i % 10 ? 7 : 15)); } }
   pen.stroke();
   pen.font = `700 ${size}px Unbounded`; pen.textBaseline = "alphabetic"; pen.lineJoin = "round";
-  for (const l of letters) for (const p of l.past) { pen.globalAlpha = Math.max(0, 0.5 * (1 - (now - p.t) / 0.75)); pen.strokeStyle = "#C9CDD2"; pen.lineWidth = 1; put(l, p, x => pen.strokeText(l.c, x, 0)); }
+  for (const l of letters) for (const p of l.past) { pen.globalAlpha = Math.max(0, 0.5 * (1 - (now - p.t) / 0.75)); pen.strokeStyle = trail; pen.lineWidth = 1; put(l, p, x => pen.strokeText(l.c, x, 0)); }
   pen.globalAlpha = 1;
-  for (const l of letters) { const p = l.now ?? pose(l), f = Math.min(1, Math.max(0, p.flash)); pen.globalAlpha = Math.min(1, Math.max(0, p.alpha)); pen.fillStyle = `rgb(${[[244, 238], [246, 122], [248, 23]].map(([a, b]) => Math.round(V.lerpf(a, b, f))).join()})`; put(l, p, x => pen.fillText(l.c, x, 0)); }
+  for (const l of letters) { const p = l.now ?? pose(l), f = Math.min(1, Math.max(0, p.flash)); pen.globalAlpha = Math.min(1, Math.max(0, p.alpha)); pen.fillStyle = `rgb(${ink.map((a, i) => Math.round(V.lerpf(a, hot[i], f))).join()})`; put(l, p, x => pen.fillText(l.c, x, 0)); }
   pen.globalAlpha = 1;
 }
 function frame(t) {
@@ -90,8 +96,9 @@ function frame(t) {
 function wake() { if (!going && seen) { going = true; last = 0; requestAnimationFrame(frame); } }
 
 Promise.race([document.fonts?.load("700 100px Unbounded", "gogomotion") ?? Promise.resolve(), new Promise(r => setTimeout(r, 2500))]).then(() => {
-  measure(); read(); draw(); title.classList.add("alive");
-  new ResizeObserver(() => { measure(); draw(); }).observe(canvas);
+  measure(); colours(); read(); draw(); title.classList.add("alive"); window.FIELD?.stand(base + size * 0.045);
+  document.addEventListener("theme", () => { colours(); draw(); });
+  new ResizeObserver(() => { measure(); draw(); window.FIELD?.stand(base + size * 0.045); }).observe(canvas);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(canvas);
   document.addEventListener("visibilitychange", wake);
   const x = e => e.clientX - canvas.getBoundingClientRect().left, on = e => { const y = e.clientY - canvas.getBoundingClientRect().top; return Math.abs(y - base + size * 0.3) < size * 0.6; };
