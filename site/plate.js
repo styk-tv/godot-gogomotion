@@ -310,7 +310,7 @@ const PLAY = '<svg viewBox="0 0 12 12"><path d="M2 0l10 6-10 6z"/></svg>', STOP 
 
 class Plate {
   constructor(box) {
-    this.box = box; this.id = box.id; this.e = entries[this.id]; this.say = this.e.say; this.way = null; this.t = 0; this.near = false; this.held = calm; this.scrub = null;
+    this.box = box; this.id = box.dataset.id; this.e = entries[this.id]; this.say = this.e.say; this.way = null; this.t = 0; this.near = false; this.held = calm; this.scrub = null;
     this.film = box.querySelector("video"); this.canvas = box.querySelector("canvas"); this.pre = box.querySelector(".editor pre"); this.area = box.querySelector("textarea"); this.fault = box.querySelector(".fault");
     this.slides = box.querySelector(".sliders"); this.charts = box.querySelector(".charts"); this.hud = box.querySelector(".hud"); this.bar = box.querySelector(".play input"); this.run = box.querySelector(".play .run"); this.modes = [...box.querySelectorAll("[data-mode]")]; this.mode = this.film ? "film" : "live";
     this.book = this.reads();

@@ -18,7 +18,7 @@ In code it is called `Feel`: the folder is `addons/feel`, the classes are `Feel`
 **Open [site/index.html](site/index.html) in a browser**, or see it at [godot-gogomotion.styk.tv](https://godot-gogomotion.styk.tv). Every push to `main` publishes the `site` folder there. It holds:
 
 - [Sixty algorithms](site/algorithms.html): each with its film, charts, law, the parts of Godot behind it, what happens at walls, with gravity and in a freeze, and a sentence to change on the page.
-- [119 ready-made pieces](site/contact.html), each with its film and its sentence.
+- [119 ready-made pieces](site/pieces.html), each with its film and its sentence.
 
 | | | | |
 |---|---|---|---|
@@ -159,7 +159,10 @@ They are made from the library itself. `pages/catalog.mjs` holds the sixty scene
 node pages/make.mjs               # plays and films every scene, compares, writes the pages
 node pages/make.mjs M4 T3         # films only these
 node pages/make.mjs --texts       # writes the pages from the last recordings
+node pages/cards.mjs              # the pictures that a shared link shows, and the icons (needs Chrome)
 ```
+
+`pages/names.mjs` holds the address, title and description of every page. A page is called after a part of the library, and an anchor after that part and a name, like the sentences in the `.feel` files: `algorithms-moves.html#moves.jump`, `pieces-jump.html#jump.pivot_jump`.
 
 `site/motion.js` is a copy of the library in JavaScript, so that sentences can be changed on the page. `make.mjs` plays every scene in both and stops if they differ by more than 0.002 cube edges in any tick. After a change to the library, change `site/motion.js` as well. You need Node 20, Godot 4.8 and ffmpeg; `GODOT` and `FFMPEG` say where they are.
 

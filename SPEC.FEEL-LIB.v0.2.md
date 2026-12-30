@@ -66,7 +66,7 @@ hero.jump: on jump actor go 2.6u along up fall(74u/s2) if ground
 
 ## 4. The catalog
 
-Each entry has a short name, such as **M4**, that the tests and the index of pieces use too. The column *Kind* means:
+Each entry has a short name, such as **M4**, that the tests and the index of pieces use too. On the site it also has a name in words, `moves.jump`, which is its address: [site/algorithms-moves.html#moves.jump](site/algorithms-moves.html#moves.jump). The column *Kind* means:
 
 - **exact**: calculated directly, without step errors. The largest error measured on a curve or a move was 0.00005; the other entries were checked to 0.001.
 - **steps**: worked out step by step. The error is given for the steps Feel really takes (1/120 s).

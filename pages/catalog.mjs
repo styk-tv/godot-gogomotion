@@ -139,7 +139,7 @@ export const ENTRIES = [
   say: "demo.hit: on hit actor.pos + 1.2u shake(9hz, 250ms) along aim",
   scene: { seconds: 1.5, start: [0, 0, 0], acts: [[0.2, "send", "hit"]], cam: { away: 11, above: 1.2 } },
   plots: [{ k: ["pos.x"], t: "Place", u: "u", lines: [{ y: 0 }] }],
-  law: ["share = \\text{lerp}( r_{n}, r_{n+1}, \\text{smoothstep}( 2 f t - n ) ) \\cdot e^{-t / \\tau}", "r_{n} = (-1)^{n} \\cdot ( 0.4 \\ldots 1 )"], where: "<i>f</i> swings per second · <i>n</i> number of the half swing · <i>r</i> from a table of chance",
+  law: ["share = w \\cdot e^{-t / \\tau}", "w = \\text{lerp}( r_{n}, r_{n+1}, \\text{smoothstep}( 2 f t - n ) )", "r_{n} = (-1)^{n} \\cdot ( 0.4 \\ldots 1 )"], where: "<i>w</i> the swing · <i>f</i> swings per second · <i>n</i> number of the half swing · <i>r</i> from a table of chance",
   how: "<p>Ordinary noise wanders: it may stay on one side for a while, and then the shake is not seen. This one changes sides with every half swing and only <b>how far</b> it goes is left to chance, so it always reads as a shake.</p><p>The chance comes from a hash of the number of the swing. The same effect therefore shakes the same way each time it is worked out, also when you go back in time.</p>",
   uses: [["@GlobalScope.hash", "the same chance every time"], ["@GlobalScope.smoothstep", "joins two half swings"], ["@GlobalScope.exp", "the fading"]],
   code: ["feel_kernel.gd", "static func tremble", 9, 0, "and _swing"], cost: "1.3",
