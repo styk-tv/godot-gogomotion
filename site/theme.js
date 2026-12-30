@@ -9,6 +9,7 @@ function put(light) {
   document.querySelector(".theme")?.setAttribute("aria-pressed", light);
   document.dispatchEvent(new Event("theme"));
 }
+window.THEME = { get light() { return root.dataset.theme === "light"; }, of: path => root.dataset.theme === "light" ? path.replace("plates/", "plates/light/") : path }; // the films of the catalog exist twice
 put(kept() === "light");
 document.addEventListener("DOMContentLoaded", () => {
   put(root.dataset.theme === "light");

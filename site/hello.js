@@ -111,9 +111,12 @@ Promise.race([document.fonts?.load("700 100px Unbounded", "gogomotion") ?? Promi
 // ─── films ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 for (const a of document.querySelectorAll(".prints a")) {
   const film = a.querySelector("video"); if (!film) continue;
-  const go = () => { if (!film.src) { film.preload = "auto"; film.src = film.dataset.src; } film.onplaying = () => film.classList.add("on"); film.play().catch(() => {}); }, stop = () => { film.pause(); film.classList.remove("on"); };
+  const go = () => { const of = THEME.of(film.dataset.src); if (film.dataset.of !== of) { film.preload = "auto"; film.src = film.dataset.of = of; } film.onplaying = () => film.classList.add("on"); film.play().catch(() => {}); }, stop = () => { film.pause(); film.classList.remove("on"); };
   a.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") go(); }); a.addEventListener("pointerleave", stop); a.addEventListener("focus", go); a.addEventListener("blur", stop);
 }
-for (const film of document.querySelectorAll(".wave video")) if (!calm) new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!film.src) { film.preload = "auto"; film.src = film.dataset.src; } film.play().catch(() => {}); } else film.pause(); }, { rootMargin: "200px" }).observe(film);
+for (const film of document.querySelectorAll(".wave video")) {
+  let near = false; const show = () => { film.poster = THEME.of(film.dataset.poster); const of = THEME.of(film.dataset.src); if (!near || calm) { film.pause(); return; } if (film.dataset.of !== of) { const t = film.currentTime; film.preload = "auto"; film.src = film.dataset.of = of; film.onloadedmetadata = () => { film.currentTime = t; }; } film.play().catch(() => {}); };
+  show(); new IntersectionObserver(([e]) => { near = e.isIntersecting; show(); }, { rootMargin: "200px" }).observe(film); document.addEventListener("theme", show);
+}
 window.HELLO = { letters, wave, get book() { return book; } };
 })();

@@ -4,7 +4,16 @@
 "use strict";
 const M = Motion, V = M.v, { words, entries } = CATALOG, { add, sub, mul, dot, len, lerp, lerpf, clamp } = V;
 const TICK = 1 / 60, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const INK = "#F4F6F8", TEXT = "#C9CDD2", DIM = "#959CA4", EDGE = "#24282D", WHEN = "#F7B0CF", WHAT = "#3B92F0", CURVE = "#EE7A17", ONLY = "#10A98A", TENSION = [255, 138, 31];
+// The colours of a scene: the letters and arrows are those of the page, the bodies those of the films (pages/record.gd).
+let INK, TEXT, DIM, WHEN, WHAT, CURVE, ONLY, GROUND, LINE, GREY, TENSION, HOT, BODY;
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+function paint() {
+  const css = getComputedStyle(document.documentElement);
+  [INK, TEXT, DIM, WHEN, WHAT, CURVE, ONLY, GROUND] = ["ink", "text", "dim", "when", "what", "trace", "only", "ground"].map(n => css.getPropertyValue("--" + n).trim());
+  [GREY, LINE, HOT] = THEME.light ? ["#4A5158", "#6F7880", "#DD6200"] : ["#C9CDD2", LINE, "#FF8A1F"];
+  TENSION = rgb(HOT); BODY = rgb(GREY).map(c => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+}
+paint();
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const short = x => { if (x === null || x === undefined || !isFinite(x)) return "–"; const a = Math.abs(+x.toFixed(2)), s = (Math.round(x * 1000) / 1000).toFixed(a >= 100 ? 0 : a >= 10 ? 1 : 2); return s.replace(/^-(0(\.0+)?)$/, "$1").replace("-", "−"); };
@@ -49,7 +58,7 @@ function moment(run, t) { // between two samples
 // ─── drawing ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 const CUBE = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]]].flatMap(([n, u, w]) => [1, -1].map(s => ({ n: mul(n, s), at: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => add(mul(n, s * 0.5), add(mul(u, a * 0.5), mul(w, b * 0.5)))) })));
 const SUN = V.norm([0.289, 0.788, 0.544]), tone = x => Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055));
-const shade = (n, flash = 0) => { const l = 0.26 + 1.05 * Math.max(0, dot(n, SUN)); return [0.584, 0.610, 0.644].map((c, i) => Math.round(lerpf(tone(Math.min(1, c * l)), TENSION[i], clamp(flash, 0, 1)))); };
+const shade = (n, flash = 0) => { const l = 0.26 + 1.05 * Math.max(0, dot(n, SUN)); return BODY.map((c, i) => Math.round(lerpf(tone(Math.min(1, c * l)), TENSION[i], clamp(flash, 0, 1)))); };
 const chance = seed => { let s = seed * 7919 + 13; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
 class Pen {
@@ -66,7 +75,7 @@ class Pen {
       this.c.globalAlpha = 1;
     }
   }
-  frame(b, colour = "#8A9199", wide = 1.7) {
+  frame(b, colour = LINE, wide = 1.7) {
     const corner = (x, y, z) => add(b.at, add(add(mul(b.axes[0], x * b.half[0]), mul(b.axes[1], y * b.half[1])), mul(b.axes[2], z * b.half[2])));
     for (const s of [-1, 1]) this.line([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => corner(x, y, s)), colour, wide, 1, true);
     for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) this.line([corner(x, y, -1), corner(x, y, 1)], colour, wide);
@@ -81,27 +90,27 @@ class Pen {
     if (beside) this.say(b[0] + (beside === "far" ? -11 : 11), b[1] + 4, name, INK, beside === "far" ? "right" : "left");
     else this.say(b[0] + u[0] * 12, b[1] + u[1] * 14 + (Math.abs(u[0]) > 0.5 ? 5 : u[1] > 0 ? 12 : 0), name, INK, Math.abs(u[0]) > 0.5 ? (u[0] > 0 ? "left" : "right") : "center");
   }
-  say(x, y, text, colour = TEXT, align = "left", size = 15) { const c = this.c; c.font = `500 ${size * this.big}px Archivo, sans-serif`; c.textAlign = align; c.lineWidth = 4; c.strokeStyle = "#0A0B0D"; y = clamp(y, 17, VIEW.h - 10); c.strokeText(text, x, y); c.fillStyle = colour; c.fillText(text, x, y); }
+  say(x, y, text, colour = TEXT, align = "left", size = 15) { const c = this.c; c.font = `500 ${size * this.big}px Archivo, sans-serif`; c.textAlign = align; c.lineWidth = 4; c.strokeStyle = GROUND; y = clamp(y, 17, VIEW.h - 10); c.strokeText(text, x, y); c.fillStyle = colour; c.fillText(text, x, y); }
 }
 
 function drawWorld(pen, run, q) {
   const { spec } = run, floors = run.boxes.filter((b, i) => spec.boxes[i].floor), solids = run.boxes.filter((b, i) => !spec.boxes[i].floor);
   if (spec.feel.pitch > 30) {
-    for (let x = -14; x <= 14; x++) pen.line([[x, -0.02, -7], [x, -0.02, 7]], "#8A9199", 1, x % 5 ? 0.16 : 0.42);
-    for (let z = -7; z <= 7; z++) pen.line([[-14, -0.02, z], [14, -0.02, z]], "#8A9199", 1, z % 5 ? 0.16 : 0.42);
+    for (let x = -14; x <= 14; x++) pen.line([[x, -0.02, -7], [x, -0.02, 7]], LINE, 1, x % 5 ? 0.16 : 0.42);
+    for (let z = -7; z <= 7; z++) pen.line([[-14, -0.02, z], [14, -0.02, z]], LINE, 1, z % 5 ? 0.16 : 0.42);
   } else for (const b of floors) {
     const lo = b.at[0] - b.half[0], hi = b.at[0] + b.half[0], top = b.at[1] + b.half[1] - 0.02;
-    for (const z of [-0.8, 0.8]) pen.line(Array.from({ length: 9 }, (_, i) => [lerpf(Math.max(lo, -40), Math.min(hi, 40), i / 8), top, z]), "#8A9199", 1.6, 0.8);
-    for (const x of [lo, hi]) if (Math.abs(x) < 39) pen.line([[x, top, -0.8], [x, top, 0.8]], "#8A9199", 1.6, 0.8);
-    for (let x = Math.ceil(Math.max(lo, -40)); x <= Math.min(hi, 40); x++) pen.line([[x, top, 0.8], [x, top, x % 5 ? 1.02 : 1.3]], "#8A9199", 1.4, 0.8);
+    for (const z of [-0.8, 0.8]) pen.line(Array.from({ length: 9 }, (_, i) => [lerpf(Math.max(lo, -40), Math.min(hi, 40), i / 8), top, z]), LINE, 1.6, 0.8);
+    for (const x of [lo, hi]) if (Math.abs(x) < 39) pen.line([[x, top, -0.8], [x, top, 0.8]], LINE, 1.6, 0.8);
+    for (let x = Math.ceil(Math.max(lo, -40)); x <= Math.min(hi, 40); x++) pen.line([[x, top, 0.8], [x, top, x % 5 ? 1.02 : 1.3]], LINE, 1.4, 0.8);
   }
   for (const b of solids) pen.frame(b);
-  for (const m of spec.marks ?? []) { const p = pen.at(spec.places[m]); if (p) { pen.c.fillStyle = "#8A9199"; pen.c.beginPath(); pen.c.arc(p[0], p[1], 0.11 * p[3], 0, 7); pen.c.fill(); } }
-  if (q.target) { const s = q.target.stretch; pen.line(Array.from({ length: 49 }, (_, i) => add(q.target.at, [Math.cos(i * Math.PI / 24) * 0.8 * s, 0.6 + Math.sin(i * Math.PI / 24) * 0.8 * s ** -0.72, 0])), "rgb(255,138,31)", 4.5); }
+  for (const m of spec.marks ?? []) { const p = pen.at(spec.places[m]); if (p) { pen.c.fillStyle = LINE; pen.c.beginPath(); pen.c.arc(p[0], p[1], 0.11 * p[3], 0, 7); pen.c.fill(); } }
+  if (q.target) { const s = q.target.stretch; pen.line(Array.from({ length: 49 }, (_, i) => add(q.target.at, [Math.cos(i * Math.PI / 24) * 0.8 * s, 0.6 + Math.sin(i * Math.PI / 24) * 0.8 * s ** -0.72, 0])), HOT, 4.5); }
 }
 
 function drawThings(pen, run, q) {
-  const face = q.eye.basis, c = pen.c, orange = "rgb(255,138,31)", grey = "#C9CDD2";
+  const face = q.eye.basis, c = pen.c, orange = HOT, grey = GREY, dust = rgb(GREY).join();
   for (const e of run.thrown) {
     const age = q.life - e.born;
     if (age < 0 || age >= e.life || q.life > e.gone) continue;
@@ -114,7 +123,7 @@ function drawThings(pen, run, q) {
     } else if (e.thing === "dust") for (let i = 0; i < e.count; i++) {
       const fast = Math.hypot(e.vel[0], e.vel[2]), back = fast > 3 ? mul(e.vel, -1 / fast) : null, out = back ? add(mul(back, lerpf(0.1, 1, r())), [0, lerpf(-0.12, 0.3, r()), lerpf(-0.3, 0.3, r())]) : [(i % 2 ? 1 : -1) * lerpf(0.5, 1, r()), 0, lerpf(-0.6, 0.6, r())], lift = lerpf(0.15, 1, r());
       const s = pen.at(add(add(e.at, mul(out, 0.1 + k)), [0, 0.14 + lift * k, 0])), w = lerpf(0.3, 1.2, k) * lerpf(0.65, 1.3, r()) * 0.5;
-      if (s) { const g = c.createRadialGradient(s[0], s[1], 0, s[0], s[1], w * s[3]); g.addColorStop(0, "rgba(201,205,210,.55)"); g.addColorStop(0.55, "rgba(201,205,210,.22)"); g.addColorStop(1, "rgba(201,205,210,0)"); c.globalAlpha = (1 - gone) * 0.8; c.fillStyle = g; c.beginPath(); c.arc(s[0], s[1], w * s[3], 0, 7); c.fill(); c.globalAlpha = 1; }
+      if (s) { const g = c.createRadialGradient(s[0], s[1], 0, s[0], s[1], w * s[3]); g.addColorStop(0, `rgba(${dust},.55)`); g.addColorStop(0.55, `rgba(${dust},.22)`); g.addColorStop(1, `rgba(${dust},0)`); c.globalAlpha = (1 - gone) * 0.8; c.fillStyle = g; c.beginPath(); c.arc(s[0], s[1], w * s[3], 0, 7); c.fill(); c.globalAlpha = 1; }
       dot2(add(add(e.at, mul(out, 0.2 + 1.3 * k)), [0, 0.1 + (lift + 0.3) * k, 0]), 0.06, grey, 1 - gone);
     } else if (e.thing === "pip") for (let i = 0; i < e.count; i++) dot2(add(e.at, [lerpf(-0.7, 0.7, r()) * k, 0.06 + r() * 0.5 * k, lerpf(-0.4, 0.4, r())]), lerpf(0.06, 0.12, r()), grey, 1 - gone * gone);
     else if (e.thing === "debris") for (let i = 0; i < e.count; i++) { const up = lerpf(2, 6.5, r()); dot2(add(e.at, [lerpf(-4, 4, r()) * age, 0.05 + Math.max(0, up * age - e.a * age * age / 2), 0.3 + lerpf(-1, 1, r()) * age]), lerpf(0.05, 0.13, r()), grey, 1 - gone * gone); }
@@ -268,6 +277,11 @@ class Plate {
     this.film = box.querySelector("video"); this.canvas = box.querySelector("canvas"); this.pre = box.querySelector(".editor pre"); this.area = box.querySelector("textarea"); this.fault = box.querySelector(".fault");
     this.slides = box.querySelector(".sliders"); this.charts = box.querySelector(".charts"); this.hud = box.querySelector(".hud"); this.bar = box.querySelector(".play input"); this.run = box.querySelector(".play .run"); this.modes = [...box.querySelectorAll("[data-mode]")]; this.mode = this.film ? "film" : "live";
     this.book = new M.Book(words + (this.e.scene?.crowd ? "\nsignal strength" : ""));
+    if (this.film) this.film.poster = THEME.of(this.film.dataset.poster);
+  }
+  repaint() { // the page has changed between dark and light
+    if (this.film) { this.film.poster = THEME.of(this.film.dataset.poster); if (this.film.src) { this.film.src = THEME.of(this.film.dataset.src); this.film.load(); } }
+    if (this.awake) this.draw();
   }
   wake() { // the first time it comes near the screen
     if (this.awake) return; this.awake = true;
@@ -347,7 +361,7 @@ class Plate {
     const film = this.mode === "film" && this.film, going = this.near && !this.held && this.scrub === null && !document.hidden;
     if (this.film) {
       this.film.style.opacity = film ? 1 : 0;
-      if (this.near && film && !this.film.src) { this.film.preload = "auto"; this.film.src = this.film.dataset.src; this.film.onloadeddata = () => this.sync(); this.film.onseeked = () => this.draw(); this.film.onerror = () => { if (this.film.src && this.result) { this.mode = "live"; this.sync(); } }; }
+      if (this.near && film && !this.film.src) { this.film.preload = "auto"; this.film.src = THEME.of(this.film.dataset.src); this.film.onloadeddata = () => this.sync(); this.film.onseeked = () => this.draw(); this.film.onerror = () => { if (this.film.src && this.result) { this.mode = "live"; this.sync(); } }; }
       if (this.film.readyState) { this.film.playbackRate = speed; if (going && film) this.film.play().catch(() => {}); else { this.film.pause(); if (film) this.film.currentTime = clamp(this.t - TICK, 0, this.film.duration - 0.001); } }
     }
     for (const b of this.modes) b.setAttribute("aria-pressed", b.dataset.mode === this.mode);
@@ -378,6 +392,8 @@ class Plate {
   }
 }
 
+document.addEventListener("theme", paint); // before all that draw
+
 // ─── the two plates that are not scenes ──────────────────────────────────────────────────────────────────────────────
 const panels = {
   tick(box) { // T7: what happens inside three ticks
@@ -404,13 +420,13 @@ const panels = {
       const x = c.getContext("2d"), big = clamp(VIEW.w / w * 0.92, 1, 2.1), shown = Math.floor(t * 240) / 240, n = Math.floor(shown * 60 + 1e-6), at = s => 90 + s * 12 * 180, size = 92, font = s => { x.font = `500 ${s * big}px Archivo, sans-serif`; };
       x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, VIEW.w, VIEW.h);
       [[110, n * TICK, "Without help: the body waits for the next tick", CURVE], [370, Math.max(0, (shown * 60 - 1) * TICK), "With interpolation: every picture shows another place", WHAT]].forEach(([y, s, name, colour2], row) => {
-        x.strokeStyle = "#5B626A"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(40, y + size); x.lineTo(1080, y + size); x.stroke();
+        x.strokeStyle = LINE; x.lineWidth = 1.5; x.beginPath(); x.moveTo(40, y + size); x.lineTo(1080, y + size); x.stroke();
         for (let i = 0; i <= Math.floor(shown * 240 + 1e-6); i++) { const p = i / 240, z = row ? Math.max(0, p - TICK) : Math.floor(p * 60 + 1e-6) * TICK; x.fillStyle = colour2; x.globalAlpha = 0.75; x.fillRect(at(z) + size / 2 - 1.5, y + size + 12, 3, row ? 14 : 14); x.globalAlpha = 1; }
-        x.fillStyle = "#C3C7CC"; x.fillRect(at(s), y, size, size); x.fillStyle = TEXT; font(19); x.textAlign = "left"; x.fillText(name, 40, y - 26);
+        x.fillStyle = GREY; x.fillRect(at(s), y, size, size); x.fillStyle = TEXT; font(19); x.textAlign = "left"; x.fillText(name, 40, y - 26);
       });
       font(15); x.fillStyle = DIM; x.fillText(`${(shown * 1000).toFixed(1)} ms · tick ${n} · picture ${Math.floor(shown * 240 + 1e-6)}   (16 times slower)`, 40, 538);
     };
-    draw(0.8); return { beat: draw };
+    draw(0.8); document.addEventListener("theme", () => draw(0)); return { beat: draw };
   },
 };
 
@@ -434,5 +450,6 @@ for (const b of document.querySelectorAll("[data-speed]")) b.onclick = () => { s
 const links = new Map([...document.querySelectorAll(".rail a")].map(a => [a.hash.slice(1), a]));
 const spy = () => { let fam = "", ent = ""; for (const s of document.querySelectorAll(".family, .entry")) if (s.getBoundingClientRect().top < innerHeight * 0.4) { if (s.classList.contains("family")) { fam = s.id; ent = ""; } else ent = s.id; } for (const [id, a] of links) a.classList.toggle("here", id === fam || id === ent); };
 let waiting = false; addEventListener("scroll", () => { if (!waiting) { waiting = true; setTimeout(() => { waiting = false; spy(); }, 90); } }, { passive: true }); spy();
+document.addEventListener("theme", () => { for (const p of plates) p.repaint(); });
 window.PLATES = plates;
 })();

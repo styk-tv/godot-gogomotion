@@ -1,7 +1,7 @@
 extends SceneTree
 ## Plays the scenes of the catalog with the real library, films them and writes down what happened in every tick.
 ##
-##     godot --fixed-fps 60 --path . --script <copy of this file> -- <scenes.json> <folder for films> <folder for traces> <ffmpeg or -> [name ...]
+##     godot --fixed-fps 60 --path . --script <copy of this file> -- <scenes.json> <folder for films> <folder for traces> <ffmpeg or -> <dark or light> [name ...]
 ##
 ## pages/make.mjs calls it. Without a graphics card it still writes the traces.
 
@@ -20,6 +20,7 @@ var _tick := -1
 var _spec := {}
 var _crowd: FeelCrowd
 var _style: FeelStyle
+var _light := false
 
 
 func _initialize() -> void:
@@ -39,10 +40,15 @@ func _go() -> void:
 	var args := OS.get_cmdline_user_args()
 	var all: Array = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
 	var drawn := DisplayServer.get_name() != "headless" and args[3] != "-"
-	var words := FileAccess.get_file_as_string("res://addons/feel/words.txt")
+	_light = args.size() > 4 and args[4] == "light"
+	if _light: # the grounds are those of site.css, so that a film has no edge in the page
+		FeelShapes.GROUND = Color("DFE3E6")
+		FeelShapes.SHAPE = Color("4A5158")
+		FeelShapes.LINE = Color("6F7880")
+		FeelShapes.TENSION = Color("DD6200")
 	physics_frame.connect(_before)
 	for spec: Dictionary in all:
-		if args.size() > 4 and not spec.name in args.slice(4): continue
+		if args.size() > 5 and not spec.name in args.slice(5): continue
 		if drawn or not spec.get("shader", false):
 			await _play(spec, args[1], args[2], args[3] if drawn else "")
 	quit()
@@ -144,10 +150,13 @@ func _build(spec: Dictionary) -> void:
 	sun.rotation_degrees = Vector3(-52.0, 28.0, 0.0)
 	sun.light_energy = 1.05
 	_world.add_child(sun)
-	if spec.has("crowd"): # low sun, long shadows, and the far rows sink into the dark
+	if spec.has("crowd"): # low sun, long shadows, and the far rows sink into the ground
 		sky.environment.ambient_light_energy = 0.12
 		sun.rotation_degrees = Vector3(-34.0, 58.0, 0.0)
 		sun.light_energy = 0.95
+		if _light: # pale blocks, or so many of them would make the picture dark again
+			sky.environment.ambient_light_energy = 0.3
+			sun.light_energy = 0.52
 		sun.shadow_enabled = true
 		sun.directional_shadow_max_distance = 90.0
 		sky.environment.fog_enabled = true
@@ -301,7 +310,7 @@ func _build_crowd(spec: Dictionary) -> void:
 	for i in int(about.across):
 		for j in int(about.deep):
 			places.append(Transform3D(Basis.IDENTITY, Vector3((i - (about.across - 1) * 0.5) * about.gap, 0, (j - (about.deep - 1) * 0.5) * about.gap)))
-			colors.append(FeelShapes.SHAPE.darkened(0.3 * float((i * 7 + j * 13) % 5) / 5.0))
+			colors.append((Color("F1F3F5") if _light and about.across * about.deep > 100 else FeelShapes.SHAPE).darkened(0.3 * float((i * 7 + j * 13) % 5) / 5.0))
 	_crowd.fill(places, [v(about.size)], colors)
 	_eye.position = v(spec.eye)
 	_eye.look_at(v(spec.look))

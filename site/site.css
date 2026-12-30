@@ -3,8 +3,8 @@
 @font-face { font-family:Unbounded; src:url(fonts/unbounded.woff2) format("woff2"); font-weight:300 800; font-display:swap; }
 @font-face { font-family:Archivo; src:url(fonts/archivo.woff2) format("woff2"); font-weight:380 720; font-stretch:75% 110%; font-display:swap; }
 @font-face { font-family:"JetBrains Mono"; src:url(fonts/jetbrains-mono.woff2) format("woff2"); font-weight:400 700; font-display:swap; }
-/* What was filmed stays dark in the light theme, and so does what stands in for a film. */
-:root, .plate, .shot, .wave, .pane, .card video {
+/* The ready-made pieces were only filmed in the dark, and stay so in the light theme. */
+:root, .shot:not(.both), .card video {
   --ground:#0A0B0D; --raise:#121417; --edge:#24282D; --line:#5B626A; --dim:#959CA4; --text:#C9CDD2; --ink:#F4F6F8;
   --when:#F7B0CF; --what:#3B92F0; --curve:#EE7A17; --trace:#EE7A17; --only:#10A98A; --bad:#FF6B5E;
   --mono:"JetBrains Mono", ui-monospace, Menlo, monospace; --wide:Unbounded, "Avenir Next", sans-serif;
@@ -131,6 +131,7 @@ button[aria-pressed=true] { background:var(--text); border-color:var(--text); co
 .plate video, .plate canvas, .plate img { position:absolute; inset:0; width:100%; height:100%; display:block; }
 .plate.full > .film { -webkit-mask-image:none; mask-image:none; }
 .plate canvas { touch-action:pan-y; }
+.plate.full .hud { background:var(--ground); padding:2px 9px 3px 0; } .plate .hud:empty { padding:0; }
 .plate .hud { position:absolute; left:0; top:0; font:500 13px/1.4 var(--mono); color:var(--dim); pointer-events:none; }
 .play { display:flex; align-items:center; gap:10px; margin-top:8px; }
 .play .run { width:36px; height:32px; padding:0; display:grid; place-items:center; flex:none; } .play .run svg { width:12px; height:12px; fill:currentColor; }
@@ -213,9 +214,13 @@ th { text-align:left; font-weight:600; color:var(--ink); vertical-align:bottom; 
 .card .algos { font-size:14.5px; color:var(--dim); margin:0 0 4px; } .card .algos a { font:600 12px var(--wide); margin-left:7px; text-decoration:none; color:var(--text); } .card .algos a:hover { color:var(--curve); }
 .sections { display:flex; flex-wrap:wrap; gap:6px 20px; margin:18px 0 34px; padding:0; list-style:none; font-size:15px; }
 .sections a { color:var(--dim); text-decoration:none; } .sections a:hover, .sections a[aria-current] { color:var(--ink); } .sections a[aria-current] { text-decoration:underline; text-decoration-color:var(--curve); text-decoration-thickness:2px; text-underline-offset:6px; }
-footer { border-top:1px solid var(--edge); margin-top:110px; padding:30px 0 50px; color:var(--dim); font-size:14.5px; }
-footer .page { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr); gap:26px 44px; line-height:1.5; }
-footer p { margin:0 0 .8em; } footer .thanks { font-size:17px; line-height:1.4; color:var(--text); max-width:16em; }
+footer { border-top:1px solid var(--edge); margin-top:110px; padding:38px 0 46px; color:var(--dim); font-size:14.5px; line-height:1.55; }
+footer .cols { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr); gap:28px 56px; margin-bottom:30px; }
+footer p { margin:0 0 .7em; } footer .cols p { max-width:34em; } footer .name { font:600 17px/1.2 var(--wide); letter-spacing:-.03em; color:var(--ink); } footer .thanks { color:var(--text); }
+footer nav { display:flex; flex-direction:column; align-items:flex-start; gap:7px; } footer nav a { color:var(--text); text-decoration:none; } footer nav a:hover { color:var(--ink); text-decoration:underline; }
+
+.terms { max-width:1080px; } .terms section { margin-top:54px; scroll-margin-top:76px; } .terms h2 { font:620 25px/1.2 var(--wide); letter-spacing:-.035em; color:var(--ink); margin:0 0 14px; } .terms p { max-width:44em; }
+.terms pre { background:var(--raise); padding:15px 17px; border-radius:4px; font:400 13px/1.65 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; margin:0 0 1.2em; } .terms td, .terms td:first-child { vertical-align:top; white-space:normal; overflow-wrap:anywhere; } .terms .scroll table { min-width:0; } .terms th, .terms td { padding-right:18px; } .terms td:first-child { min-width:8.5em; }
 
 @media (max-width:1180px) {
   .catalog { display:block; }
@@ -234,13 +239,12 @@ footer p { margin:0 0 .8em; } footer .thanks { font-size:17px; line-height:1.4; 
   .ten { grid-template-columns:repeat(2, minmax(0,1fr)); } .flow { grid-template-columns:minmax(0,1fr); gap:22px; }
   .entry header { grid-template-columns:minmax(0,1fr); } .entry h3 { font-size:24px; } .family { padding-top:76px; } .entry { margin-top:52px; padding-top:44px; }
   .prints { grid-template-columns:repeat(2, minmax(0,1fr)); } .band { padding:56px 0; }
-  .whatif p { min-height:0; } footer .page { grid-template-columns:minmax(0,1fr); }
+  .whatif p { min-height:0; } footer .cols { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:560px) { .top nav { display:none; } .top .page:not(:has(.speed)) nav { display:flex; } .top nav a:not(:first-child) { display:none; } .speed { margin-right:0; } .top .page { gap:12px; } }
 
-/* ── light ── films keep their own ground: they are panes in the page instead of a part of it */
-:root[data-theme=light] :is(.plate, .pane) { background:var(--ground); color:var(--text); border-radius:5px; overflow:hidden; }
-:root[data-theme=light] .plate .hud { left:14px; top:11px; }
-:root[data-theme=light] :is(.plate > .film, .prints .shot > *, .card video) { mix-blend-mode:normal; -webkit-mask-image:none; mask-image:none; }
-:root[data-theme=light] .prints .shot { background:var(--ground); }
-:root[data-theme=light] .wave { background:var(--ground); color:var(--text); }
+/* ── light ── the catalog was filmed on this ground too; the ready-made pieces only in the dark */
+.shot .light { display:none; } :root[data-theme=light] .shot .light { display:block; } :root[data-theme=light] .shot .dark { display:none; }
+:root[data-theme=light] :is(.plate > .film, .prints .both > *) { mix-blend-mode:darken; }
+:root[data-theme=light] :is(.plate.full > .film, .prints .shot:not(.both) > *, .card video) { mix-blend-mode:normal; }
+:root[data-theme=light] .prints .shot:not(.both) { background:var(--ground); }
