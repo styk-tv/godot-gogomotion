@@ -3,124 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Camera: following</title>
-<link rel="stylesheet" href="feel.css">
+<title>Camera: following · godot-gogomotion</title>
+<meta name="description" content="How the camera keeps up with the player: 13 ready-made pieces for Godot 4, each with its film and its sentence.">
+<meta name="theme-color" content="#0A0B0D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23555b63' d='M0 14h10v10H0z'/%3E%3Cpath fill='%23959ca4' d='M7 8h12v12H7z'/%3E%3Cpath fill='%23ee7a17' d='M17 12h15v15H17z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<nav aria-label="Sections"><div class="wide"><a href="index.html">All</a><a href="contact.html">Contact</a><a href="trace.html">Traces</a><a href="dash.html">Dash</a><a href="ground.html">On the ground</a><a href="jump.html">Jumps</a><a href="parkour.html">Surfaces and obstacles</a><a href="speed.html">Sense of speed</a><a href="camera.html" aria-current=page>Camera: following</a><a href="framing.html">Camera: framing</a><a href="lens.html">Camera: reactions</a><a href="tell.html">Warnings</a><a href="style.html">Render styles</a></div></nav>
-<header class="wide"><h1>Camera: following</h1><p>How the camera keeps up with the player</p></header>
-<div class="bar"><div class="wide"><button id="run">Pause</button><button data-speed="1">Full speed</button><button data-speed="0.25">¼</button><button data-speed="0.1">⅒</button></div></div>
-<main class="wide cards">
-<article id="camera.direct_follow">
+<a class="skip" href="#main">To the content</a>
+<div class="top"><div class="page"><a class="mark" href="index.html"><i>godot-</i>gogomotion</a>
+<nav aria-label="Pages"><a href="algorithms.html">Algorithms</a><a href="contact.html" aria-current=page>Ready-made pieces</a><a href="index.html#start">Get started</a></nav>
+<div class="speed" role="group" aria-label="Speed of all films"><span>Speed</span><button data-speed="1" aria-pressed="true">1</button><button data-speed="0.25" aria-pressed="false" aria-label="A quarter">¼</button><button data-speed="0.1" aria-pressed="false" aria-label="A tenth">⅒</button></div></div></div>
+<main id="main">
+<div class="page"><header class="intro" style="padding-bottom:0"><h1>Camera: following</h1><p class="lead" style="margin:0">How the camera keeps up with the player</p></header>
+<ul class="sections" aria-label="Sections"><li><a href="contact.html">Contact</a></li><li><a href="trace.html">Traces</a></li><li><a href="dash.html">Dash</a></li><li><a href="ground.html">On the ground</a></li><li><a href="jump.html">Jumps</a></li><li><a href="parkour.html">Surfaces and obstacles</a></li><li><a href="speed.html">Sense of speed</a></li><li><a href="camera.html" aria-current=page>Camera: following</a></li><li><a href="framing.html">Camera: framing</a></li><li><a href="lens.html">Camera: reactions</a></li><li><a href="tell.html">Warnings</a></li><li><a href="style.html">Render styles</a></li></ul>
+<div class="cards">
+<article class="card" id="camera.direct_follow">
 <video data-src="films/camera/direct_follow.mp4" poster="thumbs/camera/direct_follow.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Direct follow">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Direct follow"></div>
 <h2>Direct follow</h2>
 <p>Cube pinned to the centre, the world slides</p>
-<pre>camera.direct_follow: <b>always</b> cam.pos = actor</pre>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">direct_follow</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">actor</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V1" title="Many effects on one value">V1</a></p>
 
 </article>
-<article id="camera.damping">
+<article class="card" id="camera.damping">
 <video data-src="films/camera/damping.mp4" poster="thumbs/camera/damping.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Damping">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Damping"></div>
 <h2>Damping</h2>
-<p>Camera trails and eases in with τ = 140 ms</p>
-<pre>camera.damping: <b>always</b> cam.pos = actor <i>follow</i>(140ms)</pre>
+<p>Camera trails and eases in with <i>τ</i> = 140 ms</p>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">damping</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">actor</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">140ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a></p>
 
 </article>
-<article id="camera.dead_zone">
+<article class="card" id="camera.dead_zone">
 <video data-src="films/camera/dead_zone.mp4" poster="thumbs/camera/dead_zone.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Dead zone">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Dead zone"></div>
 <h2>Dead zone</h2>
 <p>Camera moves only when the cube is more than 2.7 u from the centre</p>
-<pre>camera.dead_zone: <b>always</b> cam.pos = actor outside 2.7u</pre>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">dead_zone</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">actor</span> <span class="w-only">outside</span> <span class="w-only">2.7u</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V5" title="A dead zone">V5</a></p>
 
 </article>
-<article id="camera.look_ahead">
+<article class="card" id="camera.look_ahead">
 <video data-src="films/camera/look_ahead.mp4" poster="thumbs/camera/look_ahead.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Look-ahead">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Look-ahead"></div>
 <h2>Look-ahead</h2>
 <p>Camera leads by 1.5 u in the travel direction, about 300 ms to swing over</p>
-<pre>camera.look_ahead: <b>with</b> travel cam.pos + -1.5u..1.5u <i>follow</i>(90ms) along side</pre>
-<details><summary>Plays together with</summary><pre>camera.direct_follow
-<b>always</b> cam.pos = actor</pre></details>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">look_ahead</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">travel</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">+</span> <span class="w-amount">-1.5u</span><span class="w-amount">..</span><span class="w-amount">1.5u</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">90ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">side</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">direct_follow</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">actor</span></pre></details>
 </article>
-<article id="camera.vertical_framing">
+<article class="card" id="camera.vertical_framing">
 <video data-src="films/camera/vertical_framing.mp4" poster="thumbs/camera/vertical_framing.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Vertical framing">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Vertical framing"></div>
 <h2>Vertical framing</h2>
 <p>Small hops (1.5 u) are ignored, tall jumps are followed</p>
-<pre>camera.vertical_framing: <b>always</b> cam.height = actor outside 2.2u at home</pre>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">vertical_framing</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">height</span> <span class="w-amount">=</span> <span class="w-amount">actor</span> <span class="w-only">outside</span> <span class="w-only">2.2u</span> <span class="w-only">at</span> <span class="w-only">home</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V5" title="A dead zone">V5</a></p>
 
 </article>
-<article id="camera.bounds">
+<article class="card" id="camera.bounds">
 <video data-src="films/camera/bounds.mp4" poster="thumbs/camera/bounds.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Camera bounds">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Camera bounds"></div>
 <h2>Camera bounds</h2>
 <p>Stops at the edge of the world</p>
-<pre>camera.bounds: <b>always</b> cam.pos = actor inside world</pre>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">bounds</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">actor</span> <span class="w-only">inside</span> <span class="w-only">world</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V7" title="Kept in a box">V7</a></p>
 
 </article>
-<article id="camera.room_transitions">
+<article class="card" id="camera.room_transitions">
 <video data-src="films/camera/room_transitions.mp4" poster="thumbs/camera/room_transitions.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Room transitions">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Room transitions"></div>
 <h2>Room transitions</h2>
 <p>Pans one room in 200 ms when the cube crosses the door</p>
-<pre>camera.room_transitions: <b>on</b> enter cam go to room <i>both</i>(2, 200ms)</pre>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">room_transitions</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">enter</span> <span class="w-what">cam</span> <span class="w-what">go</span> <span class="w-what">to</span> <span class="w-what">room</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">200ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#M2" title="To a place">M2</a></p>
 
 </article>
-<article id="camera.rails">
+<article class="card" id="camera.rails">
 <video data-src="films/camera/rails.mp4" poster="thumbs/camera/rails.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Camera rails">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Camera rails"></div>
 <h2>Camera rails</h2>
 <p>Camera stays on its own curve next to the path</p>
-<pre>camera.rails: <b>always</b> cam.pos = nearest(rail, actor) <i>follow</i>(140ms)</pre>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">rails</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">=</span> <span class="w-amount">nearest</span><span class="w-amount">(</span><span class="w-amount">rail</span><span class="w-amount">,</span> <span class="w-amount">actor</span><span class="w-amount">)</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">140ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a></p>
 
 </article>
-<article id="camera.orbit_recenter">
+<article class="card" id="camera.orbit_recenter">
 <video data-src="films/camera/orbit_recenter.mp4" poster="thumbs/camera/orbit_recenter.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Orbit &amp; recenter">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Orbit &amp; recenter"></div>
 <h2>Orbit &amp; recenter</h2>
 <p>The player turns the view up to 90°, let go it is back within 280 ms</p>
-<pre>camera.orbit_recenter: <b>with</b> stick cam.yaw + -90deg..90deg <i>follow</i>(80ms)</pre>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">orbit_recenter</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">yaw</span> <span class="w-amount">+</span> <span class="w-amount">-90deg</span><span class="w-amount">..</span><span class="w-amount">90deg</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">80ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
 
 </article>
-<article id="camera.shoulder_switch">
+<article class="card" id="camera.shoulder_switch">
 <video data-src="films/camera/shoulder_switch.mp4" poster="thumbs/camera/shoulder_switch.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Shoulder switch">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Shoulder switch"></div>
 <h2>Shoulder switch</h2>
 <p>Side swaps in 180 ms</p>
-<pre>camera.shoulder_switch: <b>on</b> switch cam.side * -1 <i>both</i>(1.5, 180ms)</pre>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">shoulder_switch</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">switch</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">side</span> <span class="w-amount">*</span> <span class="w-amount">-1</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">1.5</span><span class="w-curve">,</span> <span class="w-curve">180ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V1" title="Many effects on one value">V1</a></p>
 
 </article>
-<article id="camera.state_blending">
+<article class="card" id="camera.state_blending">
 <video data-src="films/camera/state_blending.mp4" poster="thumbs/camera/state_blending.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in State blending">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in State blending"></div>
 <h2>State blending</h2>
 <p>Close over the shoulder to aim, high and wide in combat, low and wide in a sprint, blended in 160 to 260 ms</p>
-<pre>camera.state_blending: <b>while</b> aim cam.dist * 0.42 <i>both</i>(2, 160ms), cam.pos + 1.1u <i>both</i>(2, 160ms) along side, cam.pitch + -5deg <i>both</i>(2, 160ms);
-<b>while</b> combat cam.dist * 1.3 <i>both</i>(2, 260ms), cam.pitch + 13deg <i>both</i>(2, 260ms), cam.yaw + 9deg <i>both</i>(2, 260ms);
-<b>while</b> sprint cam.zoom * 0.8 <i>both</i>(2, 200ms), cam.pitch + -6deg <i>both</i>(2, 200ms)</pre>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">state_blending</span><span class="w-id">:</span> <span class="w-when">while</span> <span class="w-when">aim</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">dist</span> <span class="w-amount">*</span> <span class="w-amount">0.42</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">160ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">+</span> <span class="w-amount">1.1u</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">160ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">side</span><span class="w-sign">,</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pitch</span> <span class="w-amount">+</span> <span class="w-amount">-5deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">160ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
+<span class="w-when">while</span> <span class="w-when">combat</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">dist</span> <span class="w-amount">*</span> <span class="w-amount">1.3</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">260ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pitch</span> <span class="w-amount">+</span> <span class="w-amount">13deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">260ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">yaw</span> <span class="w-amount">+</span> <span class="w-amount">9deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">260ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
+<span class="w-when">while</span> <span class="w-when">sprint</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">zoom</span> <span class="w-amount">*</span> <span class="w-amount">0.8</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">200ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pitch</span> <span class="w-amount">+</span> <span class="w-amount">-6deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">200ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V4" title="As long as something is true">V4</a></p>
 
 </article>
-<article id="camera.low_camera">
+<article class="card" id="camera.low_camera">
 <video data-src="films/camera/low_camera.mp4" poster="thumbs/camera/low_camera.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Low camera">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Low camera"></div>
 <h2>Low camera</h2>
 <p>At speed the camera sinks from 2.1 u to 0.8 u above the ground</p>
-<pre>camera.low_camera: <b>with</b> speed cam.pitch + 0deg..-13deg <i>follow</i>(160ms)</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">low_camera</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">pitch</span> <span class="w-amount">+</span> <span class="w-amount">0deg</span><span class="w-amount">..</span><span class="w-amount">-13deg</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">160ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre></details>
 </article>
-<article id="camera.camera_lag">
+<article class="card" id="camera.camera_lag">
 <video data-src="films/camera/camera_lag.mp4" poster="thumbs/camera/camera_lag.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Camera lag">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Camera lag"></div>
 <h2>Camera lag</h2>
 <p>Camera falls back to 1.7 times the distance</p>
-<pre>camera.camera_lag: <b>with</b> speed cam.dist * 1..1.7 <i>follow</i>(180ms)</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+<pre><span class="w-id">camera</span><span class="w-id">.</span><span class="w-id">camera_lag</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">cam</span><span class="w-what">.</span><span class="w-what">dist</span> <span class="w-amount">*</span> <span class="w-amount">1</span><span class="w-amount">..</span><span class="w-amount">1.7</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">180ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre></details>
 </article>
+</div></div>
 </main>
+<footer><div class="page"><span>godot-gogomotion, for Godot 4.8</span><a href="algorithms.html">60 algorithms</a><a href="contact.html">119 ready-made pieces</a><span>Fonts, all under the OFL: <a href="fonts/unbounded-OFL.txt">Unbounded</a>, <a href="fonts/archivo-OFL.txt">Archivo</a>, <a href="fonts/jetbrains-mono-OFL.txt">JetBrains Mono</a></span></div></footer>
 <script src="feel.js"></script>
 </body>
 </html>

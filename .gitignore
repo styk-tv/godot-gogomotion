@@ -1,2 +1,5 @@
 .godot/
 .DS_Store
+
+# recordings that docs/ is made from: node site/make.mjs
+site/.work/

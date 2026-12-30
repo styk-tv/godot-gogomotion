@@ -1,0 +1,223 @@
+// Writes all pages of docs/ from site/catalog.mjs, site/pieces.json, the recordings and the source of the library:
+//   node site/pages.mjs [folder with recordings]      (site/make.mjs calls it)
+import fs from "fs"; import { createRequire } from "module";
+import { ENTRIES, FAMILIES } from "./catalog.mjs"; import { scenes, compare } from "./parity.mjs";
+const here = new URL(".", import.meta.url).pathname, docs = here + "../docs/", lib = here + "../addons/feel/", Motion = createRequire(import.meta.url)(docs + "motion.js");
+const read = f => fs.readFileSync(f, "utf8"), words = read(lib + "words.txt"), pieces = JSON.parse(read(here + "pieces.json")), scale = JSON.parse(read(here + "scale.json")), rec = process.argv[2] ?? here + ".work/ticks";
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), plain = s => s.replace(/<[^>]+>/g, "");
+const NAME = "godot-gogomotion";
+const tau = s => s?.replace(/(?<!<i>)τ/g, "<i>τ</i>");
+for (const e of ENTRIES) { for (const k of ["line", "how", "where", "note"]) if (e[k]) e[k] = tau(e[k]); for (const w of e.ways ?? []) { w.n = tau(w.n); w.t = tau(w.t); } }
+
+// ─── formulas: a small part of TeX becomes MathML ────────────────────────────────────────────────────────────────────
+const GREEK = { tau: "τ", omega: "ω", nu: "ν", alpha: "α", varphi: "φ", Delta: "Δ", pi: "π" }, OPS = { cdot: "·", leftarrow: "←", le: "≤", ge: "≥", pm: "±", ldots: "…", bmod: "mod", sum: "∑", prod: "∏", lceil: "⌈", rceil: "⌉", "{": "{", "}": "}", times: "×" }, FUNCS = ["sin", "cos", "tan", "arctan", "min", "max"];
+function tex(src) {
+  const T = src.match(/\\[a-zA-Z]+|\\[{}]|[{}^_]|\d+(?:\.\d+)?|[a-zA-Z]+|\s+|[^\s]/g).filter(t => t.trim()); let i = 0;
+  const raw = () => { let d = 1, s = src; const at = []; i++; while (d) { const t = T[i++]; if (t === "{") d++; if (t === "}") d--; if (d) at.push(t); } return at.join(" "); };
+  const group = () => { if (T[i] !== "{") return atom(); i++; const o = []; while (T[i] !== "}") o.push(item()); i++; return o.length === 1 ? o[0] : `<mrow>${o.join("")}</mrow>`; };
+  const atom = () => {
+    const t = T[i++];
+    if (t === "\\frac") { const a = group(), b = group(); return `<mfrac>${a}${b}</mfrac>`; }
+    if (t === "\\sqrt") return `<msqrt>${group()}</msqrt>`;
+    if (t === "\\text") { const first = i === 1, s = esc(raw().replace(/ ,/g, ",").replace(/ (?=\d\b)/g, "")); return `<mtext>${first ? "" : "&#160;"}${s}${T[i] === "(" || i === T.length ? "" : "&#160;"}</mtext>`; }
+    if (t === "\\ddot" || t === "\\dot") return `<mover>${group()}<mo>${t === "\\dot" ? "˙" : "¨"}</mo></mover>`;
+    if (t === "{") { i--; return group(); }
+    if (t[0] === "\\") { const n = t.slice(1); return GREEK[n] ? `<mi>${GREEK[n]}</mi>` : FUNCS.includes(n) ? `<mrow><mspace width=".1em"/><mi>${n}</mi>${/^[([^_]/.test(T[i] ?? "") ? "" : '<mspace width=".17em"/>'}</mrow>` : `<mo${"sum prod".includes(n) ? ' largeop="true"' : ""}>${OPS[n] ?? n}</mo>`; }
+    if (/^\d/.test(t)) return `<mn>${t}</mn>`;
+    if (/^[a-zA-Z]+$/.test(t)) return `<mi>${t}</mi>`;
+    return `<mo${"|()[]".includes(t) ? ' stretchy="false"' : ""}${t === "|" ? ' lspace="0" rspace="0"' : ""}>${t === "-" ? "−" : esc(t)}</mo>`;
+  };
+  const item = () => { let a = atom(), sub, sup; while (T[i] === "_" || T[i] === "^") { const s = T[i++]; s === "_" ? sub = group() : sup = group(); } return sub && sup ? `<msubsup>${a}${sub}${sup}</msubsup>` : sub ? `<msub>${a}${sub}</msub>` : sup ? `<msup>${a}${sup}</msup>` : a; };
+  const out = []; while (i < T.length) out.push(item());
+  return `<math>${out.join("")}</math>`;
+}
+
+// ─── Godot's own documentation ───────────────────────────────────────────────────────────────────────────────────────
+const PROPS = ["fov", "global_position", "global_basis", "seed", "time_scale", "physics_ticks_per_second", "physics_interpolation_mode"];
+export function godot(name) {
+  const [c, m] = name.split("."), page = c === "@GlobalScope" ? "@globalscope" : c.toLowerCase(), kind = m?.[0] === "_" ? "private-method" : PROPS.includes(m) ? "property" : "method";
+  return { c, m, url: `https://docs.godotengine.org/en/stable/classes/class_${page}.html${m ? `#class-${page.replace("@", "")}-${kind}-${m.replace(/^_/, "").replace(/_/g, "-")}` : ""}` };
+}
+const gd = ([name, role], not) => { const g = godot(name); return `<li${not ? ' class="not"' : ""}><a href="${g.url}">${g.m ?? g.c}</a> ${g.m ? `<small>${g.c}</small>` : ""}<span>${role}</span></li>`; };
+
+// ─── sentences and source ────────────────────────────────────────────────────────────────────────────────────────────
+function coloured(text) {
+  const book = new Motion.Book(words + "\nsignal strength"); book.load(text.replace(/\n(?!\w+\.\w+:|let )/g, " "));
+  if (book.errors.length) throw Error(text + "\n" + JSON.stringify(book.errors));
+  let s = "", at = 0;
+  for (const m of book.marks.sort((a, b) => a.from - b.from)) { s += esc(text.slice(at, m.from)) + `<span class="w-${m.role}">${esc(text.slice(m.from, m.to))}</span>`; at = m.to; }
+  return s + esc(text.slice(at));
+}
+function source([file, find, count, before = 0, also = ""]) {
+  const lines = read(lib + file).split("\n"), n = lines.findIndex(l => l.includes(find));
+  if (n < 0) return null;
+  let part = lines.slice(n - before, n - before + count);
+  if (!also && !before) { const next = part.findIndex((l, i) => i > 0 && /^\S/.test(l) && l !== "}"); if (next > 0 && /^\S/.test(part[0])) part = part.slice(0, next); } // only this one function
+  const in0 = Math.min(...part.filter(l => l.trim()).map(l => l.match(/^\t*/)[0].length));
+  while (part.length && !part.at(-1).trim()) part.pop();
+  return { file, n: n - before + 1, text: part.map(l => esc(l.slice(in0)).replace(/((?:^|\s)#.*|\/\/.*)$/, '<span class="c">$1</span>')).join("\n") };
+}
+
+// ─── recordings ──────────────────────────────────────────────────────────────────────────────────────────────────────
+const checked = new Map();
+for (const s of scenes()) if (!s.shader) { const r = compare(s, JSON.parse(read(`${rec}/${s.name}.json`))); const c = checked.get(s.entry.id) ?? { off: 0, n: 0 }; c.off = Math.max(c.off, r.off); c.n++; checked.set(s.entry.id, c); }
+function recorded(e) {
+  if (!e.scene || e.scene.shader) return undefined;
+  const rows = JSON.parse(read(`${rec}/${e.id}.json`)).rows, out = {}, axis = { x: 0, y: 1, z: 2 };
+  const get = key => { const m = /^(-?[\d.]+)([*/])(.+)$/.exec(key); if (m) { const f = get(m[3]); return f && (r => m[2] === "*" ? +m[1] * f(r) : +m[1] / f(r)); } const [a, b, c] = key.split(".");
+    if (a === "pos" || a === "vel") return r => r[a][axis[b]]; if (a === "speed") return r => Math.hypot(...r.vel); if (a === "mid") return r => r.pose[3][1]; if (a === "fov") return r => r.open * 180 / Math.PI;
+    const k = c ? `${a}.${b}` : key; return k in rows[0] ? r => c ? r[k][axis[c]] : r[k] : null; };
+  for (const k of new Set(e.plots.flatMap(p => p.k))) { const f = get(k); if (f) out[k] = rows.map(r => Math.round(f(r) * 1e4) / 1e4); }
+  return out;
+}
+
+// ─── the frame of every page ─────────────────────────────────────────────────────────────────────────────────────────
+const page = ({ title, about, here: at, body, scripts = "", speed }) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${esc(about)}">
+<meta name="theme-color" content="#0A0B0D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23555b63' d='M0 14h10v10H0z'/%3E%3Cpath fill='%23959ca4' d='M7 8h12v12H7z'/%3E%3Cpath fill='%23ee7a17' d='M17 12h15v15H17z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">To the content</a>
+<div class="top"><div class="page"><a class="mark" href="index.html"><i>godot-</i>gogomotion</a>
+<nav aria-label="Pages">${[["algorithms.html", "Algorithms"], ["contact.html", "Ready-made pieces"], ["index.html#start", "Get started"]].map(([u, n]) => `<a href="${u}"${at === u ? " aria-current=page" : ""}>${n}</a>`).join("")}</nav>
+${speed ? `<div class="speed" role="group" aria-label="Speed of all films"><span>Speed</span><button data-speed="1" aria-pressed="true">1</button><button data-speed="0.25" aria-pressed="false" aria-label="A quarter">¼</button><button data-speed="0.1" aria-pressed="false" aria-label="A tenth">⅒</button></div>` : ""}</div></div>
+<main id="main">
+${body}
+</main>
+<footer><div class="page"><span>${NAME}, for Godot 4.8</span><a href="algorithms.html">60 algorithms</a><a href="contact.html">119 ready-made pieces</a><span>Fonts, all under the OFL: <a href="fonts/unbounded-OFL.txt">Unbounded</a>, <a href="fonts/archivo-OFL.txt">Archivo</a>, <a href="fonts/jetbrains-mono-OFL.txt">JetBrains Mono</a></span></div></footer>
+${scripts}
+</body>
+</html>
+`;
+
+// ─── the catalog ─────────────────────────────────────────────────────────────────────────────────────────────────────
+const KIND = {
+  exact: ["Exact", "calculated directly, no step error", '<circle cx="6.5" cy="6.5" r="6" fill="currentColor"/>'],
+  steps: ["In small steps", "halve the step and the error halves", '<circle cx="6.5" cy="6.5" r="5.5" fill="none" stroke="currentColor"/><path d="M6.5 1a5.500 5.500 0 0 1 0 11z" fill="currentColor"/>'],
+  godot: ["Godot’s engine", "the engine does it", '<circle cx="6.5" cy="6.500" r="5.500" fill="none" stroke="currentColor"/>'],
+  gpu: ["Graphics card", "a shader does it", '<path d="M0 0h5.500v5.500H0zM7.500 0H13v5.500H7.500zM0 7.500h5.500V13H0zM7.500 7.500H13V13H7.500z" fill="currentColor"/>'],
+};
+const usedBy = id => pieces.flatMap(s => s.pieces.filter(p => p.uses.includes(id)).map(p => ({ ...p, s: s.id })));
+
+function entry(e) {
+  const [kind, , icon] = KIND[e.kind], src = source(e.code) ?? (e.fallback && source(e.fallback)), used = usedBy(e.id), meets = [["At a wall", e.wall], ["Gravity", e.gravity], ["In a freeze", e.freeze]].filter(m => m[1] && m[1] !== "–"), c = checked.get(e.id);
+  if (!src) throw Error("no source for " + e.id + " " + e.code);
+  const steps = e.steps && (Math.max(...e.steps) <= 0.00001 ? `<p class="small">Played with steps of 1/30, 1/60, 1/120 and 1/240 s: never more than 0.00001 u from the exact path.</p>`
+    : `<div class="steps" role="img" aria-label="Largest error for four lengths of a step">${e.steps.map((x, i) => `<span${i === 2 ? ' class="now"' : ""}>1/${[30, 60, 120, 240][i]} s</span><i${i === 2 ? ' class="now"' : ""} style="width:${Math.max(1, x / Math.max(...e.steps) * 100).toFixed(1)}%"></i><span${i === 2 ? ' class="now"' : ""}>${x} ${e.unit ?? "u"}</span>`).join("")}</div><p class="small">Feel takes steps of 1/120 s.</p>`);
+  const plate = e.panel ? "" : `<div class="plate${e.scene.crowd || e.scene.style ? " full" : ""}"><div class="film"><video data-src="plates/${e.id}.mp4" poster="plates/${e.id}.jpg" muted loop playsinline preload="none" aria-label="Film: ${esc(e.title)}"></video></div><canvas aria-hidden="true"></canvas><span class="hud"></span></div>
+<div class="play"><button class="run" aria-label="Pause"></button><input type="range" min="0" max="1000" value="0" aria-label="Time">${e.scene.shader ? "" : `<div class="switch" role="group" aria-label="Which picture"><button data-mode="film">Godot’s film</button><button data-mode="live">Live here</button></div>`}</div>`;
+  const side = [];
+  if (e.say) side.push(`<h4>The sentence</h4><div class="editor"><pre aria-hidden="${e.scene.shader ? "false" : "true"}">${coloured(e.say)}</pre>${e.scene.shader ? "" : `<textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The sentence, can be changed">${esc(e.say)}</textarea>`}</div>${e.scene.shader ? "" : `<p class="fault" role="status"></p><div class="sliders"></div>`}`);
+  if (e.ways?.length) side.push(`<div class="whatif"><h4>What if …</h4><div class="row"><button data-way="-1" aria-pressed="true">As filmed</button>${e.ways.map((w, i) => `<button data-way="${i}" aria-pressed="false">${w.n}</button>`).join("")}</div><p data-rest="Choose one, move a slider, or write something else.">Choose one, move a slider, or write something else.</p></div>`);
+  side.push(`<div class="law"><h4>The law</h4>${e.law.map(tex).join("")}<p>${e.where}</p></div>`);
+  const extra = e.panel === "tick" ? `<div class="row" style="display:flex;gap:6px;margin-bottom:12px"><button data-hz="60" aria-pressed="true">60 ticks a second</button><button data-hz="30" aria-pressed="false">30 ticks a second</button></div><div data-panel="tick"></div>` : e.panel ? `<div data-panel="${e.panel}"></div>` : "";
+  return `<article class="entry" id="${e.id}"${e.panel ? "" : " data-plate"}>
+<header><h3><a href="#${e.id}"><span class="no">${e.id}</span>${e.title}</a></h3><span class="syntax">${esc(e.name)}</span></header>
+<p class="line">${e.line}</p>
+<p class="kind"><svg viewBox="0 0 13 13" aria-hidden="true">${icon}</svg><span><b>${kind}</b> · ${e.err}</span></p>
+<div class="bench"><div>${plate}${extra}<div class="charts"></div></div><div class="side">${side.join("\n")}</div></div>
+<div class="facts3"><div class="how"><h4>How it works</h4>${e.how}${e.note ? `<p>${e.note}</p>` : ""}</div>
+<div><h4>${e.uses.length ? "Godot does this part" : "Godot’s part"}</h4><ul class="gd">${e.uses.map(u => gd(u)).join("") || "<li>None: plain arithmetic in GDScript.</li>"}</ul>${e.same ? `<h4 style="margin-top:14px">The same numbers from Godot</h4><ul class="gd">${e.same.map(u => gd(u)).join("")}</ul>` : ""}${e.notused ? `<h4 style="margin-top:14px">Left out on purpose</h4><ul class="gd">${e.notused.map(u => gd(u, true)).join("")}</ul>` : ""}</div>
+<div>${meets.length ? `<h4>When it meets something</h4><dl class="meets">${meets.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>` : ""}${steps ? `<h4>Does the frame rate matter?</h4>${steps}` : ""}${e.cost ? `<h4>What it costs</h4><p class="small">${e.cost} µs for one value, on an Apple M2 Max.</p>` : ""}${c ? `<h4>Is the browser’s version true?</h4><p class="small">${c.n > 1 ? `This scene and its ${c.n - 1} “what if${c.n > 2 ? "s" : ""}”` : "This scene"} differ from the recording in Godot by at most ${c.off < 0.0001 ? "0.0001" : (Math.ceil(c.off * 1e4) / 1e4)}, in every tick.</p>` : ""}</div></div>
+${e.table ? `<div class="scroll"><table><tr><th>What</th><th>Moves</th><th>Who does it</th></tr>${e.table.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>` : ""}
+<div class="more">${e.scene && !e.scene.shader ? `<details class="numbers"><summary>The numbers behind the chart</summary></details>` : ""}<details><summary>The code: ${src.file}, line ${src.n}</summary><pre>${src.text}</pre></details>${used.length ? `<details><summary>${used.length === 1 ? "One ready-made piece uses" : `${used.length} ready-made pieces use`} it</summary><ul class="prints old" style="margin-top:12px">${used.slice(0, 12).map(print).join("")}</ul>${used.length > 12 ? `<p class="small" style="margin-top:12px">And ${used.length - 12} more: ${used.slice(12).map(p => `<a href="${p.s}.html#${p.id}">${esc(p.name)}</a>`).join(", ")}.</p>` : ""}</details>` : ""}</div>
+</article>`;
+}
+const print = p => `<li><a href="${p.s ?? p.id.split(".")[0]}.html#${p.id}"><span class="shot"><img src="thumbs/${p.id.replace(".", "/")}.jpg" alt="" width="480" height="300" loading="lazy"></span>${esc(p.name)}</a></li>`;
+
+// ten curves beside each other
+const TEN = [["C1", "in(2, 400ms)", "in", 2, 0.4], ["C2", "out(2, 400ms)", "out", 2, 0.4], ["C3", "both(3, 400ms)", "both", 3, 0.4], ["C4", "follow(80ms)", "follow", 0.08, 0], ["C5", "spring(4hz, 0.3)", "spring", 4, 0.3], ["C6", "decay(80ms)", "decay", 0.08, 0], ["C7", "kick(4hz, 0.25)", "kick", 4, 0.25], ["C8", "shake(9hz, 150ms)", "shake", 9, 0.15], ["C9", "hold(200ms)", "hold", 0.2, 0], ["C10", "fall(74u/s2)", "fall", 0, 0]];
+const ten = `<div class="ten">${TEN.map(([id, say, kind, a, b]) => {
+  const f = t => kind === "fall" ? 1 - ((t - 0.2) / 0.2) ** 2 : Motion.share(kind, t, a, b, 17), X = t => t / 0.5 * 200, Y = y => 78 - y * 52;
+  let d = `M0 ${Y(returnsTo(kind) ? 0 : 0)}`; const start = 0.05; let was = 0;
+  for (let i = 0; i <= 180; i++) { const t = i / 180 * 0.45, y = kind === "fall" && t > 0.4 ? 0 : f(t); if (kind === "hold" && y !== was) d += `H${X(t + start).toFixed(1)}`; d += `L${X(t + start).toFixed(1)} ${Y(y).toFixed(1)}`; was = y; if (!i) d = `M0 ${Y(0)}H${X(start)}` + (y ? `V${Y(y).toFixed(1)}` : ""); }
+  return `<a href="#${id}"><svg viewBox="0 0 200 122" aria-hidden="true"><path d="M0 ${Y(0)}H200M0 ${Y(1)}H200" stroke="#24282D"/><path class="c" d="${d}" fill="none" stroke="#EE7A17" stroke-width="2" stroke-linejoin="round"/></svg>${say}</a>`;
+}).join("")}</div>`;
+function returnsTo() { return 0; }
+const COST = [["Godot ease()", 0.02, 0.02, 1], ["Godot Tween.interpolate_value", 0.05, 0.07, 1], ["in, out, both", 0.26, 0.45], ["follow", 0.48, 0.48], ["decay", 0.62, 0.62], ["spring", 0.66, 0.73], ["hold", 0.82, 0.82], ["kick", 0.85, 0.93], ["shake", 1.3, 1.3]];
+const cost = `<div class="panel"><h4>What one value costs</h4><p>Godot’s own functions are quicker: most of the difference is the price of calling any GDScript function at all. A hero with all its sentences needs about 19 values in a tick, some 10 µs of the 16&#8239;667 that a tick lasts. So the curves are not where the time goes. The search for the floor is (<a href="#H4">H4</a>).</p><div class="bars">${COST.map(([n, a, b, g]) => `<code>${n}</code><i${g ? ' class="godot"' : ""} style="width:${b / 1.3 * 100}%"></i><span>${a === b ? a : a + " – " + b} µs</span>`).join("")}</div></div>`;
+const matrix = `<div class="panel"><h4>What becomes of a move</h4><div class="scroll"><table><tr><th>Move</th><th>At a wall</th><th>Gravity</th><th>In a freeze</th></tr>${ENTRIES.filter(e => e.id[0] === "M").map(e => `<tr><td><a href="#${e.id}">${e.id}</a> <code>${esc(e.name)}</code></td><td>${e.wall}</td><td>${e.gravity}</td><td>${e.freeze}</td></tr>`).join("")}</table></div></div>`;
+const contact = `<div class="panel"><h4>One contact, step by step</h4>
+<ol class="flow"><li><b>Sweep</b>Godot moves the shape along the way of this step, up to the first contact.</li><li><b>Which kind?</b>Steeper than 45° is a wall, flatter a floor or a ceiling. A corner that catches by less than 0.3 u is let by.</li><li><b>Tell the sentences</b><code>touch(wall)</code> is sent, with how late it is heard. They may start a new move, freeze, squash, throw sparks.</li><li><b>Still pushing?</b>If the body still runs into the wall, that part of its speed is taken away.</li><li><b>Slide</b>The rest of the way is turned along the wall and swept again, up to four times.</li></ol></div>
+<div class="panel"><h4>What a body notices, and what a sentence can make of it</h4><div class="scroll"><table><tr><th>It happens</th><th>When</th><th>For example</th></tr>
+${[["on touch(wall)", "It runs into something steep. A name of your own instead of <code>wall</code>: <code>set_meta(\"feel\", \"crate\")</code> on the collider", "x.kick: on touch(wall) actor go 1.65u along up fall(68u/s2) keep 1, actor.vel * -1 along normal"], ["on leave(wall)", "The wall has ended, or the body has let go", "x.drop: on leave(wall) actor go along vel fall(200u/s2) keep 1"], ["on land", "The feet reach the floor, at the exact moment", "x.land: on land actor.stretch * 1.35 decay(60ms), emit dust 5 out(2, 300ms) at feet"], ["on leave", "The floor is gone: an edge, or a jump", "x.off: on leave actor.lean + 12deg follow(90ms)"], ["while air", "For as long as nothing is below the feet", "x.air: while air actor.stretch * 0.9 follow(60ms)"], ["while wall", "In the air and against a wall", "x.run: while wall actor go over wall keep 1, emit spark every 40ms at feet"], ["while ramp", "On a collider called <code>ramp</code>; <code>rail</code> works the same way", "x.tilt: while ramp actor.lean = normal follow(40ms)"], ["… if rising", "Only on the way up; also <code>falling</code>, <code>ground</code>, <code>air</code>", "x.short: on release(jump) actor.vel * 0.5 along up if rising"]].map(([a, b, c]) => `<tr><td><code>${a}</code></td><td>${b}</td><td><code>${coloured(c).replace(/^<span class="w-id">x<\/span>.*?<span class="w-sign">:<\/span> |^.*?:<\/span>\s*/, "")}</code></td></tr>`).join("")}</table></div></div>
+<div class="panel"><h4>Who decides about gravity?</h4><div class="scroll"><table><tr><th>The body</th><th>falls with</th><th>See</th></tr>
+<tr><td>jumps, leaps, slams</td><td>the number in its own <code>fall(…)</code></td><td><a href="#M4">M4</a>, <a href="#M5">M5</a></td></tr><tr><td>swings on a rope</td><td>the number in its own <code>fall(…)</code></td><td><a href="#M6">M6</a></td></tr><tr><td>walks off an edge</td><td><code>feel.gravity</code>, 74 u/s² unless you change it</td><td><a href="#H4">H4</a></td></tr><tr><td>dashes, circles, runs along a wall</td><td>nothing, for as long as it lasts</td><td><a href="#M1">M1</a>, <a href="#M7">M7</a></td></tr><tr><td>has ended such a move in the air</td><td>the gravity it had before, or else <code>feel.gravity</code></td><td><a href="#M1">M1</a></td></tr><tr><td>any of them</td><td>times <code>actor.gravity</code>, a value that every curve can move</td><td><a href="#C10">C10</a></td></tr></table></div></div>`;
+const med = (k, n) => scale[k].find(r => r[0] === n)[1];
+const scaleData = { t: "Time for all bodies", u: "milliseconds of the processor, for each tick", xt: "number of bodies", log: 1, high: 330, right: 150, wide: 980, x0: 1, x1: 100000, y0: 0.01, y1: 100, lines: [{ y: 16.67, t: "a whole tick at 60 a second" }], series: [{ n: "with collisions", pts: scale.feel }, { n: "bare FeelPlayer", pts: scale.player }, { n: "a crowd, on a hit", pts: scale.crowd_event }] };
+const atScale = `<section class="family" id="scale"><h2>At scale</h2><p class="lead">One hero or a hundred thousand pieces of rubble: the same sentences, three ways to run them.</p>
+<div class="words"><p>A <b>Feel node</b> moves a real body, with collisions and floors: about ${med("feel", 1).toFixed(2)} ms a tick for a hero that runs, jumps and lands. A bare <b>FeelPlayer</b> does the sums and leaves the world to you: ${med("player", 1).toFixed(2)} ms. A <b>crowd</b> costs the processor only when something happens to it: ${(med("crowd_event", 10000) / 10000 * 1000).toFixed(2)} µs for each body that is hit, and between two hits 0.0002 ms for all of them together, whether they are a hundred or a hundred thousand.</p></div>
+<div data-still='${esc(JSON.stringify(scaleData)).replace(/'/g, "&#39;")}' style="margin-top:26px"></div>
+<div class="scroll"><table><tr><th>Bodies</th>${[1, 10, 100, 1000, 10000, 100000].map(n => `<th>${n.toLocaleString("en").replace(/,/g, " ")}</th>`).join("")}</tr>${[["Feel node, with collisions", "feel"], ["Bare FeelPlayer", "player"], ["Crowd, all hit at once", "crowd_event"], ["Crowd, nothing new", "crowd_tick"]].map(([n, k]) => `<tr><td>${n}</td>${[1, 10, 100, 1000, 10000, 100000].map(c => { const r = scale[k].find(r => r[0] === c); return `<td>${r ? (r[1] < 0.01 ? "0.0002" : r[1].toFixed(r[1] < 1 ? 2 : 1)) + " ms" : "–"}</td>`; }).join("")}</tr>`).join("")}</table></div>
+<p class="small" style="margin-top:14px">Middle of three runs with Godot 4.8 on an Apple M2 Max, editor build, by site/scale.gd. What the graphics card needs is not included: it was not measured.</p></section>`;
+
+const EXTRA = { C: ten + cost, M: matrix, H: contact };
+const catalog = `<div class="page catalog"><nav class="rail" aria-label="Algorithms">${FAMILIES.map(f => `<a href="#${f.id === "S" ? "fS" : "f" + f.id}">${f.title}</a><ol>${ENTRIES.filter(e => e.id.match(/^[A-Z]/)[0] === f.id).map(e => `<li><a href="#${e.id}"><span>${e.id}</span>${esc(plain(e.title))}</a></li>`).join("")}</ol>`).join("")}<a href="#scale">At scale</a></nav>
+<div><header class="intro"><h1>Sixty algorithms</h1><p class="lead">Everything that moves in ${NAME} is worked out from time, by one of these. Here they are with films from Godot, charts of the same moment, the law behind each, and sentences that you can change right here.</p>
+<ul class="facts"><li><b>0 keyframes</b>No AnimationPlayer, no Tween, no drawn curve. Every value is calculated for its moment.</li><li><b>${[...checked.values()].reduce((n, c) => n + c.n, 0)} scenes</b>played in Godot and in this page, and compared tick by tick.</li><li><b>≤ ${(Math.ceil(Math.max(...[...checked.values()].map(c => c.off)) * 1e4) / 1e4)}</b>is the largest difference between the two, in cube edges.</li></ul>
+<div class="panel"><h4>How to read a plate</h4><p>One cube edge is 1 u. The outlines are exposures, twelve a second: where they stand close together, the body is slow. <span class="w-what">Blue</span> is its speed, grey its gravity, <span class="w-only">green</span> the normal of a wall and the states <em>air</em>, <em>wall</em> and <em>freeze</em>, <span class="w-when">pink</span> what happens. White dots in a chart were recorded in Godot. Point at a chart to hold the film at that moment.</p>
+<p>Four kinds: ${Object.values(KIND).map(([n, t, i]) => `<span class="kind" style="display:inline-flex;margin:0 18px 0 0"><svg viewBox="0 0 13 13" aria-hidden="true">${i}</svg><span><b>${n}</b>, ${t}</span></span>`).join("")}</p></div></header>
+${FAMILIES.map(f => `<section class="family" id="f${f.id}"><h2>${f.title}</h2><p class="lead">${f.line}</p><div class="words">${f.text}</div>${EXTRA[f.id] ?? ""}
+${ENTRIES.filter(e => e.id.match(/^[A-Z]/)[0] === f.id).map(entry).join("\n")}</section>`).join("\n")}
+${atScale}</div></div>`;
+const slim = e => ({ say: e.say, scene: e.scene, plots: e.plots, ways: e.ways, data: e.data, rec: recorded(e) });
+fs.writeFileSync(docs + "catalog.js", `// Written by site/pages.mjs from site/catalog.mjs.\nconst CATALOG = ${JSON.stringify({ words, entries: Object.fromEntries(ENTRIES.map(e => [e.id, slim(e)])) })};\n`);
+fs.writeFileSync(docs + "algorithms.html", page({ title: `Sixty algorithms · ${NAME}`, about: "Every algorithm behind godot-gogomotion: film, chart, law, Godot features and a sentence to change, for each of the sixty.", here: "algorithms.html", body: catalog, speed: 1, scripts: `<script src="motion.js"></script>\n<script src="catalog.js"></script>\n<script src="plate.js"></script>` }));
+
+// ─── the first page ──────────────────────────────────────────────────────────────────────────────────────────────────
+const HELLO = "hello.jump: on jump actor go 1.5u along up fall(34u/s2), actor.stretch * 0.8 decay(80ms); on land actor.stretch * 1.4 kick(4hz, 0.3), actor.lean + 9deg kick(3hz, 0.25)";
+const shot = e => `<li><a href="algorithms.html#${e.id}"><span class="shot">${e.panel ? `<svg viewBox="0 0 200 100" aria-hidden="true">${e.panel === "tick" ? '<path fill="#2A2F35" d="M12 26h56v14H12zM71 26h56v14H71zM130 26h56v14h-56z"/><path fill="#5B626A" d="M12 46h27v9H12zM41.500 46h27v9h-27zM71 46h27v9H71zM100.500 46h27v9h-27zM130 46h27v9h-27zM159.500 46h27v9h-27z"/><path stroke="#F7B0CF" stroke-width="1.500" d="M88 18v58"/><path stroke="#EE7A17" stroke-width="4" d="M88 72h10"/>' : '<path stroke="#EE7A17" stroke-width="2" fill="none" d="M14 78h28V60h28V43h28V26h28V12h28"/><path stroke="#3B92F0" stroke-width="2" d="M42 78L182 8"/>'}</svg>` : `<img src="plates/${e.id}.jpg" alt="" width="560" height="280" loading="lazy"><video data-src="plates/${e.id}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>`}</span><em>${e.id}</em>${esc(plain(e.title))}</a></li>`;
+const START = `extends Node3D
+
+var feel := Feel.new()
+
+func _ready() -> void:
+	feel.body = $Hero              # a CharacterBody3D
+	feel.looks = $Hero/Mesh        # only this is squashed and leaned
+	feel.camera = $Camera3D
+	feel.setup = ["hero.feel"]
+	add_child(feel)
+
+func _physics_process(_delta: float) -> void:
+	feel.player.signals.stick = Input.get_action_strength("ui_right")
+	if Input.is_action_just_pressed("ui_accept"):
+		feel.send("jump", "", 0.12)`;
+const HERO = "hero.run: with stick actor.vel = 0u/s..13u/s follow(60ms) along aim if ground\nhero.jump: on jump actor go 2.6u along up fall(74u/s2) if ground keep 1, emit dust 5 out(2, 300ms) at feet\nhero.crash: on touch(wall) actor.stretch * 0.8 decay(50ms)\nhero.camera: always cam.pos = actor follow(120ms)";
+const first = `<section class="hero"><h1><span>gogomotion</span></h1><canvas aria-hidden="true"></canvas>
+<div class="page"><div><p class="pitch">Movement, impact and camera feel for Godot 4. <span>Written as sentences, calculated from time. Not a single keyframe.</span></p><p class="go"><a href="algorithms.html">See the sixty algorithms</a><a href="#start">Get started</a></p></div>
+<div><p class="hint">This sentence moves the letters. Touch one, then change a number.</p><div class="editor"><pre aria-hidden="true">${coloured(HELLO)}</pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The sentence that moves the letters">${esc(HELLO)}</textarea></div><p class="fault" role="status"></p></div></div></section>
+<section class="band"><div class="page"><h2>One line says it all</h2><p class="lead">No timeline, no curve editor, no state machine. A sentence says when, what, how much, along which curve and on which condition. Save the file, and the running game moves differently.</p>
+<ul class="taken"><li class="w-when"><code>on jump</code><b>When</b><p>An event, a state, a signal, or always.</p></li><li class="w-what"><code>actor go … along up</code><b>What</b><p>The body, the target, the camera, time itself.</p></li><li style="color:var(--ink)"><code>2.6u</code><b>How much</b><p>In cube edges, degrees, or as a factor.</p></li><li class="w-curve"><code>fall(74u/s2)</code><b>Along which curve</b><p>One of ten, each a formula of elapsed time.</p></li><li class="w-only"><code>if ground keep 1</code><b>Only if, and how</b><p>Conditions, delays, what is kept.</p></li></ul></div></section>
+<section class="band" id="sheet"><div class="page"><h2>Sixty algorithms</h2><p class="lead">These pictures are exposures at equal times, taken from films of the real library: where the bodies stand close, they are slow. Each leads to its chart, its law, the parts of Godot behind it and a sentence to play with.</p>
+${FAMILIES.map(f => `<div class="sheet"><h3><a href="algorithms.html#f${f.id}">${f.title}</a></h3><p>${f.line}</p><ul class="prints">${ENTRIES.filter(e => e.id.match(/^[A-Z]/)[0] === f.id).map(shot).join("")}</ul></div>`).join("\n")}</div></section>
+<section class="wave"><video data-src="plates/G3.mp4" poster="plates/G3.jpg" muted loop playsinline preload="none" aria-label="A wave runs through 2760 blocks"></video><div class="page"><h2 style="font:650 clamp(30px,4vw,58px)/1.06 var(--wide);letter-spacing:-.045em;color:var(--ink);margin:0 0 12px">One hit, ${(60 * 46).toLocaleString("en").replace(",", " ")} answers</h2><p class="lead" style="margin:0 0 10px">The same sentences run on the graphics card. A <a href="algorithms.html#G3">wave</a> costs the processor ${(med("crowd_event", 10000) / 10000 * 1000).toFixed(2)} µs for each body it reaches, and nothing at all afterwards. <a href="algorithms.html#scale">What a hundred thousand cost</a></p></div></section>
+<section class="band" id="start"><div class="page"><h2>Get started</h2><p class="lead">Copy <code>addons/feel</code> into your project. There is no plugin to switch on. Write a file with sentences, and give a Feel node your body.</p>
+<div class="bench" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div class="side"><h4>hero.feel</h4><div class="editor"><pre>${coloured(HERO)}</pre></div><p class="small" style="margin-top:12px">Switch on Project Settings → Physics → Common → Physics Interpolation. The collision shape should begin 0.3 u above the feet: floors and steps are felt with rays.</p></div><div class="side"><h4>hero.gd</h4><div class="editor"><pre style="overflow-wrap:normal;white-space:pre;overflow-x:auto">${esc(START).replace(/(#.*)$/gm, '<span class="w-note">$1</span>')}</pre></div></div></div></div></section>
+<section class="band" id="pieces"><div class="page"><h2>119 ready-made pieces</h2><p class="lead">You need not start from nothing. <code>use jump.body, camera.look_ahead</code> takes these into your own file.</p>
+${pieces.map(s => `<div class="sheet"><h3><a href="${s.id}.html">${esc(s.name)}</a></h3><p>${esc(s.line)}</p><ul class="prints old">${s.pieces.map(p => print({ ...p, s: s.id })).join("")}</ul></div>`).join("\n")}</div></section>`;
+fs.writeFileSync(docs + "index.html", page({ title: `${NAME}: movement, impact and camera feel for Godot 4`, about: "Movement, impact and camera feel for Godot 4. Written as sentences in text files, calculated from time, without a single keyframe.", here: "index.html", body: first, scripts: `<script src="motion.js"></script>\n<script>const WORDS = ${JSON.stringify(words)};</script>\n<script src="hello.js"></script>` }));
+
+// ─── the ready-made pieces ───────────────────────────────────────────────────────────────────────────────────────────
+const together = text => text.split("\n\n").map(b => { const [id, ...rest] = b.split("\n"), whole = `${id}: ${rest.join("\n")}`; return coloured(whole).replace(/^(<span class="w-id">.*?)<span class="w-sign">:<\/span> /, "$1\n"); }).join("\n\n");
+for (const s of pieces) fs.writeFileSync(docs + s.id + ".html", page({ title: `${s.name} · ${NAME}`, about: `${s.line}: ${s.pieces.length} ready-made pieces for Godot 4, each with its film and its sentence.`, here: "contact.html", speed: 1, scripts: '<script src="feel.js"></script>',
+  body: `<div class="page"><header class="intro" style="padding-bottom:0"><h1>${esc(s.name)}</h1><p class="lead" style="margin:0">${esc(s.line)}</p></header>
+<ul class="sections" aria-label="Sections">${pieces.map(o => `<li><a href="${o.id}.html"${o === s ? " aria-current=page" : ""}>${esc(o.name)}</a></li>`).join("")}</ul>
+<div class="cards">
+${s.pieces.map(p => `<article class="card" id="${p.id}">
+<video data-src="films/${p.id.replace(".", "/")}.mp4" poster="thumbs/${p.id.replace(".", "/")}.jpg" muted loop playsinline preload="none"></video>
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in ${esc(p.name)}"></div>
+<h2>${esc(p.name)}</h2>
+<p>${tau(esc(p.line))}</p>
+<pre>${coloured(p.say)}</pre>
+<p class="algos">Algorithms${p.uses.map(u => ENTRIES.some(e => e.id === u) ? `<a href="algorithms.html#${u}" title="${esc(plain(ENTRIES.find(e => e.id === u).title))}">${u}</a>` : ` <span title="takes in other pieces">${u}</span>`).join("")}</p>
+${p.more ? `<details><summary>Plays together with</summary><pre>${together(p.more)}</pre></details>` : ""}
+</article>`).join("\n")}
+</div></div>` }));
+console.log("wrote", ENTRIES.length, "algorithms and", pieces.reduce((n, s) => n + s.pieces.length, 0), "pieces");

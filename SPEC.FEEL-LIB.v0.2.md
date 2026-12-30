@@ -1,6 +1,6 @@
 # SPEC.FEEL-LIB v0.2: how Feel moves things
 
-This is a guide to every algorithm in the Feel library: what it is for, the mathematics behind it, which parts Godot does, and how exact it is. You need no background in animation or mathematics beyond school level. If you only want to use the library, start with the [README](README.md).
+This is a guide to every algorithm in the Feel library: what it is for, the mathematics behind it, which parts Godot does, and how exact it is. You need no background in animation or mathematics beyond school level. If you only want to use the library, start with the [README](README.md). To see each algorithm move, with charts and a sentence to change, open [docs/algorithms.html](docs/algorithms.html).
 
 Every number here was measured on this version with Godot 4.8, by [tests/algorithms.gd](tests/algorithms.gd) unless the text says otherwise. [Section 9](#9-check-it-yourself) shows how to repeat it.
 
@@ -158,7 +158,7 @@ The Feel node moves a `CharacterBody3D` with Godot's collision functions. See [f
 | **H3** | A corner that only just catches lets by | `test_move` tries places up to 0.3 u to the side | A corner 0.2 u over the body: the jump gets its full 3 u. At 0.4 u it bumps its head |
 | **H4** | A body stands until its last edge has left | One ray in the middle; if that finds nothing near, four more at 0.45 u around it | Stands 0.4 u past the edge, falls at 0.5 u |
 
-Surfaces steeper than about 45° count as walls. Steps of up to 0.6 u are climbed.
+Surfaces steeper than about 45° count as walls. A step is climbed if the collision shape clears it: up to 0.3 u with the shape from the README, and never 0.6 u or more, because the rays begin there. Each step is a short `leave` and `land`; a body that was set going by a single event (`on run actor.vel = 7u/s`) stops there, one driven by the stick goes on.
 
 ### T. Time
 
@@ -319,6 +319,8 @@ Checking the algorithms one by one found these five mistakes. All are fixed in t
 - Not everything is a formula of elapsed time. The ten curves and most moves are; M6, M9, M10, V2, V3 and T5 work in small steps, as shown above.
 - `flash` still changes only with the tick, 60 times a second.
 - Some pieces only calculate a value, and your game has to show it. They are marked **show** in the index: Feel cannot know what your background or your wheels are.
+- An `=` that begins while other sentences already add to the same value, or multiply it, starts from the finished value. Their part then counts twice, and the value jumps. Let the `=` come first.
+- The curve of a `while` blends when the state begins and when it ends, not when the goal changes in between. `while ground actor.lean = normal follow(50ms)` therefore snaps from one slope to the next; `always actor.lean = normal follow(50ms)` blends.
 - `go … follow(…)` and `go … spring(…)` stop when the curve is cut off (see C), not exactly on the spot: `follow` ends 0.09 % short.
 
 ## 8. All 119 pieces

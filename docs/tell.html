@@ -3,120 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Warnings</title>
-<link rel="stylesheet" href="feel.css">
+<title>Warnings · godot-gogomotion</title>
+<meta name="description" content="Showing an attack before it comes: 9 ready-made pieces for Godot 4, each with its film and its sentence.">
+<meta name="theme-color" content="#0A0B0D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23555b63' d='M0 14h10v10H0z'/%3E%3Cpath fill='%23959ca4' d='M7 8h12v12H7z'/%3E%3Cpath fill='%23ee7a17' d='M17 12h15v15H17z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<nav aria-label="Sections"><div class="wide"><a href="index.html">All</a><a href="contact.html">Contact</a><a href="trace.html">Traces</a><a href="dash.html">Dash</a><a href="ground.html">On the ground</a><a href="jump.html">Jumps</a><a href="parkour.html">Surfaces and obstacles</a><a href="speed.html">Sense of speed</a><a href="camera.html">Camera: following</a><a href="framing.html">Camera: framing</a><a href="lens.html">Camera: reactions</a><a href="tell.html" aria-current=page>Warnings</a><a href="style.html">Render styles</a></div></nav>
-<header class="wide"><h1>Warnings</h1><p>Showing an attack before it comes</p></header>
-<div class="bar"><div class="wide"><button id="run">Pause</button><button data-speed="1">Full speed</button><button data-speed="0.25">¼</button><button data-speed="0.1">⅒</button></div></div>
-<main class="wide cards">
-<article id="tell.anticipation">
+<a class="skip" href="#main">To the content</a>
+<div class="top"><div class="page"><a class="mark" href="index.html"><i>godot-</i>gogomotion</a>
+<nav aria-label="Pages"><a href="algorithms.html">Algorithms</a><a href="contact.html" aria-current=page>Ready-made pieces</a><a href="index.html#start">Get started</a></nav>
+<div class="speed" role="group" aria-label="Speed of all films"><span>Speed</span><button data-speed="1" aria-pressed="true">1</button><button data-speed="0.25" aria-pressed="false" aria-label="A quarter">¼</button><button data-speed="0.1" aria-pressed="false" aria-label="A tenth">⅒</button></div></div></div>
+<main id="main">
+<div class="page"><header class="intro" style="padding-bottom:0"><h1>Warnings</h1><p class="lead" style="margin:0">Showing an attack before it comes</p></header>
+<ul class="sections" aria-label="Sections"><li><a href="contact.html">Contact</a></li><li><a href="trace.html">Traces</a></li><li><a href="dash.html">Dash</a></li><li><a href="ground.html">On the ground</a></li><li><a href="jump.html">Jumps</a></li><li><a href="parkour.html">Surfaces and obstacles</a></li><li><a href="speed.html">Sense of speed</a></li><li><a href="camera.html">Camera: following</a></li><li><a href="framing.html">Camera: framing</a></li><li><a href="lens.html">Camera: reactions</a></li><li><a href="tell.html" aria-current=page>Warnings</a></li><li><a href="style.html">Render styles</a></li></ul>
+<div class="cards">
+<article class="card" id="tell.anticipation">
 <video data-src="films/tell/anticipation.mp4" poster="thumbs/tell/anticipation.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Anticipation">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Anticipation"></div>
 <h2>Anticipation</h2>
 <p>Leans back 280 ms, holds 480 ms, strikes in 100 ms with ghosts, returns over 700 ms</p>
-<pre>tell.anticipation: <b>score</b> windup 280ms, hold 480ms, strike 100ms, recover 920ms;
-<b>on</b> windup actor.lean + -19deg <i>both</i>(1, 280ms), actor go -0.4u along aim <i>both</i>(1, 280ms);
-<b>on</b> strike actor.lean = 0deg, actor go 3.1u along aim <i>in</i>(1.5, 100ms) then hit, emit ghost <i>decay</i>(100ms) every 0.5u;
-<b>on</b> recover actor go to home <i>both</i>(2, 700ms)</pre>
+<pre><span class="w-id">tell</span><span class="w-id">.</span><span class="w-id">anticipation</span><span class="w-id">:</span> <span class="w-when">score</span> <span class="w-when">windup</span> <span class="w-when">280ms</span><span class="w-when">,</span> <span class="w-when">hold</span> <span class="w-when">480ms</span><span class="w-when">,</span> <span class="w-when">strike</span> <span class="w-when">100ms</span><span class="w-when">,</span> <span class="w-when">recover</span> <span class="w-when">920ms</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">windup</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">+</span> <span class="w-amount">-19deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">1</span><span class="w-curve">,</span> <span class="w-curve">280ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-amount">-0.4u</span> <span class="w-what">along</span> <span class="w-what">aim</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">1</span><span class="w-curve">,</span> <span class="w-curve">280ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">=</span> <span class="w-amount">0deg</span><span class="w-sign">,</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-amount">3.1u</span> <span class="w-what">along</span> <span class="w-what">aim</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1.5</span><span class="w-curve">,</span> <span class="w-curve">100ms</span><span class="w-curve">)</span> <span class="w-only">then</span> <span class="w-only">hit</span><span class="w-sign">,</span> <span class="w-what">emit</span> <span class="w-what">ghost</span> <span class="w-curve">decay</span><span class="w-curve">(</span><span class="w-curve">100ms</span><span class="w-curve">)</span> <span class="w-only">every</span> <span class="w-only">0.5u</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">recover</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-what">to</span> <span class="w-what">home</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">700ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#E1" title="One for every stretch of way">E1</a><a href="algorithms.html#M1" title="A given distance">M1</a><a href="algorithms.html#M2" title="To a place">M2</a><a href="algorithms.html#T1" title="A timeline">T1</a></p>
 
 </article>
-<article id="tell.attack_poses">
+<article class="card" id="tell.attack_poses">
 <video data-src="films/tell/attack_poses.mp4" poster="thumbs/tell/attack_poses.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Distinct attack poses">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Distinct attack poses"></div>
 <h2>Distinct attack poses</h2>
 <p>Each attack has its own wind-up: tilted back means three shots, turned sideways means a lunge</p>
-<pre>tell.attack_poses: <b>on</b> windup(fan) actor.lean + -25deg <i>both</i>(1.6, 300ms);
-<b>on</b> strike(fan) actor.lean = 0deg, emit shot 3 <i>in</i>(1, 260ms) along aim size 4.6u spread 40deg;
-<b>on</b> windup(lunge) actor.yaw + 45deg <i>both</i>(1.6, 300ms);
-<b>on</b> strike(lunge) actor.yaw = 0deg, actor go 2.4u along aim <i>in</i>(1.5, 100ms) then hit</pre>
+<pre><span class="w-id">tell</span><span class="w-id">.</span><span class="w-id">attack_poses</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">windup</span><span class="w-when">(</span><span class="w-when">fan</span><span class="w-when">)</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">+</span> <span class="w-amount">-25deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">1.6</span><span class="w-curve">,</span> <span class="w-curve">300ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span><span class="w-when">(</span><span class="w-when">fan</span><span class="w-when">)</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">=</span> <span class="w-amount">0deg</span><span class="w-sign">,</span> <span class="w-what">emit</span> <span class="w-what">shot</span> <span class="w-amount">3</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1</span><span class="w-curve">,</span> <span class="w-curve">260ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">size</span> <span class="w-only">4.6u</span> <span class="w-only">spread</span> <span class="w-only">40deg</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">windup</span><span class="w-when">(</span><span class="w-when">lunge</span><span class="w-when">)</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">yaw</span> <span class="w-amount">+</span> <span class="w-amount">45deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">1.6</span><span class="w-curve">,</span> <span class="w-curve">300ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span><span class="w-when">(</span><span class="w-when">lunge</span><span class="w-when">)</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">yaw</span> <span class="w-amount">=</span> <span class="w-amount">0deg</span><span class="w-sign">,</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-amount">2.4u</span> <span class="w-what">along</span> <span class="w-what">aim</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1.5</span><span class="w-curve">,</span> <span class="w-curve">100ms</span><span class="w-curve">)</span> <span class="w-only">then</span> <span class="w-only">hit</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#E3" title="How a thing grows and fades">E3</a><a href="algorithms.html#M1" title="A given distance">M1</a></p>
 
 </article>
-<article id="tell.direction_reach">
+<article class="card" id="tell.direction_reach">
 <video data-src="films/tell/direction_reach.mp4" poster="thumbs/tell/direction_reach.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Direction and reach">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Direction and reach"></div>
 <h2>Direction and reach</h2>
 <p>The danger area lies on the floor about 1 s before blocks rise from it</p>
-<pre>tell.direction_reach: <b>on</b> windup(lane) actor.lean + -14deg <i>both</i>(1.6, 300ms), emit zone <i>hold</i>(1000ms) along aim size 5u;
-<b>on</b> strike(lane) actor.lean = 0deg, emit spike 7 <i>out</i>(2, 600ms) along aim size 5u;
-<b>on</b> windup(star) emit zone 8 <i>hold</i>(1000ms) at ground spread 360deg size 5u;
-<b>on</b> strike(star) emit spike 40 <i>out</i>(2, 600ms) at ground spread 360deg size 5u</pre>
+<pre><span class="w-id">tell</span><span class="w-id">.</span><span class="w-id">direction_reach</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">windup</span><span class="w-when">(</span><span class="w-when">lane</span><span class="w-when">)</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">+</span> <span class="w-amount">-14deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">1.6</span><span class="w-curve">,</span> <span class="w-curve">300ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">emit</span> <span class="w-what">zone</span> <span class="w-curve">hold</span><span class="w-curve">(</span><span class="w-curve">1000ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">size</span> <span class="w-only">5u</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span><span class="w-when">(</span><span class="w-when">lane</span><span class="w-when">)</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">=</span> <span class="w-amount">0deg</span><span class="w-sign">,</span> <span class="w-what">emit</span> <span class="w-what">spike</span> <span class="w-amount">7</span> <span class="w-curve">out</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">600ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">size</span> <span class="w-only">5u</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">windup</span><span class="w-when">(</span><span class="w-when">star</span><span class="w-when">)</span> <span class="w-what">emit</span> <span class="w-what">zone</span> <span class="w-amount">8</span> <span class="w-curve">hold</span><span class="w-curve">(</span><span class="w-curve">1000ms</span><span class="w-curve">)</span> <span class="w-only">at</span> <span class="w-only">ground</span> <span class="w-only">spread</span> <span class="w-only">360deg</span> <span class="w-only">size</span> <span class="w-only">5u</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span><span class="w-when">(</span><span class="w-when">star</span><span class="w-when">)</span> <span class="w-what">emit</span> <span class="w-what">spike</span> <span class="w-amount">40</span> <span class="w-curve">out</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">600ms</span><span class="w-curve">)</span> <span class="w-only">at</span> <span class="w-only">ground</span> <span class="w-only">spread</span> <span class="w-only">360deg</span> <span class="w-only">size</span> <span class="w-only">5u</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#E3" title="How a thing grows and fades">E3</a></p>
 
 </article>
-<article id="tell.tracking_cutoff">
+<article class="card" id="tell.tracking_cutoff">
 <video data-src="films/tell/tracking_cutoff.mp4" poster="thumbs/tell/tracking_cutoff.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Tracking cutoff">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Tracking cutoff"></div>
 <h2>Tracking cutoff</h2>
 <p>Aim follows the target for 880 ms, locks its last place for 320 ms, then fires there</p>
-<pre>tell.tracking_cutoff: <b>score</b> windup 880ms, lock 320ms, strike 60ms, recover 400ms;
-<b>on</b> windup actor.lean + -16deg <i>both</i>(1.6, 300ms);
-<b>while</b> windup actor.aim = target;
-<b>on</b> lock actor.aim = last(target);
-<b>while</b> lock emit reticle at last(aim);
-<b>on</b> strike actor.lean = 0deg, emit shot <i>in</i>(1, 240ms) along aim size 7u</pre>
+<pre><span class="w-id">tell</span><span class="w-id">.</span><span class="w-id">tracking_cutoff</span><span class="w-id">:</span> <span class="w-when">score</span> <span class="w-when">windup</span> <span class="w-when">880ms</span><span class="w-when">,</span> <span class="w-when">lock</span> <span class="w-when">320ms</span><span class="w-when">,</span> <span class="w-when">strike</span> <span class="w-when">60ms</span><span class="w-when">,</span> <span class="w-when">recover</span> <span class="w-when">400ms</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">windup</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">+</span> <span class="w-amount">-16deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">1.6</span><span class="w-curve">,</span> <span class="w-curve">300ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
+<span class="w-when">while</span> <span class="w-when">windup</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">aim</span> <span class="w-amount">=</span> <span class="w-amount">target</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">lock</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">aim</span> <span class="w-amount">=</span> <span class="w-amount">last</span><span class="w-amount">(</span><span class="w-amount">target</span><span class="w-amount">)</span><span class="w-sign">;</span>
+<span class="w-when">while</span> <span class="w-when">lock</span> <span class="w-what">emit</span> <span class="w-what">reticle</span> <span class="w-only">at</span> <span class="w-only">last</span><span class="w-only">(</span><span class="w-only">aim</span><span class="w-only">)</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">=</span> <span class="w-amount">0deg</span><span class="w-sign">,</span> <span class="w-what">emit</span> <span class="w-what">shot</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1</span><span class="w-curve">,</span> <span class="w-curve">240ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">size</span> <span class="w-only">7u</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#E3" title="How a thing grows and fades">E3</a><a href="algorithms.html#T1" title="A timeline">T1</a><a href="algorithms.html#V4" title="As long as something is true">V4</a></p>
 
 </article>
-<article id="tell.release_cue">
+<article class="card" id="tell.release_cue">
 <video data-src="films/tell/release_cue.mp4" poster="thumbs/tell/release_cue.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Release cue">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Release cue"></div>
 <h2>Release cue</h2>
 <p>A ring flashes for 120 ms just before the slam, then a shock ring grows to 2.3 u in 500 ms</p>
-<pre>tell.release_cue: <b>score</b> windup 960ms, cue 120ms, strike 60ms, recover 900ms;
-<b>on</b> windup actor.pos + 0.4u <i>both</i>(2, 900ms) along up;
-<b>on</b> cue emit ring <i>hold</i>(120ms) at actor size 0.95u;
-<b>on</b> strike actor.pos + 0u <i>in</i>(1.5, 60ms) along up, emit shock <i>in</i>(1, 500ms) at ground size 0.5u..2.3u</pre>
+<pre><span class="w-id">tell</span><span class="w-id">.</span><span class="w-id">release_cue</span><span class="w-id">:</span> <span class="w-when">score</span> <span class="w-when">windup</span> <span class="w-when">960ms</span><span class="w-when">,</span> <span class="w-when">cue</span> <span class="w-when">120ms</span><span class="w-when">,</span> <span class="w-when">strike</span> <span class="w-when">60ms</span><span class="w-when">,</span> <span class="w-when">recover</span> <span class="w-when">900ms</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">windup</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">+</span> <span class="w-amount">0.4u</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">900ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">up</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">cue</span> <span class="w-what">emit</span> <span class="w-what">ring</span> <span class="w-curve">hold</span><span class="w-curve">(</span><span class="w-curve">120ms</span><span class="w-curve">)</span> <span class="w-only">at</span> <span class="w-only">actor</span> <span class="w-only">size</span> <span class="w-only">0.95u</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">+</span> <span class="w-amount">0u</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1.5</span><span class="w-curve">,</span> <span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">up</span><span class="w-sign">,</span> <span class="w-what">emit</span> <span class="w-what">shock</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1</span><span class="w-curve">,</span> <span class="w-curve">500ms</span><span class="w-curve">)</span> <span class="w-only">at</span> <span class="w-only">ground</span> <span class="w-only">size</span> <span class="w-only">0.5u</span><span class="w-only">..</span><span class="w-only">2.3u</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#E3" title="How a thing grows and fades">E3</a><a href="algorithms.html#T1" title="A timeline">T1</a></p>
 
 </article>
-<article id="tell.recovery">
+<article class="card" id="tell.recovery">
 <video data-src="films/tell/recovery.mp4" poster="thumbs/tell/recovery.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Recovery">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Recovery"></div>
 <h2>Recovery</h2>
 <p>Missed charge leaves the attacker stuck for about 1.5 s, a clear window to punish</p>
-<pre>tell.recovery: <b>score</b> crouch 640ms, strike 200ms, stuck 1480ms, return 700ms;
-<b>on</b> crouch actor.stretch * 1.3 <i>both</i>(1.6, 320ms);
-<b>on</b> strike actor.stretch = 1 <i>out</i>(2, 80ms), actor go to wall <i>in</i>(1.5, 200ms) then hit;
-<b>on</b> hit emit crack <i>hold</i>(1900ms) at wall;
-<b>on</b> return actor go to home <i>both</i>(2, 600ms)</pre>
+<pre><span class="w-id">tell</span><span class="w-id">.</span><span class="w-id">recovery</span><span class="w-id">:</span> <span class="w-when">score</span> <span class="w-when">crouch</span> <span class="w-when">640ms</span><span class="w-when">,</span> <span class="w-when">strike</span> <span class="w-when">200ms</span><span class="w-when">,</span> <span class="w-when">stuck</span> <span class="w-when">1480ms</span><span class="w-when">,</span> <span class="w-when">return</span> <span class="w-when">700ms</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">crouch</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">stretch</span> <span class="w-amount">*</span> <span class="w-amount">1.3</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">1.6</span><span class="w-curve">,</span> <span class="w-curve">320ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">stretch</span> <span class="w-amount">=</span> <span class="w-amount">1</span> <span class="w-curve">out</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">80ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-what">to</span> <span class="w-what">wall</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1.5</span><span class="w-curve">,</span> <span class="w-curve">200ms</span><span class="w-curve">)</span> <span class="w-only">then</span> <span class="w-only">hit</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">hit</span> <span class="w-what">emit</span> <span class="w-what">crack</span> <span class="w-curve">hold</span><span class="w-curve">(</span><span class="w-curve">1900ms</span><span class="w-curve">)</span> <span class="w-only">at</span> <span class="w-only">wall</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">return</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-what">to</span> <span class="w-what">home</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">600ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#E3" title="How a thing grows and fades">E3</a><a href="algorithms.html#M2" title="To a place">M2</a><a href="algorithms.html#T1" title="A timeline">T1</a></p>
 
 </article>
-<article id="tell.combo_endings">
+<article class="card" id="tell.combo_endings">
 <video data-src="films/tell/combo_endings.mp4" poster="thumbs/tell/combo_endings.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Combo endings">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Combo endings"></div>
 <h2>Combo endings</h2>
 <p>Two quick hits, a leap of 350 ms, a slam, then an opening of 1.5 s after the last</p>
-<pre>tell.combo_endings: <b>score</b> windup 300ms, strike(1) 320ms, windup 400ms, strike(2) 480ms, leap 360ms, strike(3) 1500ms, return 400ms;
-<b>on</b> windup actor.lean + -16deg <i>both</i>(1.6, 200ms);
-<b>on</b> strike(1) actor.lean = 0deg, actor go to target <i>in</i>(1.5, 100ms) then hit;
-<b>on</b> strike(2) actor.lean = 0deg, actor go to target <i>in</i>(1.5, 100ms) then hit;
-<b>on</b> hit actor go to home <i>both</i>(2, 320ms) after 60ms;
-<b>on</b> leap actor go 2.3u to target <i>fall</i>(160u/s2);
-<b>on</b> strike(3) emit shock <i>in</i>(1, 500ms) at ground size 0.5u..2.3u;
-<b>on</b> return actor go to home <i>both</i>(2, 400ms)</pre>
+<pre><span class="w-id">tell</span><span class="w-id">.</span><span class="w-id">combo_endings</span><span class="w-id">:</span> <span class="w-when">score</span> <span class="w-when">windup</span> <span class="w-when">300ms</span><span class="w-when">,</span> <span class="w-when">strike</span><span class="w-when">(</span><span class="w-when">1</span><span class="w-when">)</span> <span class="w-when">320ms</span><span class="w-when">,</span> <span class="w-when">windup</span> <span class="w-when">400ms</span><span class="w-when">,</span> <span class="w-when">strike</span><span class="w-when">(</span><span class="w-when">2</span><span class="w-when">)</span> <span class="w-when">480ms</span><span class="w-when">,</span> <span class="w-when">leap</span> <span class="w-when">360ms</span><span class="w-when">,</span> <span class="w-when">strike</span><span class="w-when">(</span><span class="w-when">3</span><span class="w-when">)</span> <span class="w-when">1500ms</span><span class="w-when">,</span> <span class="w-when">return</span> <span class="w-when">400ms</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">windup</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">+</span> <span class="w-amount">-16deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">1.6</span><span class="w-curve">,</span> <span class="w-curve">200ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span><span class="w-when">(</span><span class="w-when">1</span><span class="w-when">)</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">=</span> <span class="w-amount">0deg</span><span class="w-sign">,</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-what">to</span> <span class="w-what">target</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1.5</span><span class="w-curve">,</span> <span class="w-curve">100ms</span><span class="w-curve">)</span> <span class="w-only">then</span> <span class="w-only">hit</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span><span class="w-when">(</span><span class="w-when">2</span><span class="w-when">)</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">=</span> <span class="w-amount">0deg</span><span class="w-sign">,</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-what">to</span> <span class="w-what">target</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1.5</span><span class="w-curve">,</span> <span class="w-curve">100ms</span><span class="w-curve">)</span> <span class="w-only">then</span> <span class="w-only">hit</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">hit</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-what">to</span> <span class="w-what">home</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">320ms</span><span class="w-curve">)</span> <span class="w-only">after</span> <span class="w-only">60ms</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">leap</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-amount">2.3u</span> <span class="w-what">to</span> <span class="w-what">target</span> <span class="w-curve">fall</span><span class="w-curve">(</span><span class="w-curve">160u/s2</span><span class="w-curve">)</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span><span class="w-when">(</span><span class="w-when">3</span><span class="w-when">)</span> <span class="w-what">emit</span> <span class="w-what">shock</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1</span><span class="w-curve">,</span> <span class="w-curve">500ms</span><span class="w-curve">)</span> <span class="w-only">at</span> <span class="w-only">ground</span> <span class="w-only">size</span> <span class="w-only">0.5u</span><span class="w-only">..</span><span class="w-only">2.3u</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">return</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-what">to</span> <span class="w-what">home</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">400ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#E3" title="How a thing grows and fades">E3</a><a href="algorithms.html#M2" title="To a place">M2</a><a href="algorithms.html#M5" title="A leap that lands on a place">M5</a><a href="algorithms.html#T1" title="A timeline">T1</a><a href="algorithms.html#T2" title="A little later">T2</a></p>
 
 </article>
-<article id="tell.offscreen_warnings">
+<article class="card" id="tell.offscreen_warnings">
 <video data-src="films/tell/offscreen_warnings.mp4" poster="thumbs/tell/offscreen_warnings.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Off-screen warnings">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Off-screen warnings"></div>
 <h2>Off-screen warnings</h2>
 <p>A dot at the screen edge warns for 740 ms, then the shot crosses in 340 ms</p>
-<pre>tell.offscreen_warnings: <b>score</b> cue 740ms, fire 340ms;
-<b>on</b> cue emit dot <i>hold</i>(740ms) at edge;
-<b>on</b> fire emit shot <i>in</i>(1, 340ms) at edge along aim size 13u</pre>
+<pre><span class="w-id">tell</span><span class="w-id">.</span><span class="w-id">offscreen_warnings</span><span class="w-id">:</span> <span class="w-when">score</span> <span class="w-when">cue</span> <span class="w-when">740ms</span><span class="w-when">,</span> <span class="w-when">fire</span> <span class="w-when">340ms</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">cue</span> <span class="w-what">emit</span> <span class="w-what">dot</span> <span class="w-curve">hold</span><span class="w-curve">(</span><span class="w-curve">740ms</span><span class="w-curve">)</span> <span class="w-only">at</span> <span class="w-only">edge</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">fire</span> <span class="w-what">emit</span> <span class="w-what">shot</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1</span><span class="w-curve">,</span> <span class="w-curve">340ms</span><span class="w-curve">)</span> <span class="w-only">at</span> <span class="w-only">edge</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">size</span> <span class="w-only">13u</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#E3" title="How a thing grows and fades">E3</a><a href="algorithms.html#T1" title="A timeline">T1</a></p>
 
 </article>
-<article id="tell.attack_coordination">
+<article class="card" id="tell.attack_coordination">
 <video data-src="films/tell/attack_coordination.mp4" poster="thumbs/tell/attack_coordination.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Attack coordination">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Attack coordination"></div>
 <h2>Attack coordination</h2>
 <p>Three attackers share one token; only its holder attacks, then it goes to the next, every 750 ms</p>
-<pre>tell.attack_coordination: <b>score</b> token 460ms, strike 100ms, recover 190ms;
-<b>on</b> token emit ring <i>hold</i>(460ms) at actor size 0.95u, actor.lean + -12deg <i>both</i>(1.6, 400ms);
-<b>on</b> strike actor.lean = 0deg, actor go to target <i>in</i>(1.5, 100ms) then hit;
-<b>on</b> recover actor go to home <i>both</i>(2, 300ms)</pre>
+<pre><span class="w-id">tell</span><span class="w-id">.</span><span class="w-id">attack_coordination</span><span class="w-id">:</span> <span class="w-when">score</span> <span class="w-when">token</span> <span class="w-when">460ms</span><span class="w-when">,</span> <span class="w-when">strike</span> <span class="w-when">100ms</span><span class="w-when">,</span> <span class="w-when">recover</span> <span class="w-when">190ms</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">token</span> <span class="w-what">emit</span> <span class="w-what">ring</span> <span class="w-curve">hold</span><span class="w-curve">(</span><span class="w-curve">460ms</span><span class="w-curve">)</span> <span class="w-only">at</span> <span class="w-only">actor</span> <span class="w-only">size</span> <span class="w-only">0.95u</span><span class="w-sign">,</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">+</span> <span class="w-amount">-12deg</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">1.6</span><span class="w-curve">,</span> <span class="w-curve">400ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">strike</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">=</span> <span class="w-amount">0deg</span><span class="w-sign">,</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-what">to</span> <span class="w-what">target</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1.5</span><span class="w-curve">,</span> <span class="w-curve">100ms</span><span class="w-curve">)</span> <span class="w-only">then</span> <span class="w-only">hit</span><span class="w-sign">;</span>
+<span class="w-when">on</span> <span class="w-when">recover</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-what">to</span> <span class="w-what">home</span> <span class="w-curve">both</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">300ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#E3" title="How a thing grows and fades">E3</a><a href="algorithms.html#M2" title="To a place">M2</a><a href="algorithms.html#T1" title="A timeline">T1</a></p>
 
 </article>
+</div></div>
 </main>
+<footer><div class="page"><span>godot-gogomotion, for Godot 4.8</span><a href="algorithms.html">60 algorithms</a><a href="contact.html">119 ready-made pieces</a><span>Fonts, all under the OFL: <a href="fonts/unbounded-OFL.txt">Unbounded</a>, <a href="fonts/archivo-OFL.txt">Archivo</a>, <a href="fonts/jetbrains-mono-OFL.txt">JetBrains Mono</a></span></div></footer>
 <script src="feel.js"></script>
 </body>
 </html>

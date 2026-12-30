@@ -3,129 +3,134 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sense of speed</title>
-<link rel="stylesheet" href="feel.css">
+<title>Sense of speed · godot-gogomotion</title>
+<meta name="description" content="The body and the surroundings answering to one speed number: 11 ready-made pieces for Godot 4, each with its film and its sentence.">
+<meta name="theme-color" content="#0A0B0D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23555b63' d='M0 14h10v10H0z'/%3E%3Cpath fill='%23959ca4' d='M7 8h12v12H7z'/%3E%3Cpath fill='%23ee7a17' d='M17 12h15v15H17z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<nav aria-label="Sections"><div class="wide"><a href="index.html">All</a><a href="contact.html">Contact</a><a href="trace.html">Traces</a><a href="dash.html">Dash</a><a href="ground.html">On the ground</a><a href="jump.html">Jumps</a><a href="parkour.html">Surfaces and obstacles</a><a href="speed.html" aria-current=page>Sense of speed</a><a href="camera.html">Camera: following</a><a href="framing.html">Camera: framing</a><a href="lens.html">Camera: reactions</a><a href="tell.html">Warnings</a><a href="style.html">Render styles</a></div></nav>
-<header class="wide"><h1>Sense of speed</h1><p>The body and the surroundings answering to one speed number</p></header>
-<div class="bar"><div class="wide"><button id="run">Pause</button><button data-speed="1">Full speed</button><button data-speed="0.25">¼</button><button data-speed="0.1">⅒</button></div></div>
-<main class="wide cards">
-<article id="speed.stretch">
+<a class="skip" href="#main">To the content</a>
+<div class="top"><div class="page"><a class="mark" href="index.html"><i>godot-</i>gogomotion</a>
+<nav aria-label="Pages"><a href="algorithms.html">Algorithms</a><a href="contact.html" aria-current=page>Ready-made pieces</a><a href="index.html#start">Get started</a></nav>
+<div class="speed" role="group" aria-label="Speed of all films"><span>Speed</span><button data-speed="1" aria-pressed="true">1</button><button data-speed="0.25" aria-pressed="false" aria-label="A quarter">¼</button><button data-speed="0.1" aria-pressed="false" aria-label="A tenth">⅒</button></div></div></div>
+<main id="main">
+<div class="page"><header class="intro" style="padding-bottom:0"><h1>Sense of speed</h1><p class="lead" style="margin:0">The body and the surroundings answering to one speed number</p></header>
+<ul class="sections" aria-label="Sections"><li><a href="contact.html">Contact</a></li><li><a href="trace.html">Traces</a></li><li><a href="dash.html">Dash</a></li><li><a href="ground.html">On the ground</a></li><li><a href="jump.html">Jumps</a></li><li><a href="parkour.html">Surfaces and obstacles</a></li><li><a href="speed.html" aria-current=page>Sense of speed</a></li><li><a href="camera.html">Camera: following</a></li><li><a href="framing.html">Camera: framing</a></li><li><a href="lens.html">Camera: reactions</a></li><li><a href="tell.html">Warnings</a></li><li><a href="style.html">Render styles</a></li></ul>
+<div class="cards">
+<article class="card" id="speed.stretch">
 <video data-src="films/speed/stretch.mp4" poster="thumbs/speed/stretch.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Stretch">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Stretch"></div>
 <h2>Stretch</h2>
 <p>Up to 1.3 long at speed; pulls to 1.5 while starting, shrinks to 0.7 while braking</p>
-<pre>speed.stretch: <b>with</b> speed actor.stretch * 1..1.3 <i>follow</i>(60ms);
-<b>with</b> accel actor.stretch * 0.7..1.5 <i>follow</i>(60ms)</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+<pre><span class="w-id">speed</span><span class="w-id">.</span><span class="w-id">stretch</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">stretch</span> <span class="w-amount">*</span> <span class="w-amount">1</span><span class="w-amount">..</span><span class="w-amount">1.3</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span><span class="w-sign">;</span>
+<span class="w-when">with</span> <span class="w-when">accel</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">stretch</span> <span class="w-amount">*</span> <span class="w-amount">0.7</span><span class="w-amount">..</span><span class="w-amount">1.5</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span>
 
-ground.slope_alignment
-<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+<span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">slope_alignment</span><span class="w-id">:</span> <span class="w-when">while</span> <span class="w-when">ground</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">=</span> <span class="w-amount">normal</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span></pre></details>
 </article>
-<article id="speed.secondary_motion">
+<article class="card" id="speed.secondary_motion">
 <video data-src="films/speed/secondary_motion.mp4" poster="thumbs/speed/secondary_motion.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Secondary motion">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Secondary motion"></div>
 <h2>Secondary motion</h2>
 <p>Antenna bends back with speed, swings forward past upright on braking</p>
-<pre>speed.secondary_motion: <b>with</b> speed actor.bend = 0deg..75deg <i>spring</i>(4hz, 0.35)</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+<pre><span class="w-id">speed</span><span class="w-id">.</span><span class="w-id">secondary_motion</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">bend</span> <span class="w-amount">=</span> <span class="w-amount">0deg</span><span class="w-amount">..</span><span class="w-amount">75deg</span> <span class="w-curve">spring</span><span class="w-curve">(</span><span class="w-curve">4hz</span><span class="w-curve">,</span> <span class="w-curve">0.35</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V3" title="A spring on something that moves">V3</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span>
 
-ground.slope_alignment
-<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+<span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">slope_alignment</span><span class="w-id">:</span> <span class="w-when">while</span> <span class="w-when">ground</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">=</span> <span class="w-amount">normal</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span></pre></details>
 </article>
-<article id="speed.foreground_motion">
+<article class="card" id="speed.foreground_motion">
 <video data-src="films/speed/foreground_motion.mp4" poster="thumbs/speed/foreground_motion.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Foreground motion">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Foreground motion"></div>
 <h2>Foreground motion</h2>
 <p>Near rail moves 2.5 times as fast and blurs</p>
-<pre>speed.foreground_motion: <b>always</b> near.rate = 2.5;
-<b>with</b> speed near.blur = 0u..0.7u</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+<pre><span class="w-id">speed</span><span class="w-id">.</span><span class="w-id">foreground_motion</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">near</span><span class="w-what">.</span><span class="w-what">rate</span> <span class="w-amount">=</span> <span class="w-amount">2.5</span><span class="w-sign">;</span>
+<span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">near</span><span class="w-what">.</span><span class="w-what">blur</span> <span class="w-amount">=</span> <span class="w-amount">0u</span><span class="w-amount">..</span><span class="w-amount">0.7u</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span>
 
-ground.slope_alignment
-<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+<span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">slope_alignment</span><span class="w-id">:</span> <span class="w-when">while</span> <span class="w-when">ground</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">=</span> <span class="w-amount">normal</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span></pre></details>
 </article>
-<article id="speed.combined_2d">
+<article class="card" id="speed.combined_2d">
 <video data-src="films/speed/combined_2d.mp4" poster="thumbs/speed/combined_2d.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Combined 2D">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Combined 2D"></div>
 <h2>Combined 2D</h2>
 <p>The methods above at once</p>
-<pre>speed.combined_2d: <b>use</b> speed.stretch, trace.speed_blur, speed.secondary_motion, trace.dust_trail, speed.foreground_motion, trace.object_wake</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+<pre><span class="w-id">speed</span><span class="w-id">.</span><span class="w-id">combined_2d</span><span class="w-id">:</span> <span class="w-when">use</span> <span class="w-when">speed</span><span class="w-when">.</span><span class="w-when">stretch</span><span class="w-when">,</span> <span class="w-when">trace</span><span class="w-when">.</span><span class="w-when">speed_blur</span><span class="w-when">,</span> <span class="w-when">speed</span><span class="w-when">.</span><span class="w-when">secondary_motion</span><span class="w-when">,</span> <span class="w-when">trace</span><span class="w-when">.</span><span class="w-when">dust_trail</span><span class="w-when">,</span> <span class="w-when">speed</span><span class="w-when">.</span><span class="w-when">foreground_motion</span><span class="w-when">,</span> <span class="w-when">trace</span><span class="w-when">.</span><span class="w-when">object_wake</span></pre>
+<p class="algos">Algorithms <span title="takes in other pieces">use</span></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span>
 
-ground.slope_alignment
-<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+<span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">slope_alignment</span><span class="w-id">:</span> <span class="w-when">while</span> <span class="w-when">ground</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">lean</span> <span class="w-amount">=</span> <span class="w-amount">normal</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span></pre></details>
 </article>
-<article id="speed.progressive_spacing">
+<article class="card" id="speed.progressive_spacing">
 <video data-src="films/speed/progressive_spacing.mp4" poster="thumbs/speed/progressive_spacing.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Progressive spacing">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Progressive spacing"></div>
 <h2>Progressive spacing</h2>
 <p>Road marks spread apart</p>
-<pre>speed.progressive_spacing: <b>with</b> speed road.gap * 1..2 <i>follow</i>(140ms)</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+<pre><span class="w-id">speed</span><span class="w-id">.</span><span class="w-id">progressive_spacing</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">road</span><span class="w-what">.</span><span class="w-what">gap</span> <span class="w-amount">*</span> <span class="w-amount">1</span><span class="w-amount">..</span><span class="w-amount">2</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">140ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre></details>
 </article>
-<article id="speed.radial_streaks">
+<article class="card" id="speed.radial_streaks">
 <video data-src="films/speed/radial_streaks.mp4" poster="thumbs/speed/radial_streaks.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Radial streaks">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Radial streaks"></div>
 <h2>Radial streaks</h2>
 <p>Lines stream from the centre</p>
-<pre>speed.radial_streaks: <b>with</b> speed look.streak = 0..1 <i>follow</i>(100ms)</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+<pre><span class="w-id">speed</span><span class="w-id">.</span><span class="w-id">radial_streaks</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">streak</span> <span class="w-amount">=</span> <span class="w-amount">0</span><span class="w-amount">..</span><span class="w-amount">1</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">100ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre></details>
 </article>
-<article id="speed.peripheral_blur">
+<article class="card" id="speed.peripheral_blur">
 <video data-src="films/speed/peripheral_blur.mp4" poster="thumbs/speed/peripheral_blur.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Peripheral blur">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Peripheral blur"></div>
 <h2>Peripheral blur</h2>
 <p>Only the edges blur</p>
-<pre>speed.peripheral_blur: <b>with</b> speed look.edge_blur = 0..1 <i>follow</i>(100ms)</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+<pre><span class="w-id">speed</span><span class="w-id">.</span><span class="w-id">peripheral_blur</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">look</span><span class="w-what">.</span><span class="w-what">edge_blur</span> <span class="w-amount">=</span> <span class="w-amount">0</span><span class="w-amount">..</span><span class="w-amount">1</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">100ms</span><span class="w-curve">)</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre></details>
 </article>
-<article id="speed.environmental_compression">
+<article class="card" id="speed.environmental_compression">
 <video data-src="films/speed/environmental_compression.mp4" poster="thumbs/speed/environmental_compression.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Environmental compression">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Environmental compression"></div>
 <h2>Environmental compression</h2>
 <p>A tunnel stands at 27 % of the open width: at full speed the surroundings close in within 150 ms</p>
-<pre>speed.environmental_compression: <b>always</b> world.gap = 0.27</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+<pre><span class="w-id">speed</span><span class="w-id">.</span><span class="w-id">environmental_compression</span><span class="w-id">:</span> <span class="w-when">always</span> <span class="w-what">world</span><span class="w-what">.</span><span class="w-what">gap</span> <span class="w-amount">=</span> <span class="w-amount">0.27</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V1" title="Many effects on one value">V1</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre></details>
 </article>
-<article id="speed.relative_velocity">
+<article class="card" id="speed.relative_velocity">
 <video data-src="films/speed/relative_velocity.mp4" poster="thumbs/speed/relative_velocity.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Relative velocity">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Relative velocity"></div>
 <h2>Relative velocity</h2>
 <p>A second cube falls behind or keeps level</p>
-<pre>speed.relative_velocity: <b>with</b> speed rival.pos + 0u..-4u <i>follow</i>(450ms) along aim</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+<pre><span class="w-id">speed</span><span class="w-id">.</span><span class="w-id">relative_velocity</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">rival</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">+</span> <span class="w-amount">0u</span><span class="w-amount">..</span><span class="w-amount">-4u</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">450ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre></details>
 </article>
-<article id="speed.oncoming_traffic">
+<article class="card" id="speed.oncoming_traffic">
 <video data-src="films/speed/oncoming_traffic.mp4" poster="thumbs/speed/oncoming_traffic.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Oncoming traffic">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Oncoming traffic"></div>
 <h2>Oncoming traffic</h2>
 <p>Hollow cubes rush past, player weaves</p>
-<pre>speed.oncoming_traffic: <b>with</b> speed emit car <i>in</i>(1, 800ms) every 16u;
-<b>with</b> travel actor.pos + -0.8u..0.8u <i>follow</i>(50ms) along side</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+<pre><span class="w-id">speed</span><span class="w-id">.</span><span class="w-id">oncoming_traffic</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">speed</span> <span class="w-what">emit</span> <span class="w-what">car</span> <span class="w-curve">in</span><span class="w-curve">(</span><span class="w-curve">1</span><span class="w-curve">,</span> <span class="w-curve">800ms</span><span class="w-curve">)</span> <span class="w-only">every</span> <span class="w-only">16u</span><span class="w-sign">;</span>
+<span class="w-when">with</span> <span class="w-when">travel</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">pos</span> <span class="w-amount">+</span> <span class="w-amount">-0.8u</span><span class="w-amount">..</span><span class="w-amount">0.8u</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">50ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">side</span></pre>
+<p class="algos">Algorithms<a href="algorithms.html#E1" title="One for every stretch of way">E1</a><a href="algorithms.html#V2" title="Chasing something that moves">V2</a><a href="algorithms.html#V9" title="From a signal to a range">V9</a></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre></details>
 </article>
-<article id="speed.combined_3d">
+<article class="card" id="speed.combined_3d">
 <video data-src="films/speed/combined_3d.mp4" poster="thumbs/speed/combined_3d.jpg" muted loop playsinline preload="none"></video>
-<input type="range" min="0" max="1000" value="0" aria-label="Time in Combined 3D">
+<div class="play"><input type="range" min="0" max="1000" value="0" aria-label="Time in Combined 3D"></div>
 <h2>Combined 3D</h2>
 <p>Wider view, spreading marks, streaks, tremble, roll and blurred edges at once</p>
-<pre>speed.combined_3d: <b>use</b> lens.dynamic_fov, speed.progressive_spacing, speed.radial_streaks, lens.dynamic_shake, lens.camera_banking, speed.peripheral_blur</pre>
-<details><summary>Plays together with</summary><pre>ground.run
-<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+<pre><span class="w-id">speed</span><span class="w-id">.</span><span class="w-id">combined_3d</span><span class="w-id">:</span> <span class="w-when">use</span> <span class="w-when">lens</span><span class="w-when">.</span><span class="w-when">dynamic_fov</span><span class="w-when">,</span> <span class="w-when">speed</span><span class="w-when">.</span><span class="w-when">progressive_spacing</span><span class="w-when">,</span> <span class="w-when">speed</span><span class="w-when">.</span><span class="w-when">radial_streaks</span><span class="w-when">,</span> <span class="w-when">lens</span><span class="w-when">.</span><span class="w-when">dynamic_shake</span><span class="w-when">,</span> <span class="w-when">lens</span><span class="w-when">.</span><span class="w-when">camera_banking</span><span class="w-when">,</span> <span class="w-when">speed</span><span class="w-when">.</span><span class="w-when">peripheral_blur</span></pre>
+<p class="algos">Algorithms <span title="takes in other pieces">use</span></p>
+<details><summary>Plays together with</summary><pre><span class="w-id">ground</span><span class="w-id">.</span><span class="w-id">run</span><span class="w-id">:</span> <span class="w-when">with</span> <span class="w-when">stick</span> <span class="w-what">actor</span><span class="w-what">.</span><span class="w-what">vel</span> <span class="w-amount">=</span> <span class="w-amount">0u/s</span><span class="w-amount">..</span><span class="w-amount">24u/s</span> <span class="w-curve">follow</span><span class="w-curve">(</span><span class="w-curve">60ms</span><span class="w-curve">)</span> <span class="w-only">along</span> <span class="w-only">aim</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre></details>
 </article>
+</div></div>
 </main>
+<footer><div class="page"><span>godot-gogomotion, for Godot 4.8</span><a href="algorithms.html">60 algorithms</a><a href="contact.html">119 ready-made pieces</a><span>Fonts, all under the OFL: <a href="fonts/unbounded-OFL.txt">Unbounded</a>, <a href="fonts/archivo-OFL.txt">Archivo</a>, <a href="fonts/jetbrains-mono-OFL.txt">JetBrains Mono</a></span></div></footer>
 <script src="feel.js"></script>
 </body>
 </html>

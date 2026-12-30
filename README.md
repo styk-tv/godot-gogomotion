@@ -1,4 +1,4 @@
-# Feel
+# godot-gogomotion
 
 Movement, impact and camera feel for Godot 4, written as sentences in text files. There are no keyframes: every effect is calculated from elapsed time, so it can start at any moment, overlap with others and be changed while the game runs.
 
@@ -9,7 +9,14 @@ hero.camera: always cam.pos = actor follow(120ms)
 hero.library: use jump.body, trace.afterimages, camera.look_ahead
 ```
 
-**[docs/index.html](docs/index.html) shows all 119 ready-made pieces as films**, each with its sentence. Open it in a browser, or publish the `docs` folder with GitHub Pages.
+In code it is called `Feel`: the folder is `addons/feel`, the classes are `Feel`, `FeelPlayer`, `FeelCrowd` and so on, and the text files end in `.feel`.
+
+![A wave runs through 2760 blocks](docs/plates/G3.jpg)
+
+**Open [docs/index.html](docs/index.html) in a browser**, or publish the `docs` folder with GitHub Pages:
+
+- [Sixty algorithms](docs/algorithms.html): each with its film, charts, law, the parts of Godot behind it, what happens at walls, with gravity and in a freeze, and a sentence to change on the page.
+- [119 ready-made pieces](docs/contact.html), each with its film and its sentence.
 
 | | | | |
 |---|---|---|---|
@@ -141,6 +148,18 @@ godot --headless --fixed-fps 240 --path . --script tests/algorithms.gd
 The second compares every algorithm with a textbook formula or with Godot's own functions. [SPEC.FEEL-LIB.v0.2.md](SPEC.FEEL-LIB.v0.2.md) explains them all.
 
 They do not see shaders: without a window Godot does not compile them.
+
+## The pages in `docs`
+
+They are made from the library itself. `site/catalog.mjs` holds the sixty scenes and texts:
+
+```
+node site/make.mjs               # plays and films every scene, compares, writes the pages
+node site/make.mjs M4 T3         # films only these
+node site/make.mjs --texts       # writes the pages from the last recordings
+```
+
+`docs/motion.js` is a copy of the library in JavaScript, so that sentences can be changed on the page. `make.mjs` plays every scene in both and stops if they differ by more than 0.002 cube edges in any tick. After a change to the library, change `docs/motion.js` as well. You need Node 20, Godot 4.8 and ffmpeg; `GODOT` and `FFMPEG` say where they are.
 
 ## Thousands
 
