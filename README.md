@@ -9,7 +9,7 @@ hero.camera: always cam.pos = actor follow(120ms)
 hero.library: use jump.body, trace.afterimages, camera.look_ahead
 ```
 
-Inspired by a series of posts by [Daniel Davis](https://www.linkedin.com/in/daniel-%F0%9F%94%9Cgdc-davis-36670a410/).
+Motion visualisation credit: [Daniel Davis](https://www.linkedin.com/in/daniel-%F0%9F%94%9Cgdc-davis-36670a410/). The motion GIFs in his series of LinkedIn posts were the inspiration for this library and its site.
 
 In code it is called `Feel`: the folder is `addons/feel`, the classes are `Feel`, `FeelPlayer`, `FeelCrowd` and so on, and the text files end in `.feel`.
 
@@ -230,4 +230,5 @@ func _process(_dt: float) -> void:
 
   > From [godot-gogomotion](https://godot-gogomotion.styk.tv) by [Peter Styk](https://styk.tv), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Project: [styk-tv/godot-gogomotion](https://github.com/styk-tv/godot-gogomotion).
 
+- **Motion visualisation** was inspired by the motion GIFs in the LinkedIn posts of [Daniel Davis](https://www.linkedin.com/in/daniel-%F0%9F%94%9Cgdc-davis-36670a410/). The posts are his own.
 - **What others made** keeps its own license: the fonts in `site/fonts` (OFL) and `addons/godot_ai` (MIT, only used for development).
