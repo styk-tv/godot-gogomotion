@@ -1,5 +1,5 @@
 # How the hero of this example feels. Save this file while the example runs: the change shows at once.
-# Every sentence here plays, with everything it uses from the library in addons/feel/sets/.
+# Every sentence here plays, with everything it uses from the library in addons/gogomotion/sets/.
 
 hero.run: with stick actor.vel = 0u/s..13u/s follow(60ms) along aim if ground; with stick actor.vel + 0u/s..13u/s follow(140ms) along aim if air
 hero.jump: on jump actor go 2.6u along up fall(74u/s2) if ground keep 1, emit dust 5 out(2, 300ms) at feet; on release(jump) actor.vel * 0.5 along up if rising

@@ -1,4 +1,4 @@
-class_name FeelSmoke
+class_name GogomotionSmoke
 extends MultiMeshInstance3D
 ## All dust of a scene in one draw call. Whoever shows it says every frame which puffs there are.
 

@@ -1,17 +1,17 @@
 extends Node3D
 ## A small course to try the library with. Arrows or A and D run, space jumps (hold it to go higher),
-## shift dashes. On a pad: left stick, A, X. The course is in course.json, the feel in hero.feel.
+## shift dashes. On a pad: left stick, A, X. The course is in course.json, the feel in hero.gogomotion.
 
 const SHAPE := Color("C9CDD2")
 const LINE := Color("2A2F35")
 
-var feel := Feel.new()
+var motion := Gogomotion.new()
 var hero := CharacterBody3D.new()
 var hands := {left = 0.0, right = 0.0} # what is held down; a test can press as well
 
 
 func _ready() -> void:
-	var course: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Feel.find("res://example/course.json")))
+	var course: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Gogomotion.find("res://example/course.json")))
 	_light()
 	for solid: Dictionary in course.solids:
 		add_child(_solid(solid))
@@ -28,11 +28,11 @@ func _ready() -> void:
 	var camera := Camera3D.new()
 	camera.fov = 30.0
 	add_child(camera)
-	feel.body = hero
-	feel.looks = mesh
-	feel.camera = camera
-	feel.setup = ["res://example/hero.feel"]
-	add_child(feel)
+	motion.body = hero
+	motion.looks = mesh
+	motion.camera = camera
+	motion.setup = ["res://example/hero.gogomotion"]
+	add_child(motion)
 
 
 func _physics_process(_dt: float) -> void:
@@ -41,11 +41,11 @@ func _physics_process(_dt: float) -> void:
 	if absf(pad) > 0.2:
 		way = pad
 	if way != 0.0:
-		feel.aim = Vector3.RIGHT * signf(way)
-	feel.player.signals.stick = absf(way)
-	feel.player.signals.travel = way
+		motion.aim = Vector3.RIGHT * signf(way)
+	motion.player.signals.stick = absf(way)
+	motion.player.signals.travel = way
 	if hero.global_position.y < -12.0:
-		feel.put(Vector3.ZERO)
+		motion.put(Vector3.ZERO)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -65,8 +65,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func press(what: String, down: bool) -> void:
-	if down: feel.send(what, "", 0.12) # a little too early still counts
-	else: feel.send("release", what)
+	if down: motion.send(what, "", 0.12) # a little too early still counts
+	else: motion.send("release", what)
 
 
 # --- the place ------------------------------------------------------------
@@ -79,7 +79,7 @@ func _solid(about: Dictionary) -> StaticBody3D:
 	var solid := StaticBody3D.new()
 	solid.position = _vec(about.at)
 	solid.rotation_degrees.z = about.get("roll", 0.0)
-	solid.set_meta("feel", about.get("feel", "floor"))
+	solid.set_meta("gogomotion", about.get("name", "floor"))
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
 	(shape.shape as BoxShape3D).size = _vec(about.size)

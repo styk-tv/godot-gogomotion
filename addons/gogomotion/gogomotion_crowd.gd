@@ -1,4 +1,4 @@
-class_name FeelCrowd
+class_name GogomotionCrowd
 extends MultiMeshInstance3D
 ## Thousands of bodies that answer events with sentences. The graphics card works out the formulas, so a body
 ## costs nothing while it moves; only an event costs a little. For small things: rubble, crowds, tiles, towers.
@@ -10,7 +10,7 @@ extends MultiMeshInstance3D
 ##
 ## It understands `on` clauses for the subject: pos, stretch, lean, spin, roll, yaw, flash and alpha, and `go … along`.
 ## In its own space x is `aim`, y is `up` and z is `side`; `hit` points away from where a wave began. What it cannot
-## do, such as following the camera or throwing dust, is listed in `left_out`: that is work for a FeelPlayer.
+## do, such as following the camera or throwing dust, is listed in `left_out`: that is work for a GogomotionPlayer.
 ## A body remembers its last two events, so what should last longer than that belongs in `fill`.
 
 const CHANNELS := ["pos", "stretch", "lean", "spin", "roll", "yaw", "flash", "alpha"]
@@ -46,7 +46,7 @@ func _init() -> void:
 
 ## Uses the `on` clauses of these sentences and of all they `use`. A `many … of … vary … seed …` line
 ## also says how many bodies there are at least and how much they differ.
-func use_book(book: FeelBook, only: Array = []) -> void:
+func use_book(book: GogomotionBook, only: Array = []) -> void:
 	var rows := PackedFloat32Array()
 	var of_event := {}
 	left_out = []

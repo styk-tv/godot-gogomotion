@@ -45,11 +45,11 @@
 <div class="editor"><pre aria-hidden="true"><span class="w-id">demo</span><span class="w-id">.</span><span class="w-id">dash</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">dash</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-amount">10u</span> <span class="w-what">along</span> <span class="w-what">aim</span> <span class="w-curve">out</span><span class="w-curve">(</span><span class="w-curve">2</span><span class="w-curve">,</span> <span class="w-curve">500ms</span><span class="w-curve">)</span><span class="w-sign">,</span> <span class="w-what">emit</span> <span class="w-what">ghost</span> <span class="w-curve">decay</span><span class="w-curve">(</span><span class="w-curve">140ms</span><span class="w-curve">)</span> <span class="w-only">every</span> <span class="w-only">1u</span></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The sentence, can be changed">demo.dash: on dash actor go 10u along aim out(2, 500ms), emit ghost decay(140ms) every 1u</textarea></div><p class="fault" role="status"></p><div class="sliders"></div>
 <div class="whatif"><h3>What if …</h3><div class="row"><button data-way="-1" aria-pressed="true">As filmed</button><button data-way="0" aria-pressed="false">Every 0.4 u</button><button data-way="1" aria-pressed="false">By time instead</button></div><p data-rest="Choose one, move a slider, or write something else.">Choose one, move a slider, or write something else.</p></div>
 <div class="law"><h3>The law</h3><math><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>i</mi><mo>·</mo><mi>gap</mi></math><p>each is put where it was due, not where the step ended</p></div></div></div>
-<div class="facts3"><div class="how"><h3>How it works</h3><p>In its first step this body moves 0.33 u; a faster one moves several gaps at once. Feel counts the way that is still missing and sets each copy back to its place between two steps.</p></div>
+<div class="facts3"><div class="how"><h3>How it works</h3><p>In its first step this body moves 0.33 u; a faster one moves several gaps at once. Gogomotion counts the way that is still missing and sets each copy back to its place between two steps.</p></div>
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_vector3.html#class-vector3-method-length">length</a> <small>Vector3</small><span>how far since the last one</span></li></ul></div>
 <div><h3>Is the browser’s version true?</h3><p class="small">This scene and its 2 “what ifs” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_player.gd, line 891</summary><pre>func _repeat(r: Dictionary, c: Dictionary, dt: float, strength: float) -&gt; void:
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_player.gd, line 891</summary><pre>func _repeat(r: Dictionary, c: Dictionary, dt: float, strength: float) -&gt; void:
 	var pos: Vector3 = value(c.subject + &quot;.pos&quot;)
 	var way: Vector3 = (r.last - pos).normalized()
 	r.due -= dt if c.every &gt; 0.0 else pos.distance_to(r.last)
@@ -78,7 +78,7 @@
 <div><h3>Godot’s part</h3><ul class="gd"><li>None: plain arithmetic in GDScript.</li></ul></div>
 <div><h3>Is the browser’s version true?</h3><p class="small">This scene and its 2 “what ifs” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_player.gd, line 891</summary><pre>func _repeat(r: Dictionary, c: Dictionary, dt: float, strength: float) -&gt; void:
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_player.gd, line 891</summary><pre>func _repeat(r: Dictionary, c: Dictionary, dt: float, strength: float) -&gt; void:
 	var pos: Vector3 = value(c.subject + &quot;.pos&quot;)
 	var way: Vector3 = (r.last - pos).normalized()
 	r.due -= dt if c.every &gt; 0.0 else pos.distance_to(r.last)
@@ -107,7 +107,7 @@
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_meshinstance3d.html">MeshInstance3D</a> <span>a pool of plain meshes</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_engine.html#class-engine-method-get-physics-interpolation-fraction">get_physics_interpolation_fraction</a> <small>Engine</small><span>the moment of the picture</span></li></ul><h3 style="margin-top:14px">Left out on purpose</h3><ul class="gd"><li class="not"><a href="https://docs.godotengine.org/en/stable/classes/class_gpuparticles3d.html">GPUParticles3D</a> <span>would not freeze with the world, nor look the same twice</span></li></ul></div>
 <div><h3>Is the browser’s version true?</h3><p class="small">This scene and its 2 “what ifs” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_things.gd, line 56</summary><pre>func draw_things(ago := 0.0) -&gt; void:
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_things.gd, line 56</summary><pre>func draw_things(ago := 0.0) -&gt; void:
 	for e in player.emitted:
 		var age: float = e.age
 		e.age = maxf(0.0, age - ago)
@@ -127,8 +127,8 @@
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_randomnumbergenerator.html#class-randomnumbergenerator-property-seed">seed</a> <small>RandomNumberGenerator</small><span>the same dice in every picture</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_randomnumbergenerator.html#class-randomnumbergenerator-method-randf-range">randf_range</a> <small>RandomNumberGenerator</small><span>size, way and turn of each</span></li></ul></div>
 <div><h3>Is the browser’s version true?</h3><p class="small">This scene and its 1 “what if” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_things.gd, line 75</summary><pre>func draw_thing(e: Dictionary) -&gt; void:
-	var k := FeelKernel.share(e.kernel, e.age, e.a, e.b)
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_things.gd, line 75</summary><pre>func draw_thing(e: Dictionary) -&gt; void:
+	var k := GogomotionKernel.share(e.kernel, e.age, e.a, e.b)
 	var gone := clampf(e.age / e.life, 0.0, 1.0)
 	var lo: float = e.size[0] if e.size.size() &gt; 0 else 0.3
 	var hi: float = e.size[-1] if e.size.size() &gt; 0 else 1.2
@@ -149,7 +149,7 @@
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_randomnumbergenerator.html#class-randomnumbergenerator-method-randf-range">randf_range</a> <small>RandomNumberGenerator</small><span>the start of each piece</span></li></ul><h3 style="margin-top:14px">Left out on purpose</h3><ul class="gd"><li class="not"><a href="https://docs.godotengine.org/en/stable/classes/class_rigidbody3d.html">RigidBody3D</a> <span>too much for something that lives half a second</span></li></ul></div>
 <div><h3>When it meets something</h3><dl class="meets"><dt>Gravity</dt><dd>Their own, from <code>fall(…)</code>.</dd></dl><h3>Is the browser’s version true?</h3><p class="small">This scene and its 1 “what if” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_things.gd, line 172</summary><pre>&quot;debris&quot;:
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_things.gd, line 172</summary><pre>&quot;debris&quot;:
 	for i in e.count:
 		var up := rng.randf_range(2.0, 6.5)
 		var at: Vector3 = e.at + Vector3(0, 0.05, 0.3) + Vector3(rng.randf_range(-4.0, 4.0) * e.age, maxf(0.0, up * e.age - 0.5 * e.a * e.age * e.age), rng.randf_range(-1, 1) * e.age)

@@ -1,5 +1,5 @@
 /* The library once more, in JavaScript, so that a sentence can be changed and played on a page.
-   Every part has the name it has in addons/feel. pages/parity.mjs compares it with recordings from Godot. */
+   Every part has the name it has in addons/gogomotion. pages/parity.mjs compares it with recordings from Godot. */
 const Motion = (() => {
 "use strict";
 
@@ -32,7 +32,7 @@ const times = (a, b) => b.map(c => apply(a, c));
 const scaled = (b, s) => [mul(b[0], s[0]), mul(b[1], s[1]), mul(b[2], s[2])];
 const heading = way => Math.hypot(way[0], way[2]) > 0.01 ? turn(UP, Math.atan2(-way[2], way[0])) : ID;
 
-// --- feel_kernel.gd ------------------------------------------------------------------------------------------------
+// --- gogomotion_kernel.gd ------------------------------------------------------------------------------------------------
 const NAMES = ["none", "in", "out", "both", "follow", "spring", "decay", "kick", "shake", "hold", "fall"];
 const returns = kind => ["decay", "kick", "shake", "hold"].includes(kind);
 
@@ -94,7 +94,7 @@ function length(kind, a = 0, b = 0) {
   return 0;
 }
 
-// --- feel_book.gd --------------------------------------------------------------------------------------------------
+// --- gogomotion_book.gd --------------------------------------------------------------------------------------------------
 const ARGS = { in: ["", "ms"], out: ["", "ms"], both: ["", "ms"], follow: ["ms"], spring: ["hz", ""], decay: ["ms"], kick: ["hz", ""], shake: ["hz", "ms?"], hold: ["ms"], fall: ["u/s2"] };
 const TOKEN = /\s*(?:(-?\d+(?:\.\d+)?)(u\/s2|u\/s|u|ms|deg|hz)?(?![\w/])|(\.\.)|([a-z][a-z0-9_]*)|([=+*(),;:.]))/y;
 
@@ -264,7 +264,7 @@ class Book {
   }
 }
 
-// --- feel_player.gd ------------------------------------------------------------------------------------------------
+// --- gogomotion_player.gd ------------------------------------------------------------------------------------------------
 const VECTORS = ["pos", "vel", "aim"], ONES = ["stretch", "alpha", "gravity", "zoom", "time", "gap", "dist", "side", "rate"], SIGNED = ["accel", "travel", "turn", "stick", "climb"];
 const WAYS = ["aim", "vel", "up", "down", "side", "hit", "normal", "stick", "rail", "ramp", "best", "behind"], BENDS = ["stick", "best", "rail"];
 
@@ -326,10 +326,10 @@ class Player {
   stepOnce(dt) {
     this.clock += dt;
     this.pace = Math.max(0, this.value("world.time"));
-    const feel = dt * this.pace;
-    this.life += feel;
-    this.runScores(feel); this.runMoves(feel); this.readSpeed(feel); this.runEffects(dt, feel); this.runWaiting(feel); this.runStanding(dt, feel); this.runRepeats(feel);
-    for (const e of this.emitted) e.age += feel;
+    const motion = dt * this.pace;
+    this.life += motion;
+    this.runScores(motion); this.runMoves(motion); this.readSpeed(motion); this.runEffects(dt, motion); this.runWaiting(motion); this.runStanding(dt, motion); this.runRepeats(motion);
+    for (const e of this.emitted) e.age += motion;
     this.emitted = this.emitted.filter(e => e.age < e.life - ENOUGH);
     for (const q of this.kept) { q.keep -= dt; if (q.keep > 0) this.queue.push(q); }
     this.kept = [];
@@ -435,9 +435,9 @@ class Player {
     this.effects.push({ id, c, age: late, from: now, amount, dice: this.dice, shaky: VECTORS.includes(c.channel) && typeof amount === "number", pivot: c.at.length && c.channel === "zoom" ? this.place(c.at, c.subject) : null });
   }
   applied(c, v, amount) { return c.op === "+" ? add(v, amount) : c.op === "*" ? mul(v, amount) : amount; }
-  runEffects(dt, feel) {
+  runEffects(dt, motion) {
     for (const e of [...this.effects]) {
-      e.age += e.c.subject === "cam" || e.c.channel === "time" ? dt : feel;
+      e.age += e.c.subject === "cam" || e.c.channel === "time" ? dt : motion;
       if (e.age < length(e.c.kernel, e.c.a, e.c.b) - ENOUGH) continue;
       if (returns(e.c.kernel)) this.effects.splice(this.effects.indexOf(e), 1);
       else if (e.c.op === "=") { this.base[e.c.key] = e.amount; this.effects.splice(this.effects.indexOf(e), 1); }
@@ -466,9 +466,9 @@ class Player {
   }
 
   // with, while, always
-  runStanding(dt, feel) {
+  runStanding(dt, motion) {
     for (const s of this.standing) {
-      const c = s.c, d = c.subject === "cam" ? dt : feel;
+      const c = s.c, d = c.subject === "cam" ? dt : motion;
       let on = s.lead !== "while" || this.hasState(s.watch);
       if (c.cond && !this.hasState(c.cond)) on = false;
       if (on !== s.on) {
@@ -763,7 +763,7 @@ class Player {
   }
 }
 
-// --- what Godot's physics does for feel.gd: boxes, a sweep and a ray ------------------------------------------------
+// --- what Godot's physics does for gogomotion.gd: boxes, a sweep and a ray ------------------------------------------------
 const boxOf = b => ({ at: b.at, axes: b.turn ? turn({ x: RIGHT, y: UP, z: BACK }[b.turn[0]], b.turn[1] * RAD) : ID, half: mul(b.size, 0.5), name: b.name ?? "" });
 const SOLID = { half: [0.48, 0.33, 0.48], up: 0.65 }; // of the body: it begins 0.32 above the feet
 
@@ -795,12 +795,12 @@ function ray(from, to, b) {
   return normal && enter <= leave && enter >= 0 && enter <= 1 ? { t: enter, normal } : null;
 }
 
-// --- feel.gd: a body in its world ----------------------------------------------------------------------------------
+// --- gogomotion.gd: a body in its world ----------------------------------------------------------------------------------
 class Scene {
   constructor(spec, book) {
     this.spec = spec;
     this.boxes = (spec.boxes ?? []).map(boxOf);
-    this.opt = { gravity: 74, top_speed: 24, pitch: 14, yaw: 0, away: 22, above: 1.6, look: [0, 0, 0], follows: false, fov: 30, ...spec.feel };
+    this.opt = { gravity: 74, top_speed: 24, pitch: 14, yaw: 0, away: 22, above: 1.6, look: [0, 0, 0], follows: false, fov: 30, ...spec.motion };
     this.aim = spec.aim ?? RIGHT; this.wall = O; this.thingsWall = O; this.under = null; this.step = null; this.met = null; this.metLast = null; this.metWhen = -1; this.touchedAt = O;
     const p = this.player = new Player();
     p.where = (w, about) => this.where(w, about);
@@ -913,7 +913,7 @@ class Scene {
     }
     return null;
   }
-  /** feel_things.gd: turned, leaning, stretched, and standing on the floor. The origin is the middle of the body. */
+  /** gogomotion_things.gd: turned, leaning, stretched, and standing on the floor. The origin is the middle of the body. */
   pose() {
     const p = this.player, stands = !p.hasState("air"), up = stands ? this.under?.normal ?? UP : UP;
     const s = p.value("actor.stretch"), spin = p.value("actor.spin") * RAD, high = 1 / s;
@@ -964,8 +964,8 @@ function run(spec, book, keys = []) {
 const VIEW = { away: 15.5, above: 1.75, pitch: 9, yaw: 0, look: [0, 0, 0], fov: 30, follows: false };
 function stage(entry, way = {}) {
   const scene = { boxes: [{ at: [0, -0.5, 0], size: [80, 1, 8], floor: true }], start: O, aim: RIGHT, acts: [], ...entry.scene };
-  const { cam, feel, add: more, swap = [], say, plus, n, t, plots, ...own } = way;
-  const spec = { ...scene, ...own, feel: { ...VIEW, ...scene.cam, ...scene.feel, ...cam, ...feel }, plots: plots ?? entry.plots ?? [] };
+  const { cam, motion, add: more, swap = [], say, plus, n, t, plots, ...own } = way;
+  const spec = { ...scene, ...own, motion: { ...VIEW, ...scene.cam, ...scene.motion, ...cam, ...motion }, plots: plots ?? entry.plots ?? [] };
   delete spec.cam;
   if (more) spec.boxes = [...spec.boxes, ...more];
   spec.say = say ?? entry.say;

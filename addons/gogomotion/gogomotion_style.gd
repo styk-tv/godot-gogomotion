@@ -1,4 +1,4 @@
-class_name FeelStyle
+class_name GogomotionStyle
 extends CanvasLayer
 ## Draws a scene of simple shapes in a style: `style.noir: on style(noir) look.surface = black_white, …`.
 ## Give it the camera and the player and tell it once per picture where things stand. A style is three passes.
@@ -17,7 +17,7 @@ const LIT := 1 << 18 # the layers of the two helper pictures
 const BENT := 1 << 19
 
 var camera: Camera3D
-var player: FeelPlayer: set = follow
+var player: GogomotionPlayer: set = follow
 var at_once := false
 var keeps := false
 var night := false ## Light lines on black where a style would print dark on paper.
@@ -40,23 +40,23 @@ const MOST_PANES := 24 # as many as the shader has room for
 ## A rectangle in the world that is seen in another style than all around it: a wing that is still a plan beside walls of stone.
 ## It listens to a player of its own, so `style(noir)` sent there wipes only this one over, as fast as `look.wipe` says.
 class Pane:
-	var player: FeelPlayer
+	var player: GogomotionPlayer
 	var at := Transform3D.IDENTITY ## Its middle, and which way its sides run.
 	var half := Vector2.ONE ## Half as wide and half as high.
 	var light := 1.0 ## Below 1 it lies in the shade.
 	var _left := Vector3i.ZERO
 	var _shows := false
 
-	func _init(whom: FeelPlayer) -> void:
+	func _init(whom: GogomotionPlayer) -> void:
 		player = whom
 		player.raised.connect(func(event: String, _detail: String) -> void:
 			if event == "style": # heard before the sentence gives the new names
-				_left = FeelStyle.numbers(player, 3 if _shows else 0)
+				_left = GogomotionStyle.numbers(player, 3 if _shows else 0)
 				_shows = true)
 
 	## Shows all of the style that was named last, without a wipe.
 	func settle() -> void:
-		_left = FeelStyle.numbers(player, 3)
+		_left = GogomotionStyle.numbers(player, 3)
 
 
 func _init(through: Camera3D) -> void:
@@ -127,7 +127,7 @@ func colors(of: Array, haze: Array = []) -> void:
 	_paint.set_shader_parameter("bodies", plain)
 
 
-func follow(whom: FeelPlayer) -> void:
+func follow(whom: GogomotionPlayer) -> void:
 	player = whom
 	_fresh = 0
 	_stale = 0
@@ -164,7 +164,7 @@ func _numbers(passes: int) -> Vector3i:
 	return numbers(player, passes)
 
 
-static func numbers(whose: FeelPlayer, passes: int) -> Vector3i:
+static func numbers(whose: GogomotionPlayer, passes: int) -> Vector3i:
 	var found := Vector3i.ZERO
 	for i in passes:
 		found[i] = maxi(0, [SURFACES, LIGHTS, FINISHES][i].find(whose.value(["look.surface", "look.light", "look.finish"][i])))

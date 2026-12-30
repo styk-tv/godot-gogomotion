@@ -1,9 +1,9 @@
-class_name FeelThings
-extends FeelShapes
+class_name GogomotionThings
+extends GogomotionShapes
 ## Draws what sentences throw out (`emit dust 6 out(2, 300ms) at feet`) and what a body trails behind it.
 ## Everything is worked out from its age, so it can be drawn for any moment, also between two steps.
 
-var player := FeelPlayer.new()
+var player := GogomotionPlayer.new()
 var face := Basis.IDENTITY # of the camera that looks on; flat things turn towards it
 var wall := Vector3.ZERO # which way the wall faces that was touched last, if any
 var colors := {} # place -> colour, for what is thrown out there: {"socket": DONE}
@@ -73,7 +73,7 @@ func spread(e: Dictionary, i: int, of := 0) -> Vector3:
 
 ## Each kind of emitted thing is one simple shape whose size and fade follow its kernel.
 func draw_thing(e: Dictionary) -> void:
-	var k := FeelKernel.share(e.kernel, e.age, e.a, e.b)
+	var k := GogomotionKernel.share(e.kernel, e.age, e.a, e.b)
 	var gone := clampf(e.age / e.life, 0.0, 1.0)
 	var lo: float = e.size[0] if e.size.size() > 0 else 0.3
 	var hi: float = e.size[-1] if e.size.size() > 0 else 1.2

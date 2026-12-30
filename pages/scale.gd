@@ -1,6 +1,6 @@
 extends SceneTree
 ## What do many bodies cost? godot --headless --fixed-fps 60 --path . --script pages/scale.gd -- <out.json>
-## Three ways to move them: a Feel node with a body that collides, a bare FeelPlayer, and a crowd on the graphics card.
+## Three ways to move them: a Gogomotion node with a body that collides, a bare GogomotionPlayer, and a crowd on the graphics card.
 
 const HERO := """hero.run: with stick actor.vel = 0u/s..13u/s follow(60ms) along aim if ground
 hero.jump: on jump actor go 2.6u along up fall(74u/s2) if ground keep 1, actor.stretch * 0.8 decay(60ms); on land actor.stretch * 1.35 decay(60ms), actor.lean + 8deg kick(3hz, 0.3)
@@ -14,12 +14,12 @@ func _initialize() -> void:
 
 func _go() -> void:
 	await process_frame
-	var path := OS.get_temp_dir().path_join("scale_%d.feel" % OS.get_process_id())
+	var path := OS.get_temp_dir().path_join("scale_%d.gogomotion" % OS.get_process_id())
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(HERO)
 	file.close()
-	var out := {feel = [], player = [], crowd_event = [], crowd_tick = []}
-	for n: int in [1, 3, 10, 30, 100]: out.feel.append([n, await _feel(n, path)])
+	var out := {node = [], player = [], crowd_event = [], crowd_tick = []}
+	for n: int in [1, 3, 10, 30, 100]: out.node.append([n, await _motion(n, path)])
 	for n: int in [1, 10, 100, 1000]: out.player.append([n, _players(n, path)])
 	for n: int in [100, 1000, 10000, 100000]:
 		var c := _crowd(n)
@@ -31,7 +31,7 @@ func _go() -> void:
 
 
 ## Milliseconds for one tick of all: they run, jump and land.
-func _feel(n: int, path: String) -> float:
+func _motion(n: int, path: String) -> float:
 	var ground := StaticBody3D.new()
 	var plate := CollisionShape3D.new()
 	plate.shape = BoxShape3D.new()
@@ -39,7 +39,7 @@ func _feel(n: int, path: String) -> float:
 	plate.position.y = -0.5
 	ground.add_child(plate)
 	root.add_child(ground)
-	var all: Array[Feel] = []
+	var all: Array[Gogomotion] = []
 	for i in n:
 		var body := CharacterBody3D.new()
 		var hull := CollisionShape3D.new()
@@ -52,35 +52,35 @@ func _feel(n: int, path: String) -> float:
 		body.add_child(looks)
 		body.position = Vector3(0, 0, i * 3.0)
 		root.add_child(body)
-		var feel := Feel.new()
-		feel.body = body
-		feel.looks = looks
-		feel.setup = [path]
-		root.add_child(feel)
-		feel.player.signals.stick = 1.0
-		all.append(feel)
+		var motion := Gogomotion.new()
+		motion.body = body
+		motion.looks = looks
+		motion.setup = [path]
+		root.add_child(motion)
+		motion.player.signals.stick = 1.0
+		all.append(motion)
 	for i in 5: await physics_frame
-	for feel in all: feel.set_physics_process(false)
+	for motion in all: motion.set_physics_process(false)
 	var spent := 0
 	for t in 120:
 		await physics_frame
-		if t % 40 == 0: for feel in all: feel.send("jump")
+		if t % 40 == 0: for motion in all: motion.send("jump")
 		var from := Time.get_ticks_usec()
-		for feel in all: feel._physics_process(TICK)
+		for motion in all: motion._physics_process(TICK)
 		spent += Time.get_ticks_usec() - from
-	for feel in all:
-		feel.body.free()
-		feel.free()
+	for motion in all:
+		motion.body.free()
+		motion.free()
 	ground.free()
 	return spent / 120.0 / 1000.0
 
 
 func _players(n: int, path: String) -> float:
-	var book := FeelBook.new()
+	var book := GogomotionBook.new()
 	book.load_files([path])
-	var all: Array[FeelPlayer] = []
+	var all: Array[GogomotionPlayer] = []
 	for i in n:
-		var one := FeelPlayer.new()
+		var one := GogomotionPlayer.new()
 		one.put("actor", Vector3.ZERO)
 		one.gravity = 74.0
 		one.top_speed = 24.0
@@ -103,13 +103,13 @@ func _players(n: int, path: String) -> float:
 
 ## [one event for all, one picture without an event], both in milliseconds of the processor.
 func _crowd(n: int) -> Array:
-	var book := FeelBook.new()
-	var path := OS.get_temp_dir().path_join("scale_crowd.feel")
+	var book := GogomotionBook.new()
+	var path := OS.get_temp_dir().path_join("scale_crowd.gogomotion")
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("many.hit: on hit actor.pos + 2u kick(2hz, 0.3) along up, actor.stretch * 0.7 decay(80ms)\n")
 	file.close()
 	book.load_files([path])
-	var crowd := FeelCrowd.new()
+	var crowd := GogomotionCrowd.new()
 	crowd.runs = false
 	root.add_child(crowd)
 	crowd.use_book(book)

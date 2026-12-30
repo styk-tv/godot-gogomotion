@@ -105,7 +105,7 @@ class Pen {
 
 function drawWorld(pen, run, q) {
   const { spec } = run, floors = run.boxes.filter((b, i) => spec.boxes[i].floor), solids = run.boxes.filter((b, i) => !spec.boxes[i].floor);
-  if (spec.feel.pitch > 30) {
+  if (spec.motion.pitch > 30) {
     for (let x = -14; x <= 14; x++) pen.line([[x, -0.02, -7], [x, -0.02, 7]], LINE, 1, x % 5 ? 0.16 : 0.42);
     for (let z = -7; z <= 7; z++) pen.line([[-14, -0.02, z], [14, -0.02, z]], LINE, 1, z % 5 ? 0.16 : 0.42);
   } else for (const b of floors) {
@@ -316,7 +316,7 @@ function fitted(spec, book, first) {
     spec.seconds = Math.min(short * 4, Math.ceil((i / 120 + 0.12) * 10) / 10); run = M.run(spec, book, keys);
   }
   const steers = book.marks.some(m => m.role === "what" && /^(zoom|dist|yaw|pitch|roll)$/.test(m.text)), room = 0.97;
-  if (!steers && leaves(run) > Math.max(room, first.out + 0.02)) for (let i = 0, away = spec.feel.away; i < 5 && leaves(run) > room; i++) { away *= clamp(leaves(run) / room * 1.03, 1.05, 2.5); spec.feel = { ...spec.feel, away }; run = M.run(spec, book, keys); }
+  if (!steers && leaves(run) > Math.max(room, first.out + 0.02)) for (let i = 0, away = spec.motion.away; i < 5 && leaves(run) > room; i++) { away *= clamp(leaves(run) / room * 1.03, 1.05, 2.5); spec.motion = { ...spec.motion, away }; run = M.run(spec, book, keys); }
   return run;
 }
 

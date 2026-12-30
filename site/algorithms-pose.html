@@ -47,11 +47,11 @@
 demo.land: on land actor.stretch * 1.7 decay(80ms)</textarea></div><p class="fault" role="status"></p><div class="sliders"></div>
 <div class="whatif"><h3>What if …</h3><div class="row"><button data-way="-1" aria-pressed="true">As filmed</button><button data-way="0" aria-pressed="false">Much more</button><button data-way="1" aria-pressed="false">With a spring</button></div><p data-rest="Choose one, move a slider, or write something else.">Choose one, move a slider, or write something else.</p></div>
 <div class="law"><h3>The law</h3><math><mi>size</mi><mo>=</mo><mo stretchy="false">(</mo><mi>s</mi><mo>,</mo><mfrac><mn>1</mn><mi>s</mi></mfrac><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></math><p><i>s</i> the value of <code>actor.stretch</code></p></div></div></div>
-<div class="facts3"><div class="how"><h3>How it works</h3><p>One number, two sides. The feet stay on the floor while the body is squashed, because its middle is lifted by half its height (P2).</p><p>Only the mesh in <code>feel.looks</code> is scaled. The shape that collides keeps its size, or a stretched body would get stuck in walls.</p></div>
+<div class="facts3"><div class="how"><h3>How it works</h3><p>One number, two sides. The feet stay on the floor while the body is squashed, because its middle is lifted by half its height (P2).</p><p>Only the mesh in <code>motion.looks</code> is scaled. The shape that collides keeps its size, or a stretched body would get stuck in walls.</p></div>
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_basis.html#class-basis-method-from-scale">from_scale</a> <small>Basis</small><span>the squash</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_transform3d.html">Transform3D</a> <span>where the mesh is held</span></li></ul></div>
 <div><h3>Is the browser’s version true?</h3><p class="small">This scene and its 2 “what ifs” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_things.gd, line 24</summary><pre>func pose(ahead: Basis, stands: bool, up := Vector3.UP, thin := 1.0) -&gt; Transform3D:
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_things.gd, line 24</summary><pre>func pose(ahead: Basis, stands: bool, up := Vector3.UP, thin := 1.0) -&gt; Transform3D:
 	var s: float = player.value(&quot;actor.stretch&quot;)
 	var spin := deg_to_rad(player.value(&quot;actor.spin&quot;))
 	var high := pow(s, -thin)
@@ -72,7 +72,7 @@ demo.land: on land actor.stretch * 1.7 decay(80ms)</textarea></div><p class="fau
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_basis.html">Basis</a> <span>the turn</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_@globalscope.html#class-globalscope-method-sin">sin</a> <small>@GlobalScope</small><span>how high the corner stands</span></li></ul></div>
 <div><h3>Is the browser’s version true?</h3><p class="small">This scene and its 2 “what ifs” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_things.gd, line 29</summary><pre>var rise := 0.5 * (absf(sin(spin)) * s + absf(cos(spin)) * high) if stands else 0.5<span class="c"> # on the ground it stays on the ground, also on its corners</span></pre></details></div>
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_things.gd, line 29</summary><pre>var rise := 0.5 * (absf(sin(spin)) * s + absf(cos(spin)) * high) if stands else 0.5<span class="c"> # on the ground it stays on the ground, also on its corners</span></pre></details></div>
 </article></section>
 <nav class="onward" aria-label="Next section"><a href="algorithms-values.html"><span>Before</span>Values</a><a href="algorithms-camera.html"><span>Next</span>The camera</a></nav></div></div>
 </main>

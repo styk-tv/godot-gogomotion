@@ -1,4 +1,4 @@
-class_name FeelFilm
+class_name GogomotionFilm
 extends RefCounted
 ## Films a running scene into files without a window. Put the scene into `view` and run with --fixed-fps.
 ## Films always play at 60 pictures a second: with --fixed-fps 240 they show everything four times slower.

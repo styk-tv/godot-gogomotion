@@ -1,8 +1,8 @@
-class_name FeelShapes
+class_name GogomotionShapes
 extends Node3D
 ## Plain shapes from a pool: everything the stage shows is drawn anew each frame from numbers.
 
-# Colours of what is drawn. A game may set its own before it begins: `FeelShapes.TENSION = Color.CRIMSON`.
+# Colours of what is drawn. A game may set its own before it begins: `GogomotionShapes.TENSION = Color.CRIMSON`.
 static var GROUND := Color("0A0B0D")
 static var SHAPE := Color("C9CDD2") ## Bodies, dust, debris.
 static var LINE := Color("8A9199")
@@ -19,7 +19,7 @@ var _arrow := PrismMesh.new()
 var _wedges: Array = range(9).map(func(i: int) -> ArrayMesh: return _make_taper(lerpf(1.0, 0.2, i / 8.0), 1.0, 1.0))
 var _ribbon := _make_taper(0.45, 0.0, 0.0)
 var _fade := _make_taper(1.0, 0.0, 0.0)
-var smoke := FeelSmoke.new()
+var smoke := GogomotionSmoke.new()
 
 
 func begin_drawing() -> void:

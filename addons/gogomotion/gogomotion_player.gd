@@ -1,6 +1,6 @@
-class_name FeelPlayer
+class_name GogomotionPlayer
 extends RefCounted
-## Plays the sentences of a FeelBook. The game sends events, signals and states and
+## Plays the sentences of a GogomotionBook. The game sends events, signals and states and
 ## reads back values such as "actor.pos" or "cam.zoom". It never sees a node.
 
 signal raised(event: String, detail: String)
@@ -73,7 +73,7 @@ func start_over() -> void:
 ## Uses the sentences named in `only`, and what they `use`; every sentence of the book when it is
 ## empty. Positions and running moves survive this, so
 ## a changed file can be swapped in while things are in the air.
-func use_book(book: FeelBook, only: Array = []) -> void:
+func use_book(book: GogomotionBook, only: Array = []) -> void:
 	_listeners.clear()
 	_standing.clear()
 	_scores_of.clear()
@@ -224,7 +224,7 @@ func step(dt: float) -> void:
 	while dt > ENOUGH: # a freeze can end in the middle of a frame; the rest of the frame then runs
 		var part := dt
 		for e in _effects:
-			if e.c.key == "world.time" and e.c.kernel == FeelKernel.HOLD and e.c.a - e.age > ENOUGH:
+			if e.c.key == "world.time" and e.c.kernel == GogomotionKernel.HOLD and e.c.a - e.age > ENOUGH:
 				part = minf(part, e.c.a - e.age)
 		_step(part)
 		dt -= part
@@ -233,15 +233,15 @@ func step(dt: float) -> void:
 func _step(dt: float) -> void:
 	clock += dt
 	_pace = maxf(0.0, value("world.time"))
-	var feel_dt := dt * _pace
-	_run_scores(feel_dt)
-	_run_moves(feel_dt)
-	_read_speed(feel_dt)
-	_run_effects(dt, feel_dt)
-	_run_waiting(feel_dt)
-	_run_standing(dt, feel_dt)
-	_run_repeats(feel_dt)
-	_run_emitted(feel_dt)
+	var motion_dt := dt * _pace
+	_run_scores(motion_dt)
+	_run_moves(motion_dt)
+	_read_speed(motion_dt)
+	_run_effects(dt, motion_dt)
+	_run_waiting(motion_dt)
+	_run_standing(dt, motion_dt)
+	_run_repeats(motion_dt)
+	_run_emitted(motion_dt)
 	for q in _kept:
 		q.keep -= dt
 		if q.keep > 0.0:
@@ -287,9 +287,9 @@ func _parts(key: String) -> Array:
 	for e in _effects:
 		if e.c.key != key:
 			continue
-		var share := FeelKernel.share(e.c.kernel, e.age, e.c.a, e.c.b, e.dice)
+		var share := GogomotionKernel.share(e.c.kernel, e.age, e.c.a, e.c.b, e.dice)
 		match e.c.op:
-			"=": v = lerp(v if FeelKernel.returns(e.c.kernel) else e.from, e.amount, share)
+			"=": v = lerp(v if GogomotionKernel.returns(e.c.kernel) else e.from, e.amount, share)
 			"+": plus += _spread_shake(e, share) if e.shaky else e.amount * share
 			"*": times *= lerpf(1.0, e.amount, share)
 	return [v, plus, times]
@@ -309,7 +309,7 @@ func framed(centre: Vector3) -> Vector3:
 
 ## A tremble without a direction runs on two axes that do not agree.
 func _spread_shake(e: Dictionary, share: float) -> Vector3:
-	return Vector3(share, 0.7 * FeelKernel.share(e.c.kernel, e.age, e.c.a, e.c.b, e.dice + 1), 0.0) * e.amount
+	return Vector3(share, 0.7 * GogomotionKernel.share(e.c.kernel, e.age, e.c.a, e.c.b, e.dice + 1), 0.0) * e.amount
 
 
 # --- events ---------------------------------------------------------------
@@ -384,7 +384,7 @@ func _start_set(id: String, c: Dictionary, late: float, event := "") -> void:
 	for e in _effects.duplicate():
 		if e.id != id or e.c.key != c.key:
 			continue
-		if not FeelKernel.returns(e.c.kernel) and (is_same(e.c, c) or e.age >= FeelKernel.length(e.c.kernel, e.c.a, e.c.b)):
+		if not GogomotionKernel.returns(e.c.kernel) and (is_same(e.c, c) or e.age >= GogomotionKernel.length(e.c.kernel, e.c.a, e.c.b)):
 			base[c.key] = _applied(e.c, base.get(c.key, value(c.key)), e.amount) # it had arrived; start from here
 		_effects.erase(e)
 	var beside := _parts(c.key)
@@ -394,7 +394,7 @@ func _start_set(id: String, c: Dictionary, late: float, event := "") -> void:
 		if s.id == id and s.c.key == c.key:
 			s.y = null # starts again from nothing
 	var amount: Variant = _amount(c)
-	if c.kernel == FeelKernel.NONE:
+	if c.kernel == GogomotionKernel.NONE:
 		base[c.key] = _applied(c, base.get(c.key, now), amount)
 		return
 	_dice += 17
@@ -410,12 +410,12 @@ func _applied(c: Dictionary, v: Variant, amount: Variant) -> Variant:
 	return amount
 
 
-func _run_effects(dt: float, feel_dt: float) -> void:
+func _run_effects(dt: float, motion_dt: float) -> void:
 	for e in _effects.duplicate():
-		e.age += dt if e.c.subject == "cam" or e.c.channel == "time" else feel_dt
-		if e.age < FeelKernel.length(e.c.kernel, e.c.a, e.c.b) - ENOUGH:
+		e.age += dt if e.c.subject == "cam" or e.c.channel == "time" else motion_dt
+		if e.age < GogomotionKernel.length(e.c.kernel, e.c.a, e.c.b) - ENOUGH:
 			continue
-		if FeelKernel.returns(e.c.kernel):
+		if GogomotionKernel.returns(e.c.kernel):
 			_effects.erase(e)
 		elif e.c.op == "=":
 			base[e.c.key] = e.amount
@@ -450,10 +450,10 @@ func _amount(c: Dictionary, from: Variant = null) -> Variant:
 
 # --- with, while, always --------------------------------------------------
 
-func _run_standing(dt: float, feel_dt: float) -> void:
+func _run_standing(dt: float, motion_dt: float) -> void:
 	for s in _standing:
 		var c: Dictionary = s.c
-		var d: float = dt if c.subject == "cam" else feel_dt
+		var d: float = dt if c.subject == "cam" else motion_dt
 		var on: bool = s.lead != "while" or has_state(s.watch)
 		if c.cond and not has_state(c.cond):
 			on = false
@@ -486,25 +486,25 @@ func _stand_set(s: Dictionary, d: float) -> void:
 	var goal := 1.0 if s.on else 0.0
 	if s.lead != "while":
 		s.level = goal
-	elif c.kernel == FeelKernel.FOLLOW:
+	elif c.kernel == GogomotionKernel.FOLLOW:
 		s.level = lerpf(s.level, goal, 1.0 - exp(-d / c.a))
 	else:
-		s.level = lerpf(s.from, goal, FeelKernel.share(c.kernel, s.age, c.a, c.b) if not FeelKernel.returns(c.kernel) else 1.0)
+		s.level = lerpf(s.from, goal, GogomotionKernel.share(c.kernel, s.age, c.a, c.b) if not GogomotionKernel.returns(c.kernel) else 1.0)
 	if not s.on and s.level < 0.001:
 		s.y = null
 		return
 	var x: Variant = _amount(c, s.y) if c.place else _ranged(s)
 	if c.along and not c.place and c.channel in VECTORS:
 		x = _where(c.along, c.subject).normalized() * x
-	if c.kernel == FeelKernel.SHAKE:
+	if c.kernel == GogomotionKernel.SHAKE:
 		var size: float = x if x is float else x.length()
-		var t := Vector3(FeelKernel.tremble(clock * c.a, 1), 0.7 * FeelKernel.tremble(clock * c.a, 2), 0.0)
+		var t := Vector3(GogomotionKernel.tremble(clock * c.a, 1), 0.7 * GogomotionKernel.tremble(clock * c.a, 2), 0.0)
 		s.y = t * size if c.channel in VECTORS else t.x * size
-	elif s.y == null or c.kernel == FeelKernel.NONE or s.lead == "while" and c.kernel != FeelKernel.FOLLOW:
+	elif s.y == null or c.kernel == GogomotionKernel.NONE or s.lead == "while" and c.kernel != GogomotionKernel.FOLLOW:
 		s.y = _held_back(c, base.get(c.key, x * 0.0) if s.y == null else s.y, x) if c.outside > 0.0 else x
-	elif c.kernel == FeelKernel.FOLLOW:
+	elif c.kernel == GogomotionKernel.FOLLOW:
 		s.y = lerp(s.y, _held_back(c, s.y, x), 1.0 - exp(-d / c.a))
-	elif c.kernel == FeelKernel.SPRING:
+	elif c.kernel == GogomotionKernel.SPRING:
 		var w: float = TAU * c.a
 		for i in 4: # small steps keep a stiff spring steady
 			s.speed += (w * w * (x - s.y) - 2.0 * c.b * w * s.speed) * d / 4.0
@@ -526,7 +526,7 @@ func _steer(s: Dictionary, d: float) -> void:
 	if m.get("kind", "") == "round" and m.v.dot(way) >= _ranged(s):
 		return
 	var v: Vector3 = m.v if m else velocity_of(who)
-	var share := 1.0 - exp(-d / c.a) if c.kernel == FeelKernel.FOLLOW else 1.0
+	var share := 1.0 - exp(-d / c.a) if c.kernel == GogomotionKernel.FOLLOW else 1.0
 	var now := Vector3(v.x, 0.0, v.z)
 	if m.get("kind", "") == "coast" and c.op == "=":
 		if _ranged(s) <= now.length():
@@ -541,7 +541,7 @@ func _steer(s: Dictionary, d: float) -> void:
 
 
 func _walk(who: String, c: Dictionary, v: Vector3) -> Dictionary:
-	var m := {id = "", c = c, event = "", age = 0.0, from = base[who + ".pos"], v = v, g = 0.0, kind = "walk", ends = FeelKernel.FOREVER, done = false}
+	var m := {id = "", c = c, event = "", age = 0.0, from = base[who + ".pos"], v = v, g = 0.0, kind = "walk", ends = GogomotionKernel.FOREVER, done = false}
 	_moves[who] = m
 	return m
 
@@ -584,7 +584,7 @@ func _start_go(id: String, c: Dictionary, late: float, event: String) -> void:
 	base[s + ".pos"] = base.get(s + ".pos", pos) # the camera may never have been put anywhere
 	var old: Dictionary = _moves.get(s, {})
 	var v: Vector3 = velocity_of(s) * c.keep
-	var m := {id = id, c = c, event = event, age = 0.0, from = pos, v = v, g = 0.0, kind = "path", ends = FeelKernel.length(c.kernel, c.a, c.b), done = false}
+	var m := {id = id, c = c, event = event, age = 0.0, from = pos, v = v, g = 0.0, kind = "path", ends = GogomotionKernel.length(c.kernel, c.a, c.b), done = false}
 	m.to = _reach(c.place, s) if c.guide == "to" else Vector3.ZERO
 	m.had = Vector2(velocity_of(s).x, velocity_of(s).z).length()
 	m.dir = _where(c.place, s).normalized() if c.guide == "along" else Vector3.ZERO
@@ -593,7 +593,7 @@ func _start_go(id: String, c: Dictionary, late: float, event: String) -> void:
 			var normal := _where(["normal"], s).normalized()
 			m.kind = "slide"
 			m.v = v - normal * v.dot(normal)
-			m.ends = old.ends - old.age if old.get("kind", "") in ["path", "slide"] else FeelKernel.FOREVER
+			m.ends = old.ends - old.age if old.get("kind", "") in ["path", "slide"] else GogomotionKernel.FOREVER
 			if c.place[0] == "wall": # runs level, however fast it was still rising when it got there
 				m.v.y = 0.0
 			if c.place[0] == "rail": # keeps what it has along the rail
@@ -601,16 +601,16 @@ func _start_go(id: String, c: Dictionary, late: float, event: String) -> void:
 		"round":
 			m.to = _where(c.place, s)
 			m.kind = "round"
-			if c.kernel == FeelKernel.FALL or c.lo == INF:
-				m.ends = FeelKernel.FOREVER
-				m.g = c.a if c.kernel == FeelKernel.FALL else 0.0
+			if c.kernel == GogomotionKernel.FALL or c.lo == INF:
+				m.ends = GogomotionKernel.FOREVER
+				m.g = c.a if c.kernel == GogomotionKernel.FALL else 0.0
 			else:
 				m.kind = "orbit" # a given way along the circle in a given time
 		_:
-			if c.kernel == FeelKernel.FALL:
+			if c.kernel == GogomotionKernel.FALL:
 				m.kind = "fly"
 				m.g = c.a
-				m.ends = FeelKernel.FOREVER
+				m.ends = GogomotionKernel.FOREVER
 				if c.guide == "to" and c.lo == INF:
 					m.v = Vector3.ZERO
 				elif c.guide == "to": # up to the given height, and down again just there
@@ -655,7 +655,7 @@ func _start_velocity(c: Dictionary, late: float, event: String) -> void:
 	var way := _where(c.along, s).normalized() if c.along else v.normalized()
 	var part := way * v.dot(way)
 	var goal: Vector3 = v - part + (part * c.lo if c.op == "*" else (part if c.op == "+" else Vector3.ZERO) + way * c.lo)
-	if c.kernel == FeelKernel.NONE:
+	if c.kernel == GogomotionKernel.NONE:
 		_velocity[s] = goal
 		if _moves.has(s):
 			_moves[s].v = goal
@@ -665,7 +665,7 @@ func _start_velocity(c: Dictionary, late: float, event: String) -> void:
 			_walk(s, c, goal)
 		return
 	var m := {id = "", c = c, event = event, age = 0.0, from = base[s + ".pos"], v = v, was = v, to = goal, g = 0.0,
-		kind = "coast" if c.kernel == FeelKernel.FOLLOW else "glide", ends = FeelKernel.length(c.kernel, c.a, c.b), done = false}
+		kind = "coast" if c.kernel == GogomotionKernel.FOLLOW else "glide", ends = GogomotionKernel.length(c.kernel, c.a, c.b), done = false}
 	_moves[s] = m
 	if late > 0.0:
 		_run_move(s, m, late)
@@ -711,7 +711,7 @@ func _is_called(subject: String) -> bool:
 
 
 func _falling(after: Dictionary) -> Dictionary:
-	return after.merged({kind = "fly", v = after.v if after.kind in ["slide", "walk"] else Vector3.ZERO, g = after.falls, ends = FeelKernel.FOREVER, done = false, event = "", c = after.c.merged({then = [], guide = "along"}, true)}, true)
+	return after.merged({kind = "fly", v = after.v if after.kind in ["slide", "walk"] else Vector3.ZERO, g = after.falls, ends = GogomotionKernel.FOREVER, done = false, event = "", c = after.c.merged({then = [], guide = "along"}, true)}, true)
 
 
 func _run_move(s: String, m: Dictionary, dt: float) -> void:
@@ -725,13 +725,13 @@ func _run_move(s: String, m: Dictionary, dt: float) -> void:
 	m.age += dt
 	match m.kind:
 		"path":
-			var share := FeelKernel.share(c.kernel, minf(m.age, m.ends), c.a, c.b)
+			var share := GogomotionKernel.share(c.kernel, minf(m.age, m.ends), c.a, c.b)
 			if c.guide == "to":
 				base[key] = m.from.lerp(m.to, share)
 			else:
 				if c.place[0] in BENDS:
 					m.dir = _where(c.place, s).normalized() # may bend on the way
-				base[key] = was + m.dir * c.lo * (share - FeelKernel.share(c.kernel, before, c.a, c.b))
+				base[key] = was + m.dir * c.lo * (share - GogomotionKernel.share(c.kernel, before, c.a, c.b))
 			if _flies_with(s) > 0.0:
 				m.falls = _flies_with(s)
 		"slide":
@@ -742,12 +742,12 @@ func _run_move(s: String, m: Dictionary, dt: float) -> void:
 				return
 		"glide": # small steps, because the speed changes on the way
 			for i in 4:
-				var share := FeelKernel.share(c.kernel, before + used * (i + 0.5) / 4.0, c.a, c.b)
+				var share := GogomotionKernel.share(c.kernel, before + used * (i + 0.5) / 4.0, c.a, c.b)
 				m.v = m.was.lerp(m.to, share)
 				base[key] += m.v * used / 4.0
 		"orbit":
 			var arm: Vector3 = m.from - m.to
-			var turned: float = c.lo * FeelKernel.share(c.kernel, minf(m.age, m.ends), c.a, c.b) / maxf(0.01, Vector2(arm.x, arm.z).length())
+			var turned: float = c.lo * GogomotionKernel.share(c.kernel, minf(m.age, m.ends), c.a, c.b) / maxf(0.01, Vector2(arm.x, arm.z).length())
 			base[key] = m.to + arm.rotated(Vector3.UP, turned)
 		"coast":
 			var gone := exp(-used / c.a)
@@ -857,10 +857,10 @@ func _is_up(s: String) -> bool:
 # --- emit -----------------------------------------------------------------
 
 func _emit(c: Dictionary, late: float, strength := 1.0, back := Vector3.ZERO, count := 0) -> void:
-	var life := FeelKernel.length(c.kernel, c.a, c.b)
-	if c.kernel == FeelKernel.FALL:
+	var life := GogomotionKernel.length(c.kernel, c.a, c.b)
+	if c.kernel == GogomotionKernel.FALL:
 		life = 0.5
-	elif c.kernel == FeelKernel.NONE:
+	elif c.kernel == GogomotionKernel.NONE:
 		life = 0.3
 	_dice += 17
 	emitted.append({
@@ -915,9 +915,9 @@ func _stand_emit(s: Dictionary, d: float) -> void:
 	elif s.fresh:
 		s.fresh = false
 		_emit(c, 0.0, strength)
-		if s.lead == "while" and c.kernel == FeelKernel.NONE: # there for as long as the state lasts
+		if s.lead == "while" and c.kernel == GogomotionKernel.NONE: # there for as long as the state lasts
 			s.shown = emitted[-1]
-			s.shown.life = FeelKernel.FOREVER
+			s.shown.life = GogomotionKernel.FOREVER
 	elif s.has("shown"):
 		s.shown.at = _where(c.at, c.subject) if c.at else value(c.subject + ".pos")
 

@@ -1,4 +1,4 @@
-class_name FeelKernel
+class_name GogomotionKernel
 ## The ten ways to move, as formulas of age in seconds. Nothing here remembers
 ## anything between frames, so the result does not depend on the frame rate.
 

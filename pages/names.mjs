@@ -1,8 +1,8 @@
 // All addresses of the site, and what a search engine or a shared link says about each page.
 //
-// A page is called after a part of the library, an anchor after that part and a name, as in the .feel files:
+// A page is called after a part of the library, an anchor after that part and a name, as in the .gogomotion files:
 //   algorithms-moves.html#moves.go_to        an algorithm
-//   pieces-jump.html#jump.pivot_jump         a ready-made piece: the sentence jump.pivot_jump in sets/jump.feel
+//   pieces-jump.html#jump.pivot_jump         a ready-made piece: the sentence jump.pivot_jump in sets/jump.gogomotion
 // The short signs of the catalog (M2) stay in the lists and texts. An address that ends in #M2 still leads there.
 export const NAMES = {
   C: ["curves", "in", "out", "both", "follow", "spring", "decay", "kick", "shake", "hold", "fall"],

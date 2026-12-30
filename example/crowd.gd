@@ -4,11 +4,11 @@ extends Node3D
 
 const SIDE := 100
 const GAP := 1.9
-const FILE := "res://example/crowd.feel"
+const FILE := "res://example/crowd.gogomotion"
 const SHOW := [["hit", Vector2(-6, 22)], ["jump", Vector2(14, 8)], ["hit", Vector2(22, -4)], ["jump", Vector2(-14, 4)]]
 
-var crowd := FeelCrowd.new()
-var book := FeelBook.new()
+var crowd := GogomotionCrowd.new()
+var book := GogomotionBook.new()
 
 var _cam := Camera3D.new()
 var _next := 0.5
@@ -21,12 +21,12 @@ func _ready() -> void:
 	var sky := WorldEnvironment.new()
 	sky.environment = Environment.new()
 	sky.environment.background_mode = Environment.BG_COLOR
-	sky.environment.background_color = FeelShapes.GROUND
+	sky.environment.background_color = GogomotionShapes.GROUND
 	sky.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	sky.environment.ambient_light_color = Color.WHITE
 	sky.environment.ambient_light_energy = 0.07
 	sky.environment.fog_enabled = true
-	sky.environment.fog_light_color = FeelShapes.GROUND
+	sky.environment.fog_light_color = GogomotionShapes.GROUND
 	sky.environment.fog_density = 0.016
 	add_child(sky)
 	var sun := DirectionalLight3D.new()
@@ -49,7 +49,7 @@ func _ready() -> void:
 		var high := 0.5 + 0.5 * dice + 5.0 * pow(dice, 9.0)
 		places.append(Transform3D(Basis.IDENTITY, Vector3(x, 0, z) * GAP))
 		sizes.append(Vector3(0.95, high, 0.95))
-		colors.append(FeelShapes.SHAPE.lerp(FeelShapes.LINE, dice) * 0.8 if absi(hash(i * 97)) % 260 else FeelShapes.DONE)
+		colors.append(GogomotionShapes.SHAPE.lerp(GogomotionShapes.LINE, dice) * 0.8 if absi(hash(i * 97)) % 260 else GogomotionShapes.DONE)
 	crowd.fill(places, sizes, colors)
 	_process(0.0)
 

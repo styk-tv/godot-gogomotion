@@ -1,6 +1,6 @@
-class_name FeelBook
+class_name GogomotionBook
 extends RefCounted
-## Reads .feel text into sentences for FeelPlayer. Files are data: a line is made
+## Reads .gogomotion text into sentences for GogomotionPlayer. Files are data: a line is made
 ## of known words or it is refused. If any line is wrong, the old book stays.
 
 const KERNEL_ARGS := {
@@ -238,7 +238,7 @@ func _part() -> Dictionary:
 func _clause() -> Dictionary:
 	var c := {
 		kind = "set", subject = "actor", channel = "", key = "", op = "=", lo = 1.0, hi = 1.0, place = [], named = "", guide = "",
-		thing = "", count = 0, kernel = FeelKernel.NONE, a = 0.0, b = 0.0, at = [], along = [], inside = [], outside = 0.0,
+		thing = "", count = 0, kernel = GogomotionKernel.NONE, a = 0.0, b = 0.0, at = [], along = [], inside = [], outside = 0.0,
 		after = 0.0, every = 0.0, every_u = 0.0, cond = "", by = "", keep = 0.0, then = [], size = [], spread = 0.0,
 	}
 	if _peek()[1] == "emit":
@@ -287,7 +287,7 @@ func _amount(c: Dictionary, unit: String) -> void:
 
 func _kernel(c: Dictionary) -> void:
 	var name := _word("kernel")
-	c.kernel = FeelKernel.NAMES.find(name)
+	c.kernel = GogomotionKernel.NAMES.find(name)
 	_expect("(")
 	var units: Array = KERNEL_ARGS[name]
 	for i in units.size():

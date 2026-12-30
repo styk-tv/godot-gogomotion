@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // Turns two helper pictures into a finished look. `lit` holds the light with its shadows, `bent` which way
 // a surface faces and the number of the body. A look is three passes: surface, light, finish. Each is one of
-// the names in feel_style.gd, 0 is none, and any three go together. Left of the wipe the new passes show.
+// the names in gogomotion_style.gd, 0 is none, and any three go together. Left of the wipe the new passes show.
 
 uniform sampler2D lit : filter_nearest;
 uniform sampler2D bent : filter_nearest;

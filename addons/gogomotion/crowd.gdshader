@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_disabled;
-// Works out the sentences of FeelCrowd: every body looks up which events it had and how long ago.
-// Same formulas as feel_kernel.gd.
+// Works out the sentences of GogomotionCrowd: every body looks up which events it had and how long ago.
+// Same formulas as gogomotion_kernel.gd.
 
 uniform highp sampler2D clauses : filter_nearest; // three points each: what, how much, where to
 uniform highp sampler2D events : filter_nearest; // first clause, number of clauses

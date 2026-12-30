@@ -104,7 +104,7 @@
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_vector3.html#class-vector3-method-length">length</a> <small>Vector3</small><span>how far away</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_multimesh.html#class-multimesh-method-get-instance-transform">get_instance_transform</a> <small>MultiMesh</small><span>where each one stands</span></li></ul></div>
 <div></div></div>
 
-<div class="more"><details><summary>The code: feel_crowd.gd, line 141</summary><pre>func send_from(event: String, at: Vector3, speed: float, reach: float) -&gt; void:
+<div class="more"><details><summary>The code: gogomotion_crowd.gd, line 141</summary><pre>func send_from(event: String, at: Vector3, speed: float, reach: float) -&gt; void:
 	for i in multimesh.instance_count:
 		var place := multimesh.get_instance_transform(i)
 		var gap := place.origin - at
@@ -146,7 +146,7 @@ void fragment() {
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_multimesh.html">MultiMesh</a> <span>all puffs in one call</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_multimesh.html#class-multimesh-method-set-instance-custom-data">set_instance_custom_data</a> <small>MultiMesh</small><span>age and chance of each</span></li></ul></div>
 <div></div></div>
 
-<div class="more"><details><summary>The code: feel_smoke.gd, line 33</summary><pre>func puff(at: Vector3, wide: float, way: Vector3, age: float, dice: float, color: Color, strength := 1.0, stretch := 1.6) -&gt; void:
+<div class="more"><details><summary>The code: gogomotion_smoke.gd, line 33</summary><pre>func puff(at: Vector3, wide: float, way: Vector3, age: float, dice: float, color: Color, strength := 1.0, stretch := 1.6) -&gt; void:
 	if _count &gt;= multimesh.instance_count or strength &lt;= 0.004:
 		return
 	var x := (way.normalized() if way.length() &gt; 0.001 else Vector3.RIGHT) * wide
@@ -169,7 +169,7 @@ void fragment() {
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_subviewport.html">SubViewport</a> <span>the two helper pictures</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_canvaslayer.html">CanvasLayer</a> <span>lies over the picture</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_shadermaterial.html">ShaderMaterial</a> <span>the three passes</span></li></ul></div>
 <div></div></div>
 
-<div class="more"><details><summary>The code: feel_style.gd, line 176</summary><pre>func update(time: float, places: Array, stand := Vector3.ZERO) -&gt; void:
+<div class="more"><details><summary>The code: gogomotion_style.gd, line 176</summary><pre>func update(time: float, places: Array, stand := Vector3.ZERO) -&gt; void:
 	var size := camera.get_viewport().get_visible_rect().size
 	for i in 2:
 		_views[i].size = Vector2i(size * fine)

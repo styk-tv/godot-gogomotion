@@ -23,14 +23,14 @@ export const FAMILIES = [
   { id: "C", name: "Curves", title: "Ten curves",
     line: "A curve turns “how long ago?” into “how much now?”. Everything else in the library is built on these ten.",
     text: `<p>Each curve is a closed formula. It needs no memory of the picture before, so it can be asked about any moment, in any order, at any frame rate. Its answer is the <b>share</b>: 0 is nothing yet, 1 is all of it, and a spring may go beyond.</p>
-<p>All ten live in one function, <code>FeelKernel.share(kind, age, a, b)</code>. Two families do most of the work: curves that <b>arrive and stay</b> (C1 to C5) and curves that <b>jump up and come back</b> (C6 to C9). The tenth is gravity.</p>` },
+<p>All ten live in one function, <code>GogomotionKernel.share(kind, age, a, b)</code>. Two families do most of the work: curves that <b>arrive and stay</b> (C1 to C5) and curves that <b>jump up and come back</b> (C6 to C9). The tenth is gravity.</p>` },
   { id: "M", name: "Moves", title: "Twelve ways to move a body",
     line: "A body has one move at a time. A new one takes over from wherever the old one had got to.",
     text: `<p>Moves are the clauses with <code>go</code>, and those that change <code>actor.vel</code>. The first kind says <b>where to and by when</b>; the second says <b>how fast</b> and leaves the place to follow from it.</p>
 <p>Whatever a move works out, Godot’s physics has the last word: after every step the real body is swept to the new place with <code>move_and_collide</code>, and a wall in the way stops it.</p>` },
   { id: "H", name: "Contact", title: "Meeting the world",
     line: "What walls, corners, ledges and floors do to a body, and what your sentences may do in return.",
-    text: `<p>The sentence speaks first. When a body touches something, Feel sends an event at the exact moment of contact and lets the sentences answer it. Only what is <em>still</em> running into the wall after that is made to slide.</p>` },
+    text: `<p>The sentence speaks first. When a body touches something, gogomotion sends an event at the exact moment of contact and lets the sentences answer it. Only what is <em>still</em> running into the wall after that is made to slide.</p>` },
   { id: "T", name: "Time", title: "Time",
     line: "Nothing in a game happens exactly on a tick. These seven keep the clock honest.",
     text: `<p>A tick at 60 a second is 16.7 ms long. A jump that ends in the middle of one must not wait for its end. So every event carries <b>how late it is heard</b>, and whatever answers it starts that much further on.</p>` },
@@ -50,7 +50,7 @@ export const FAMILIES = [
     line: "The same formulas in a shader, for thousands of bodies at once.",
     text: `<p>These six run only on the graphics card, so their films come from Godot and there is nothing to change here. What the tests measured, they measured in the finished picture, point by point.</p>` },
   { id: "S", name: "Between ticks", title: "Between two ticks",
-    line: "Feel works 60 times a second. What does a screen show that draws 240 pictures?",
+    line: "Gogomotion works 60 times a second. What does a screen show that draws 240 pictures?",
     text: "" },
 ];
 
@@ -65,7 +65,7 @@ export const ENTRIES = [
   law: ["s = \\frac{t}{T}", "share = s^{p}"], where: "<i>t</i> age · <i>T</i> duration · <i>p</i> power",
   how: "<p>The power says how lopsided the curve is. <code>in(1, T)</code> is an even speed, <code>in(2, T)</code> an even acceleration, and from 3 on the body hardly seems to move before it is there. Fractions are fine: <code>in(1.5, 120ms)</code> is a common strike.</p><p>The speed at the end is <i>p</i> times the average speed. That is why <code>in</code> hits so hard: it arrives at its fastest.</p>",
   uses: [["@GlobalScope.pow", "the curve itself"], ["@GlobalScope.clampf", "holds the share at 0 and 1"]], same: [["Tween.interpolate_value", "gives the same numbers with TRANS_QUAD and EASE_IN"], ["@GlobalScope.ease", "gives the same numbers for the curve 2"]],
-  code: ["feel_kernel.gd", "\t\tIN:", 2], cost: "0.26 – 0.45",
+  code: ["gogomotion_kernel.gd", "\t\tIN:", 2], cost: "0.26 – 0.45",
   ways: [{ n: "Power 1", swap: ["in(2", "in(1"], t: "An even speed. The exposures stand at equal distances." }, { n: "Power 4", swap: ["in(2", "in(4"], t: "Most of the way falls into the last quarter of the time." }, { n: "Half the time", swap: ["700ms", "350ms"], t: "The same curve, only quicker: twice the speed at every place." }, { n: "A wall in the way", add: [block(3, 0, 1, 2.4)], t: "The curve runs on, but the body stops where it touches. The move does not know about the wall; Godot’s sweep does." }] },
 
 { id: "C2", name: "out", title: "Starts fast, ends slowly", kind: "exact", err: "equal to Godot’s own easing to 0.0000003",
@@ -76,7 +76,7 @@ export const ENTRIES = [
   law: ["share = 1 - (1 - s)^{p}"], where: "<i>s</i> = <i>t</i> / <i>T</i> · <i>p</i> power",
   how: "<p>C1 played backwards. The body is fastest in its very first step, <i>p</i> times the average speed, so a button that starts an <code>out</code> feels immediate even when the move is long.</p>",
   uses: [["@GlobalScope.pow", "the curve itself"], ["@GlobalScope.clampf", "holds the share at 0 and 1"]], same: [["Tween.interpolate_value", "gives the same numbers with TRANS_QUAD and EASE_OUT"], ["@GlobalScope.ease", "gives the same numbers for the curve 0.5"]],
-  code: ["feel_kernel.gd", "\t\tOUT:", 2], cost: "0.26 – 0.45",
+  code: ["gogomotion_kernel.gd", "\t\tOUT:", 2], cost: "0.26 – 0.45",
   ways: [{ n: "Power 1.3", swap: ["out(2", "out(1.3"], t: "Nearly even. The library’s dashes use this one: quick to begin, but no long crawl at the end." }, { n: "Power 5", swap: ["out(2", "out(5"], t: "Two thirds of the way in the first fifth of the time." }, { n: "A wall in the way", add: [block(3, 0, 1, 2.4)], t: "It meets the wall while there is still speed to lose." }] },
 
 { id: "C3", name: "both", title: "Slow, fast, slow", kind: "exact", err: "equal to Godot’s own easing to 0.0000003",
@@ -87,7 +87,7 @@ export const ENTRIES = [
   law: ["share = \\frac{1}{2} (2s)^{p} \\text{ if } s < \\frac{1}{2}", "share = 1 - \\frac{1}{2} (2 - 2s)^{p} \\text{ otherwise}"], where: "<i>s</i> = <i>t</i> / <i>T</i> · <i>p</i> power",
   how: "<p>Two halves glued together in the middle: C1 up to there, C2 from there on. Both ends stand still, so one <code>both</code> can follow another without a jolt.</p>",
   uses: [["@GlobalScope.pow", "both halves"]], same: [["Tween.interpolate_value", "gives the same numbers with TRANS_CUBIC and EASE_IN_OUT"]],
-  code: ["feel_kernel.gd", "\t\tBOTH:", 3], cost: "0.26 – 0.45",
+  code: ["gogomotion_kernel.gd", "\t\tBOTH:", 3], cost: "0.26 – 0.45",
   ways: [{ n: "Power 1.5", swap: ["both(3", "both(1.5"], t: "Softer: the highest speed is only 1.5 times the average." }, { n: "Power 6", swap: ["both(3", "both(6"], t: "Almost a cut from one place to another." }] },
 
 { id: "C4", name: "follow", title: "Catches up, ever more slowly", kind: "exact", err: "within 0.000015 of the exponential",
@@ -96,9 +96,9 @@ export const ENTRIES = [
   scene: { seconds: 1.5, start: [-6, 0, 0], acts: [[0.2, "send", "step"]] },
   plots: [{ ...WAY, lines: [{ y: 1.585, t: "63 % after τ", at: "n[0] * (1 - Math.exp(-1)) - 6" }] }, SPEED],
   law: ["share = 1 - e^{-t / \\tau}"], where: "<i>τ</i> the time it takes for the gap to shrink to 37 %",
-  how: "<p>In every stretch of τ the remaining gap shrinks to 37 % of what it was: after 1 τ 63 % is done, after 3 τ 95 %. It never quite arrives, so Feel cuts it off after 7 τ, 0.09 % short.</p><p>The well-known <code>x = lerp(x, goal, 0.1)</code> in every frame draws the same shape, but twice as quickly at 120 frames as at 60. This one knows the time and does not care.</p>",
+  how: "<p>In every stretch of τ the remaining gap shrinks to 37 % of what it was: after 1 τ 63 % is done, after 3 τ 95 %. It never quite arrives, so gogomotion cuts it off after 7 τ, 0.09 % short.</p><p>The well-known <code>x = lerp(x, goal, 0.1)</code> in every frame draws the same shape, but twice as quickly at 120 frames as at 60. This one knows the time and does not care.</p>",
   uses: [["@GlobalScope.exp", "the curve itself"]],
-  code: ["feel_kernel.gd", "\t\tFOLLOW:", 2], cost: "0.48",
+  code: ["gogomotion_kernel.gd", "\t\tFOLLOW:", 2], cost: "0.48",
   ways: [{ n: "τ 60 ms", swap: ["150ms", "60ms"], t: "Tight. Good for things that should feel attached." }, { n: "τ 400 ms", swap: ["150ms", "400ms"], t: "Heavy. It is still on its way when this film ends." }] },
 
 { id: "C5", name: "spring", title: "Overshoots and swings into place", kind: "exact", err: "within 0.00005 of the equation of motion",
@@ -109,7 +109,7 @@ export const ENTRIES = [
   law: ["\\ddot{x} = -\\omega^{2} x - 2 d \\omega \\dot{x}", "share = 1 - e^{-d \\omega t} ( \\cos \\nu t + \\frac{d \\omega}{\\nu} \\sin \\nu t )", "\\omega = 2 \\pi \\cdot hz , \\nu = \\omega \\sqrt{1 - d^{2}}"], where: "<i>d</i> damping: 0 never stops, 1 just does not swing",
   how: "<p>This is not a curve that looks like a spring; it is the solution of a real one. The first number is how often it swings in a second, the second how soon that dies down. From damping 1 on there is no swing left and a second formula takes over.</p><p>The first overshoot is <code>e^(−πd/√(1−d²))</code>: 37 % at a damping of 0.3, 9 % at 0.6.</p>",
   uses: [["@GlobalScope.exp", "the fading"], ["@GlobalScope.cos", "the swing"], ["@GlobalScope.sqrt", "how much the damping slows the swing"]],
-  code: ["feel_kernel.gd", "\t\tSPRING:", 10], cost: "0.66 – 0.73",
+  code: ["gogomotion_kernel.gd", "\t\tSPRING:", 10], cost: "0.66 – 0.73",
   ways: [{ n: "Damping 0.1", swap: ["0.3)", "0.1)"], t: "Loose. It overshoots by 73 % and is still swinging after two seconds." }, { n: "Damping 1", swap: ["0.3)", "1)"], t: "The quickest way to arrive without swinging." }, { n: "4 Hz", swap: ["2hz", "4hz"], t: "Stiffer: twice as many swings, over in half the time." }, { n: "A wall at the goal", add: [block(4.5, 0, 1, 2.4)], t: "The overshoot is lost against the wall, the swing back is not: the body comes to rest 2.4 u short. <code>go along</code> adds up pieces of way. <code>go to</code> knows the place and would arrive." }] },
 
 { id: "C6", name: "decay", title: "There at once, then fades", kind: "exact", err: "within 0.000015 of the exponential",
@@ -120,7 +120,7 @@ export const ENTRIES = [
   law: ["share = e^{-t / \\tau}"], where: "<i>τ</i> the time in which it fades to 37 %",
   how: "<p>C4 seen from the other side. It starts at full strength, which is what makes a contact read as a contact: the eye sees the largest change in the very picture of the hit.</p>",
   uses: [["@GlobalScope.exp", "the curve itself"]],
-  code: ["feel_kernel.gd", "\t\tDECAY:", 2], cost: "0.62",
+  code: ["gogomotion_kernel.gd", "\t\tDECAY:", 2], cost: "0.62",
   ways: [{ n: "Hit twice", acts: [[0.2, "send", "hit"], [0.35, "send", "hit"]], t: "The same sentence replaces its own effect instead of piling up: the second hit starts afresh at full strength." }, { n: "Squash instead", swap: ["2.2", "0.45"], t: "Below 1 the body gets shorter and taller." }, { n: "τ 40 ms", swap: ["150ms", "40ms"], t: "About as long as a hit lasts in a fast game." }] },
 
 { id: "C7", name: "kick", title: "Knocked away, swings back", kind: "exact", err: "within 0.000043 of the equation of motion",
@@ -131,7 +131,7 @@ export const ENTRIES = [
   law: ["share = \\frac{e^{-d \\omega t} \\sin \\nu t}{e^{-d \\omega t_{p}} \\sin \\nu t_{p}}", "t_{p} = \\frac{1}{\\nu} \\arctan \\frac{\\sqrt{1 - d^{2}}}{d}"], where: "<i>t<sub>p</sub></i> the moment of the highest point",
   how: "<p>The same spring as C5, but given a push instead of a new goal. Dividing by the highest point makes the number in the sentence honest: <code>3u</code> means that it really gets 3 u away, whatever the damping.</p>",
   uses: [["@GlobalScope.exp", "the fading"], ["@GlobalScope.sin", "the swing"], ["@GlobalScope.atan2", "when the highest point comes"]],
-  code: ["feel_kernel.gd", "\t\tKICK:", 12], cost: "0.85 – 0.93",
+  code: ["gogomotion_kernel.gd", "\t\tKICK:", 12], cost: "0.85 – 0.93",
   ways: [{ n: "Damping 0.7", swap: ["0.25", "0.7"], t: "Out and back, with hardly any swing past its place. Still exactly 3 u." }, { n: "5 Hz", swap: ["2hz", "5hz"], t: "A short, hard knock." }, { n: "Upwards", swap: ["along aim", "along up"], t: "It swings right through the floor: <code>actor.pos +</code> only moves what is seen, and asks no wall." }] },
 
 { id: "C8", name: "shake", title: "Trembles, never twice by the same amount", kind: "exact", err: "a formula, the same at every frame rate",
@@ -142,7 +142,7 @@ export const ENTRIES = [
   law: ["share = w \\cdot e^{-t / \\tau}", "w = \\text{lerp}( r_{n}, r_{n+1}, \\text{smoothstep}( 2 f t - n ) )", "r_{n} = (-1)^{n} \\cdot ( 0.4 \\ldots 1 )"], where: "<i>w</i> the swing · <i>f</i> swings per second · <i>n</i> number of the half swing · <i>r</i> from a table of chance",
   how: "<p>Ordinary noise wanders: it may stay on one side for a while, and then the shake is not seen. This one changes sides with every half swing and only <b>how far</b> it goes is left to chance, so it always reads as a shake.</p><p>The chance comes from a hash of the number of the swing. The same effect therefore shakes the same way each time it is worked out, also when you go back in time.</p>",
   uses: [["@GlobalScope.hash", "the same chance every time"], ["@GlobalScope.smoothstep", "joins two half swings"], ["@GlobalScope.exp", "the fading"]],
-  code: ["feel_kernel.gd", "static func tremble", 9, 0, "and _swing"], cost: "1.3",
+  code: ["gogomotion_kernel.gd", "static func tremble", 9, 0, "and _swing"], cost: "1.3",
   ways: [{ n: "25 Hz", swap: ["9hz", "25hz"], t: "Fast enough to be felt more than seen. Above 30 Hz a screen with 60 pictures a second can no longer show it." }, { n: "Without an end", swap: ["9hz, 250ms", "9hz"], t: "Without a second number it never fades: for engines and earthquakes." }, { n: "In all directions", swap: [" along aim", ""], t: "Without a direction it trembles across the picture and, a little less, up and down." }] },
 
 { id: "C9", name: "hold", title: "On, then off", kind: "exact", err: "ends at the exact moment, also between two ticks",
@@ -151,9 +151,9 @@ export const ENTRIES = [
   scene: { seconds: 1, start: [0, 0, 0], acts: [[0.2, "send", "hit"]], cam: { away: 11, above: 1 } },
   plots: [{ k: ["actor.stretch"], t: "Length", u: "u", step: 1 }, { k: ["actor.flash"], t: "Flash", u: "", step: 1 }],
   law: ["share = 1 \\text{ if } t < T \\text{, otherwise } 0"], where: "<i>T</i> how long it holds",
-  how: "<p>The simplest curve is also the one that needs the most care: a freeze of 90 ms ends in the middle of a tick. Feel cuts the step there and lets the rest of it run, see <a href='#T3'>T3</a>.</p>",
+  how: "<p>The simplest curve is also the one that needs the most care: a freeze of 90 ms ends in the middle of a tick. Gogomotion cuts the step there and lets the rest of it run, see <a href='#T3'>T3</a>.</p>",
   uses: [],
-  code: ["feel_kernel.gd", "\t\tHOLD:", 2], cost: "0.82",
+  code: ["gogomotion_kernel.gd", "\t\tHOLD:", 2], cost: "0.82",
   ways: [{ n: "One picture", swap: ["hold(80ms)", "hold(16ms)"], t: "A flash of a single picture at 60 a second." }] },
 
 { id: "C10", name: "fall", title: "Gravity", kind: "exact", err: "within 0.00001 u at every frame rate",
@@ -162,11 +162,11 @@ export const ENTRIES = [
   scene: { seconds: 1.6, start: [0, 0, 0], acts: [[0.2, "send", "jump"]], cam: { above: 2.4 } },
   plots: [HIGH, { k: ["vel.y"], t: "Speed upwards", u: "u/s", lines: [{ y: 0, t: "top" }] }],
   law: ["y = v_{0} t - \\frac{1}{2} g t^{2}", "v_{0} = \\sqrt{2 g h}"], where: "<i>g</i> gravity · <i>h</i> the height asked for",
-  how: "<p>The height is a parabola, the speed a straight line that loses <i>g</i> every second. One cube edge is 1 u; if you call it a metre, the Earth pulls with 9.8 u/s². Games feel sluggish at that: Feel’s usual gravity is <b>74 u/s²</b>, seven and a half times as strong.</p>",
+  how: "<p>The height is a parabola, the speed a straight line that loses <i>g</i> every second. One cube edge is 1 u; if you call it a metre, the Earth pulls with 9.8 u/s². Games feel sluggish at that: Gogomotion’s usual gravity is <b>74 u/s²</b>, seven and a half times as strong.</p>",
   uses: [["@GlobalScope.sqrt", "the speed at the start"]],
-  code: ["feel_player.gd", "\t\t\tif c.kernel == FeelKernel.FALL:", 18], cost: "",
-  gravity: "This is where gravity comes from. Each <code>fall(…)</code> brings its own; <code>feel.gravity</code> only counts for bodies that walk off an edge.",
-  ways: [{ n: "Feel’s usual 74", swap: ["20u/s2", "74u/s2"], t: "As high as before, but down again after 0.61 s instead of 1.17 s." }, { n: "Earth, if 1 u is 1 m", swap: ["20u/s2", "9.8u/s2"], seconds: 2.1, t: "True to nature, and 1.67 s in the air: far too long for a game." }, { n: "Half as heavy for a while", swap: ["fall(20u/s2)", "fall(20u/s2), actor.gravity * 0.4 hold(600ms)"], seconds: 2.4, cam: { away: 22, above: 3.8 }, t: "<code>actor.gravity</code> is a factor that any curve can move. It changes the fall, not the start, so this jump gets higher." }, { n: "A ceiling", add: [block(0, 3, 4, 0.6)], t: "The way up ends at the ceiling: the speed upwards is taken away, and gravity does the rest." }] },
+  code: ["gogomotion_player.gd", "\t\t\tif c.kernel == GogomotionKernel.FALL:", 18], cost: "",
+  gravity: "This is where gravity comes from. Each <code>fall(…)</code> brings its own; <code>motion.gravity</code> only counts for bodies that walk off an edge.",
+  ways: [{ n: "Gogomotion’s usual 74", swap: ["20u/s2", "74u/s2"], t: "As high as before, but down again after 0.61 s instead of 1.17 s." }, { n: "Earth, if 1 u is 1 m", swap: ["20u/s2", "9.8u/s2"], seconds: 2.1, t: "True to nature, and 1.67 s in the air: far too long for a game." }, { n: "Half as heavy for a while", swap: ["fall(20u/s2)", "fall(20u/s2), actor.gravity * 0.4 hold(600ms)"], seconds: 2.4, cam: { away: 22, above: 3.8 }, t: "<code>actor.gravity</code> is a factor that any curve can move. It changes the fall, not the start, so this jump gets higher." }, { n: "A ceiling", add: [block(0, 3, 4, 0.6)], t: "The way up ends at the ceiling: the speed upwards is taken away, and gravity does the rest." }] },
 
 // ─── Moves ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 { id: "M1", name: "go … along", title: "A given distance", kind: "exact", err: "within 0.00001 u at every frame rate",
@@ -177,7 +177,7 @@ export const ENTRIES = [
   law: ["\\Delta x = D \\cdot ( share(t) - share(t - \\Delta t) )"], where: "<i>D</i> the distance · Δ<i>t</i> one step",
   how: "<p>Each step adds only the piece of the way that belongs to it. So a push from somewhere else is not lost, and the sum is still exactly <i>D</i>.</p><p>Towards <code>stick</code>, <code>best</code> or <code>rail</code> the direction is read anew in each step: such a dash can be steered on the way.</p>",
   uses: [["PhysicsBody3D.move_and_collide", "takes the body there"], ["Vector3.normalized", "the direction"]],
-  code: ["feel_player.gd", "\t\t\"path\":", 10], steps: [0.00001, 0.00001, 0.00001, 0.00001],
+  code: ["gogomotion_player.gd", "\t\t\"path\":", 10], steps: [0.00001, 0.00001, 0.00001, 0.00001],
   wall: "Stops at it, slides along if it comes at an angle, and sends <code>touch(wall)</code>. The curve runs on to its end.", gravity: "None while it lasts. If it ends in the air, the body falls straight down.", freeze: "Stops, and goes on from the same place.",
   ways: [{ n: "A wall after 5 u", add: [block(1.98, 0, 1, 2.4)], t: "Three units of the way are left when it touches. They are pushed into the wall and lost." }, { n: "Past an edge", boxes: [floor(-40, 0), floor(0, 40, -1.6)], t: "A dash keeps its height as long as it lasts. Then the last gravity takes over, and the body drops." }, { n: "Frozen half way", plus: "demo.freeze: on hit world.time = 0 hold(200ms)", acts: [[0.2, "send", "dash"], [0.32, "send", "hit"]], t: "200 ms in which the clock of the body stands still. The dash ends 200 ms later, at the same place." }, { n: "Bent on the way", swap: ["along aim", "along stick"], acts: [[0.2, "send", "dash"], [0.3, "aim", [0.7071, 0, -0.7071]]], cam: TOP, t: "Along <code>stick</code> it follows the hand, also in the middle of the dash." }] },
 
@@ -189,7 +189,7 @@ export const ENTRIES = [
   law: ["p = \\text{lerp}( from, to, share )"], where: "<i>from</i> and <i>to</i> are read once, at the start",
   how: "<p>The time is fixed, so the speed depends on the distance. The body ends <b>at</b> the target, not in it: <code>to target</code> stops where the two touch.</p><p><code>then hit</code> sends the event at the precise moment of arrival, and with it how late it is heard.</p>",
   uses: [["Vector3.lerp", "from here to there"], ["PhysicsBody3D.move_and_collide", "takes the body there"]],
-  code: ["feel_player.gd", "\t\t\"path\":", 4], steps: [0.00001, 0.00001, 0.00001, 0.00001],
+  code: ["gogomotion_player.gd", "\t\t\"path\":", 4], steps: [0.00001, 0.00001, 0.00001, 0.00001],
   wall: "Stops at it. The place it wants stays behind the wall until the time is up.", gravity: "None while it lasts, so it may also fly up to something.", freeze: "Stops, and goes on. A freeze on <code>hit</code> is what makes a strike heavy.",
   ways: [{ n: "From further away", start: [-7.5, 0, 0], t: "The same 240 ms for 2.5 u more. Every strike lands on the beat." }, { n: "With a freeze", plus: "demo.stop: on hit world.time = 0 hold(90ms)", t: "90 ms of nothing right at the contact. Only then is the target thrown back." }, { n: "Straight on afterwards", plus: "demo.on: on hit actor go 1.4u along aim out(2, 240ms)", t: "The next move begins in the same instant in which this one ends: follow-through instead of a dead stop." }] },
 
@@ -201,7 +201,7 @@ export const ENTRIES = [
   law: ["\\varphi = \\frac{D \\cdot share}{r}", "p = c + R(\\varphi) \\cdot a"], where: "<i>c</i> the centre · <i>a</i> the arm from it at the start · <i>r</i> its length · <i>R</i> a turn around “up”",
   how: "<p>The arm from the centre to the body is turned as a whole, always starting from the first one. No error can creep in, and the circle closes exactly.</p>",
   uses: [["Vector3.rotated", "turns the arm"], ["@GlobalScope.atan2", "which way it faces"]],
-  code: ["feel_player.gd", "\t\t\"orbit\":", 4], steps: [0.00001, 0.00001, 0.00001, 0.00001],
+  code: ["gogomotion_player.gd", "\t\t\"orbit\":", 4], steps: [0.00001, 0.00001, 0.00001, 0.00001],
   wall: "Presses against it and goes on where the circle is free again.", gravity: "None while it lasts: it stays at its height.", freeze: "Stops, and goes on.",
   ways: [{ n: "A smaller circle", start: [2, 0, 0], t: "The same 18 u are now almost one and a half times round." }, { n: "A wall across it", add: [block(-4, 0, 0.6, 1.4, 3)], t: "It waits at the wall until the circle leads past it, and catches up at once." }] },
 
@@ -211,9 +211,9 @@ export const ENTRIES = [
   scene: { seconds: 1.3, start: [-6.5, 0, 0], acts: [GO, [0.45, "send", "jump"]] },
   plots: [{ ...HIGH, lines: [{ y: 2.6, t: "2.6 u", at: "n[3]", say: "{n[3]} u" }] }, { k: ["vel.y"], t: "Speed upwards", u: "u/s", lines: [{ y: 0 }] }],
   law: ["v_{0} = \\sqrt{2 g h} = \\sqrt{2 \\cdot \\live{n[4]}{74} \\cdot \\live{n[3]}{2.6}} = \\live{Math.sqrt(2*n[4]*n[3])}{19.6}", "y = v_{0} t - \\frac{1}{2} g t^{2}", "t_{air} = \\frac{2 v_{0}}{g} = \\live{100*2*Math.sqrt(2*n[3]/n[4])/100}{0.53} \\text{ s}"], where: "<i>g</i> gravity · <i>h</i> height",
-  how: "<p>A designer thinks in heights, physics in speeds. Feel turns one into the other once, at the start, and then follows the law of falling without any step error.</p><p>It almost never lands exactly on a tick. Feel solves the parabola for the moment when the feet reach the floor, puts the body there and sends <code>land</code>, together with how much of the step is left.</p>",
+  how: "<p>A designer thinks in heights, physics in speeds. Gogomotion turns one into the other once, at the start, and then follows the law of falling without any step error.</p><p>It almost never lands exactly on a tick. Gogomotion solves the parabola for the moment when the feet reach the floor, puts the body there and sends <code>land</code>, together with how much of the step is left.</p>",
   uses: [["@GlobalScope.sqrt", "the speed at the start, and the moment of landing"], ["PhysicsDirectSpaceState3D.intersect_ray", "where the floor is"], ["PhysicsBody3D.move_and_collide", "takes the body there"]],
-  code: ["feel_player.gd", "func _fly(", 30], steps: [0.00001, 0.00001, 0.00001, 0.00001],
+  code: ["gogomotion_player.gd", "func _fly(", 30], steps: [0.00001, 0.00001, 0.00001, 0.00001],
   wall: "The speed into the wall is lost; up and down go on. <code>touch(wall)</code> is the moment for a wall kick.", gravity: "Its own: the number in <code>fall(…)</code>, times <code>actor.gravity</code>.", freeze: "Hangs in the air, and goes on with the same speed.",
   ways: [{ n: "Twice as high", swap: ["2.6u", "5.2u"], cam: { above: 2.8, away: 20 }, t: "√2 times the speed and √2 times as long in the air, not twice." }, { n: "Half the gravity", swap: ["74u/s2", "37u/s2"], t: "The same height, but √2 times as long: floaty." }, { n: "A low ceiling", add: [block(-1.2, 2.2, 3, 0.5)], t: "It bumps its head: the speed upwards is gone, and it comes down earlier." }, { n: "Into a wall", add: [block(1.2, 0, 1, 4)], t: "Forward ends at the wall, up and down do not." }, { n: "Without keep 1", swap: [" keep 1", ""], t: "<code>keep</code> says how much of the speed so far comes along. Without it the jump goes straight up." }] },
 
@@ -225,7 +225,7 @@ export const ENTRIES = [
   law: ["t_{up} = \\sqrt{\\frac{2h}{g}} , t_{down} = \\sqrt{\\frac{2 (h - \\Delta y)}{g}}", "v_{level} = \\frac{\\Delta x}{t_{up} + t_{down}}"], where: "<i>h</i> the height of the arc · Δ<i>y</i> how much higher the goal lies",
   how: "<p>The height fixes how long the leap takes; the distance then fixes how fast it has to go. A jump and a throw in one.</p><p>Leave the height out and it is a <b>slam</b>: straight into the place, ever faster.</p>",
   uses: [["@GlobalScope.sqrt", "how long up and down take"], ["PhysicsBody3D.move_and_collide", "takes the body there"]],
-  code: ["feel_player.gd", "if c.guide == \"to\" and c.lo == INF:", 7], steps: [0.00001, 0.00001, 0.00001, 0.00001],
+  code: ["gogomotion_player.gd", "if c.guide == \"to\" and c.lo == INF:", 7], steps: [0.00001, 0.00001, 0.00001, 0.00001],
   wall: "Stopped like any other body: then it does miss.", gravity: "Its own. More gravity means a quicker leap, with the same arc.", freeze: "Hangs, and goes on.",
   ways: [{ n: "A higher arc", swap: ["go 1.6u", "go 3.4u"], cam: { above: 2.4 }, t: "Longer in the air, so slower across. The place is the same." }, { n: "Three times the gravity", swap: ["74u/s2", "222u/s2"], t: "The same arc, 1.7 times as fast." }, { n: "A slam from above", swap: ["go 1.6u to", "go to"], start: [-4, 4.2, 0], boxes: [GROUND, block(-4, 0, 2, 4.2), block(4, 0, 3, 1.5)], cam: { above: 2.8 }, t: "No height given: it falls into the place in a straight line." }] },
 
@@ -237,7 +237,7 @@ export const ENTRIES = [
   law: ["v \\leftarrow v - g \\cdot \\Delta t", "p \\leftarrow c + \\frac{p + v \\Delta t - c}{| p + v \\Delta t - c |} \\cdot L"], where: "<i>c</i> the hook · <i>L</i> the length of the rope",
   how: "<p>There is no simple formula for a pendulum that swings far out. So each step falls freely for a quarter of its time and is then pulled back to the length of the rope, four times over. What the rope took away is taken from the speed as well.</p><p>The error is a matter of timing: after two seconds the body is 0.045 u away from a solution in steps of 0.0001 s. The rope itself keeps its length exactly.</p>",
   uses: [["Vector3.normalized", "back onto the length of the rope"], ["PhysicsBody3D.move_and_collide", "takes the body there"]],
-  code: ["feel_player.gd", "func _swing(", 11], steps: [0.161, 0.084, 0.045, 0.0265],
+  code: ["gogomotion_player.gd", "func _swing(", 11], steps: [0.161, 0.084, 0.045, 0.0265],
   wall: "Swings into it and loses the speed into the wall.", gravity: "Its own. More gravity swings faster, not further.", freeze: "Hangs still, and swings on.",
   ways: [{ n: "Let go", acts: [[0, "send", "swing"], [0.8, "send", "release", "rope"]], t: "It flies on with the speed it has. At 0.8 s that carries it furthest, to 5.5 u. A little later it goes higher, but not as far." }, { n: "A shorter rope", start: [-2.4, 5.2, 0], t: "Swings quicker: the time for one swing grows with the root of the length." }, { n: "A quarter of the gravity", swap: ["40u/s2", "10u/s2"], t: "The same arc in twice the time." }] },
 
@@ -249,9 +249,9 @@ export const ENTRIES = [
   law: ["v' = v - n \\cdot ( v \\cdot n )"], where: "<i>n</i> points out of the surface and is 1 long",
   how: "<p>The speed is split into two parts: one into the surface, one along it. The first is dropped. At 30° to the wall that leaves cos 30° = 87 % of the speed.</p><p>It lasts as long as the dash would have lasted. <code>over rail</code> does more: it turns the whole speed into the way of the rail, so nothing is lost.</p>",
   uses: [["Vector3.dot", "how much goes into the surface"], ["KinematicCollision3D.get_normal", "which way it faces"]],
-  code: ["feel_player.gd", "\t\t\"over\":", 10], steps: [0.00001, 0.00001, 0.00001, 0.00001],
+  code: ["gogomotion_player.gd", "\t\t\"over\":", 10], steps: [0.00001, 0.00001, 0.00001, 0.00001],
   wall: "That is what it is for.", gravity: "None while it lasts: a body can run along a wall in the air.", freeze: "Stops, and goes on.",
-  ways: [{ n: "Steeper, 60°", aim: [0.5, 0, -0.866], start: [-3, 0, 2.6], t: "Only half of the speed points along the wall: cos 60°." }, { n: "Without the sentence", swap: ["\ndemo.wall: on touch(wall) actor go over wall keep 1, emit spark every 40ms at contact", ""], t: "Nearly the same way: whatever the sentences do not decide, Feel slides along by itself (<a href='#H2'>H2</a>). What is missing is your say in it: the sparks, the speed, how long." }, { n: "Lose half of it", swap: ["keep 1", "keep 0.5"], t: "<code>keep</code> says how much of the speed the wall leaves." }] },
+  ways: [{ n: "Steeper, 60°", aim: [0.5, 0, -0.866], start: [-3, 0, 2.6], t: "Only half of the speed points along the wall: cos 60°." }, { n: "Without the sentence", swap: ["\ndemo.wall: on touch(wall) actor go over wall keep 1, emit spark every 40ms at contact", ""], t: "Nearly the same way: whatever the sentences do not decide, gogomotion slides along by itself (<a href='#H2'>H2</a>). What is missing is your say in it: the sparks, the speed, how long." }, { n: "Lose half of it", swap: ["keep 1", "keep 0.5"], t: "<code>keep</code> says how much of the speed the wall leaves." }] },
 
 { id: "M8", name: "vel = … follow", title: "Coasting to a stop", kind: "exact", err: "within 0.00001 u at every frame rate",
   line: "Brakes, ice, a dash that runs out: the way is as long as the speed was high.",
@@ -261,7 +261,7 @@ export const ENTRIES = [
   law: ["v = v_{0} e^{-t / \\tau}", "x = v_{0} \\tau ( 1 - e^{-t / \\tau} )"], where: "whole way to a stop: <i>v</i><sub>0</sub> · <i>τ</i> = <span data-live='n[0]*n[1]/n[2]*1000'>15</span> · <span data-live='n[4]/1000' data-to='2'>0.2</span> = <span data-live='n[0]*n[1]/n[2]*n[4]' data-to='2'>3</span> u",
   how: "<p>The speed fades as in C6. The way is the area below that curve, and because the curve is known, so is the area: no adding up, no error.</p><p>A handy rule: a body coasts <b>speed times τ</b>.</p>",
   uses: [["@GlobalScope.exp", "how much of the speed is left"], ["PhysicsBody3D.move_and_collide", "takes the body there"]],
-  code: ["feel_player.gd", "\t\t\"coast\":", 5], steps: [0.00001, 0.00001, 0.00001, 0.00001],
+  code: ["gogomotion_player.gd", "\t\t\"coast\":", 5], steps: [0.00001, 0.00001, 0.00001, 0.00001],
   wall: "The speed into it is lost, the rest coasts on.", gravity: "None of its own. On the floor it follows the floor.", freeze: "Stops, and coasts on.",
   ways: [{ n: "On ice", swap: ["200ms", "450ms"], t: "τ of 450 ms: in the end 6.75 u instead of 3." }, { n: "Good brakes", swap: ["200ms", "50ms"], t: "0.75 u." }, { n: "Down to a walk", swap: ["0u/s follow", "3u/s follow"], t: "The goal need not be 0. It ends in a walk of 3 u/s." }] },
 
@@ -273,7 +273,7 @@ export const ENTRIES = [
   law: ["v(t) = \\text{lerp}( v_{0}, v_{1}, share(t) )", "x = \\sum_{i=1}^{4} v( t_{i} ) \\cdot \\frac{\\Delta t}{4}"], where: "<i>t<sub>i</sub></i> the middle of each quarter step",
   how: "<p>Unlike <code>go</code>, which draws the way, this draws the speed and lets the way follow. With any of the curves that is a sum: each step is cut into four slices, and each slice moves with the speed of its middle.</p><p>When it ends, the body walks on with the new speed, the rest of that very step included.</p>",
   uses: [["Vector3.lerp", "between the two speeds"], ["PhysicsBody3D.move_and_collide", "takes the body there"]],
-  code: ["feel_player.gd", "\t\t\"glide\":", 5], steps: [0.00058, 0.00014, 0.00004, 0.00001],
+  code: ["gogomotion_player.gd", "\t\t\"glide\":", 5], steps: [0.00058, 0.00014, 0.00004, 0.00001],
   wall: "Is pressed against it until the speed points away.", gravity: "None of its own.", freeze: "Stops, and glides on.",
   ways: [{ n: "At once", swap: [" both(2, 300ms)", ""], t: "Without a curve the speed flips in one step. Snappy, and a little cheap." }, { n: "Heavier", swap: ["300ms", "700ms"], t: "It slides on for more than two units before it has turned." }, { n: "Turn and run faster", swap: ["* -1", "* -1.6"], t: "Any factor will do." }] },
 
@@ -285,7 +285,7 @@ export const ENTRIES = [
   law: ["v \\leftarrow \\text{lerp}( v, v_{stick}, 1 - e^{-\\Delta t / \\tau} )"], where: "<i>v<sub>stick</sub></i> may change in every step",
   how: "<p>Nobody knows what the hand will do next, so there can be no formula of age. In each step the speed goes a part of the way towards what the stick wants now. The part is worked out from the length of the step, so it feels the same at 30 and at 240 ticks.</p>",
   uses: [["@GlobalScope.exp", "how much of the gap to close"], ["Vector3.lerp", "closes it"], ["PhysicsDirectSpaceState3D.intersect_ray", "keeps the feet on the floor"]],
-  code: ["feel_player.gd", "func _steer(", 23], steps: [0.182, 0.087, 0.043, 0.021],
+  code: ["gogomotion_player.gd", "func _steer(", 23], steps: [0.182, 0.087, 0.043, 0.021],
   wall: "Slides along. The stick does not notice.", gravity: "On the floor none. With <code>if air</code> the same sentence steers a jump, and leaves up and down alone.", freeze: "Stops. The hand may already pull elsewhere.",
   ways: [{ n: "On ice", swap: ["120ms", "500ms"], t: "The same speed, four times as slow to change." }, { n: "Half a push", acts: [[0.15, "signal", "stick", 0.5], [0.95, "aim", [-1, 0, 0]], [1.6, "signal", "stick", 0]], t: "0 to 1 on the stick becomes 0 to 10 u/s." }, { n: "At once", swap: [" follow(120ms)", ""], t: "No curve: as fast as a machine." }] },
 
@@ -295,9 +295,9 @@ export const ENTRIES = [
   scene: { seconds: 1.7, start: [-5, 0, 0], boxes: [GROUND, slope(-2, 20, 9)], acts: [[0.1, "signal", "stick", 1]] },
   plots: [HIGH, { k: ["vel.x"], t: "Level speed", u: "u/s" }],
   law: ["y = floor( x + v \\Delta t )", "-1.3 | \\Delta x | \\le \\Delta y \\le 0.6"], where: "steeper than about 45° it is a wall, not a floor",
-  how: "<p>A walking body has no gravity of its own. In each step a ray looks for the floor below the next place, from 0.6 u above the feet, and the body is put there. So it rides lifts and does not hop when a slope begins or ends.</p><p>Steps are climbed up to 0.6 u. When the collision shape runs into one, <code>test_move</code> looks for room above it and the body is lifted onto its edge. A thing that can be pushed, or that a sentence waits to touch by its name, is no step.</p><p>If the floor is gone, the walk turns into a fall with <code>feel.gravity</code>, and <code>leave</code> is sent. After the landing it walks on.</p>",
+  how: "<p>A walking body has no gravity of its own. In each step a ray looks for the floor below the next place, from 0.6 u above the feet, and the body is put there. So it rides lifts and does not hop when a slope begins or ends.</p><p>Steps are climbed up to 0.6 u. When the collision shape runs into one, <code>test_move</code> looks for room above it and the body is lifted onto its edge. A thing that can be pushed, or that a sentence waits to touch by its name, is no step.</p><p>If the floor is gone, the walk turns into a fall with <code>motion.gravity</code>, and <code>leave</code> is sent. After the landing it walks on.</p>",
   uses: [["PhysicsDirectSpaceState3D.intersect_ray", "finds the floor"], ["PhysicsRayQueryParameters3D.create", "from above the feet downwards"], ["PhysicsBody3D.test_move", "is there room on the step?"]],
-  code: ["feel_player.gd", "func _step_on(", 18], steps: [0.00001, 0.00001, 0.00001, 0.00001],
+  code: ["gogomotion_player.gd", "func _step_on(", 18], steps: [0.00001, 0.00001, 0.00001, 0.00001],
   wall: "Anything steeper than 45°, and any step higher than 0.6 u.", gravity: "Only when the floor ends.", freeze: "Stands.",
   ways: [{ n: "Stairs", boxes: [GROUND, ...[0, 1, 2, 3, 4].map(i => block(-0.4 + i * 1.4, 0, 1.4, 0.45 * (i + 1), 4, 0, { name: "floor" }))], cam: { above: 2.2 }, t: "Steps of 0.45 u are climbed at full speed, and the body never leaves the floor." }, { n: "A step of 0.7 u", boxes: [GROUND, block(3, 0, 5, 0.7, 4)], t: "Too high for a step: it is a wall now, and a job for <code>on touch(wall)</code>." }, { n: "Off an edge", boxes: [GROUND, block(-3.5, 0, 6, 0.6, 4)], start: [-5, 0.6, 0], t: "It falls 0.6 u under gravity, lands and runs on." }, { n: "40 degrees", boxes: [GROUND, slope(-2, 40, 7)], cam: { above: 2.6 }, t: "The level speed stays 7 u/s; along the slope that is 9.1." }] },
 
@@ -309,7 +309,7 @@ export const ENTRIES = [
   law: ["v' = v + a \\cdot ( v \\cdot a ) ( k - 1 )"], where: "<i>a</i> the direction · <i>k</i> the factor",
   how: "<p>Only the part of the speed along that direction is changed; forward stays as it was. Half the speed means a quarter of the height that was still to come.</p>",
   uses: [["Vector3.dot", "the part of the speed along a direction"]],
-  code: ["feel_player.gd", "func _start_velocity(", 16], steps: [0.00001, 0.00001, 0.00001, 0.00001],
+  code: ["gogomotion_player.gd", "func _start_velocity(", 16], steps: [0.00001, 0.00001, 0.00001, 0.00001],
   wall: "–", gravity: "Goes on as before.", freeze: "–",
   ways: [{ n: "Held to the end", acts: [[0.15, "send", "jump"]], t: "The full 3 u." }, { n: "Let go at once", acts: [[0.15, "send", "jump"], [0.17, "send", "release", "jump"]], t: "The lowest hop there is." }, { n: "Let go on the way down", acts: [[0.15, "send", "jump"], [0.5, "send", "release", "jump"]], t: "<code>if rising</code> is no longer true, and nothing happens." }] },
 
@@ -320,9 +320,9 @@ export const ENTRIES = [
   scene: { seconds: 0.7, start: [-6, 0, 0], boxes: [GROUND, block(2, 0, 0.1, 2.4)], acts: [[0.2, "send", "dash"]] },
   plots: [{ ...WAY, lines: [{ y: 1.47, t: "the wall" }] }],
   law: ["t_{hit} = \\min \\{ t : body( p + t m ) \\text{ touches} \\}"], where: "<i>m</i> the way of this step",
-  how: "<p>Asking “am I inside something?” at the end of each step would miss this wall: the body would be in front of it, then behind it. Godot moves the shape along the whole way instead and reports the first contact, with the place, the normal and the rest of the way.</p><p>From the rest Feel works out <b>when</b> in the step it happened, and sends <code>touch</code> with that delay.</p>",
+  how: "<p>Asking “am I inside something?” at the end of each step would miss this wall: the body would be in front of it, then behind it. Godot moves the shape along the whole way instead and reports the first contact, with the place, the normal and the rest of the way.</p><p>From the rest gogomotion works out <b>when</b> in the step it happened, and sends <code>touch</code> with that delay.</p>",
   uses: [["PhysicsBody3D.move_and_collide", "sweeps the shape along the way"], ["KinematicCollision3D.get_remainder", "the way that is left"], ["CharacterBody3D", "the body"]],
-  code: ["feel.gd", "func _collide", 26],
+  code: ["gogomotion.gd", "func _collide", 26],
   ways: [{ n: "Without the wall", boxes: [GROUND], t: "14 u in 60 ms, less than four ticks." }, { n: "Ten times slower", swap: ["60ms", "600ms"], t: "The same end. How fast it comes makes no difference." }] },
 
 { id: "H2", name: "slide", title: "Sliding along walls", kind: "godot", err: "7.071 u/s at 45°, which is 10 · cos 45°",
@@ -333,7 +333,7 @@ export const ENTRIES = [
   law: ["m' = m - n \\cdot ( m \\cdot n )"], where: "<i>m</i> what is left of the way · <i>n</i> the normal of the wall",
   how: "<p>What is left of the step after the contact is turned along the wall and tried again, up to four times in each step. That is enough for a corner, where the second wall is met while sliding along the first.</p>",
   uses: [["Vector3.slide", "turns the rest along the wall"], ["PhysicsBody3D.move_and_collide", "tries again"], ["PhysicsBody3D.test_move", "is the wall still there?"]],
-  code: ["feel.gd", "motion = hit.get_remainder().slide", 1],
+  code: ["gogomotion.gd", "motion = hit.get_remainder().slide", 1],
   ways: [{ n: "Almost head on", aim: [0.2588, 0, -0.9659], start: [-2, 0, 3], t: "75° to the wall: cos 75° leaves 26 %." }, { n: "Grazing", aim: [0.9659, 0, -0.2588], start: [-6, 0, 1.2], t: "15°: 97 % of the speed is left." }, { n: "Into a corner", add: [block(2.4, 0, 0.5, 1.2, 5, 1.95)], t: "The second wall takes the rest." }] },
 
 { id: "H3", name: "corner", title: "A corner that only just catches", kind: "godot", err: "0.2 u over the body: full height. 0.4 u: bumps its head",
@@ -344,7 +344,7 @@ export const ENTRIES = [
   law: ["\\text{try } 0.05, 0.1, 0.2, 0.3 \\text{ u to each side}"], where: "the first place that is free, there and on the way on, is taken",
   how: "<p>A strict collision would end the jump. Instead <code>test_move</code> asks whether the way would be free a little to the side. If so, the body is moved there and keeps all its speed. The player sees a jump that worked.</p>",
   uses: [["PhysicsBody3D.test_move", "would it be free over there?"]],
-  code: ["feel.gd", "func _pass_corner(", 10],
+  code: ["gogomotion.gd", "func _pass_corner(", 10],
   ways: [{ n: "0.4 u over it", boxes: [GROUND, block(1.58, 1.6, 3, 0.6)], t: "More than 0.3 u is no longer bad luck: it bumps its head." }, { n: "Falling past an edge", start: [0, 5, 0], boxes: [GROUND, block(1.8, 1.6, 3, 0.6)], acts: [], cam: { away: 14, above: 2.6 }, t: "Downwards nothing needs to give way: the body lands on what it touches with its edge." }] },
 
 { id: "H4", name: "ledge", title: "Standing until the last edge has left", kind: "godot", err: "stands at 0.4 u past the edge, falls at 0.5 u",
@@ -355,8 +355,8 @@ export const ENTRIES = [
   law: ["floor = \\max( ray_{0}, ray_{1 \\ldots 4} )"], where: "one ray in the middle, four more 0.45 u around it",
   how: "<p>One ray in the middle would drop a body that is still half on the ledge. If it finds nothing near, four more look around it. They cost time: in the air a tick needs up to 95 rays, which is most of what the library costs.</p>",
   uses: [["PhysicsDirectSpaceState3D.intersect_ray", "up to five for each look at the floor"]],
-  code: ["feel.gd", "func _floor_at(", 12],
-  ways: [{ n: "Running", swap: ["1.4u/s", "9u/s"], start: [-4, 0, 0], t: "The same edge. The speed comes along into the fall, and <code>leave</code> is sent." }, { n: "Less gravity for falls", feel: { gravity: 20 }, t: "Whoever walks off an edge falls with <code>feel.gravity</code>." }] },
+  code: ["gogomotion.gd", "func _floor_at(", 12],
+  ways: [{ n: "Running", swap: ["1.4u/s", "9u/s"], start: [-4, 0, 0], t: "The same edge. The speed comes along into the fall, and <code>leave</code> is sent." }, { n: "Less gravity for falls", motion: { gravity: 20 }, t: "Whoever walks off an edge falls with <code>motion.gravity</code>." }] },
 
 // ─── Time ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 { id: "T1", name: "score", title: "A timeline", kind: "exact", err: "events 0.00001 s from their time",
@@ -367,7 +367,7 @@ export const ENTRIES = [
   law: ["late = t - t_{event}"], where: "handed to whatever answers",
   how: "<p>A score counts down and sends one event after another. Each is told how late it is heard, so a rhythm stays exact over any number of beats and never drifts.</p><p>What each event does stands elsewhere. The same score can drive a sword, a hammer or a camera.</p>",
   uses: [["Node._physics_process", "the beat of everything"]],
-  code: ["feel_player.gd", "func _run_scores", 14],
+  code: ["gogomotion_player.gd", "func _run_scores", 14],
   ways: [{ n: "A longer warning", swap: ["windup 340ms", "windup 700ms"], t: "Only the wait gets longer. How fast it winds up is the business of the sentence that answers." }, { n: "Twice as fast", swap: ["340ms, strike 160ms, hit 60ms, recover 500ms", "170ms, strike 80ms, hit 30ms, recover 250ms"], t: "The moves no longer fit into the beat: each one cuts off the one before." }] },
 
 { id: "T2", name: "after", title: "A little later", kind: "exact", err: "begins at the exact moment",
@@ -378,7 +378,7 @@ export const ENTRIES = [
   law: ["age_{start} = late - after"], where: "if that is below 0, it waits",
   how: "<p>The clause is put on a waiting list and starts when its time has come, told how late it is. The list runs on the body’s own clock: a freeze holds it up as well.</p>",
   uses: [],
-  code: ["feel_player.gd", "func _run_waiting(", 7],
+  code: ["gogomotion_player.gd", "func _run_waiting(", 7],
   ways: [{ n: "With a freeze", plus: "demo.freeze: on hit world.time = 0 hold(200ms)", t: "Everything that waits waits 200 ms longer." }] },
 
 { id: "T3", name: "world.time = 0", title: "A freeze", kind: "exact", err: "ends at the exact moment, inside a step",
@@ -389,7 +389,7 @@ export const ENTRIES = [
   law: ["\\Delta t' = \\Delta t \\cdot pace"], where: "the step is cut where the freeze ends",
   how: "<p>Two clocks run side by side. The real one never stops: the camera and <code>world.time</code> itself live on it. The body’s own clock is the real one times the pace. In a freeze that is 0.</p><p>A freeze of 200 ms ends in the middle of a step. The step is cut there: the first part stands still, the rest moves on.</p>",
   uses: [["Node._physics_process", "goes on in a freeze; <code>Engine.time_scale</code> is left alone"]], notused: [["Engine.time_scale", "would stop the camera, the menus and the sound as well"]],
-  code: ["feel_player.gd", "func step(", 8],
+  code: ["gogomotion_player.gd", "func step(", 8],
   freeze: "Moves, effects, timelines and thrown things stop. The camera does not.",
   ways: [{ n: "One of 90 ms", swap: ["200ms", "90ms"], t: "The usual length: five pictures. You feel it more than you see it." }, { n: "In the air", say: "demo.jump: on jump actor go 3u along up fall(40u/s2)\ndemo.hit: on hit world.time = 0 hold(200ms), actor.flash = 1 hold(60ms)", start: [0, 0, 0], acts: [[0.2, "send", "jump"], [0.4, "send", "hit"]], plots: [HIGH, { k: ["world.time"], t: "Pace of the world", u: "", step: 1 }], t: "The body hangs. Its speed is kept, and the fall goes on as if nothing had happened." }] },
 
@@ -401,7 +401,7 @@ export const ENTRIES = [
   law: ["p(t) = p_{0} + v_{0} \\cdot late - \\frac{1}{2} g \\cdot late^{2}"], where: "<i>late</i> the part of the step that has already passed",
   how: "<p>Each of these jumps takes 441.1 ms, 26.5 ticks. If the next one waited for the tick, every jump would lose up to 16.7 ms and the rhythm would crawl. Instead the body is taken back to the moment of landing, begins the new jump there, and is moved on by the time that has passed since.</p>",
   uses: [["@GlobalScope.sqrt", "the moment of landing"]],
-  code: ["feel_player.gd", "func _rewind(", 16], steps: [0.00001, 0.00001, 0.00001, 0.00001],
+  code: ["gogomotion_player.gd", "func _rewind(", 16], steps: [0.00001, 0.00001, 0.00001, 0.00001],
   ways: [{ n: "Tiny jumps", swap: ["1.8u", "0.3u"], t: "Twelve of them, still all of the same height." }] },
 
 { id: "T5", name: "world.time * …", title: "Slow motion", kind: "steps", err: "0.058 u at 20 u/s",
@@ -412,7 +412,7 @@ export const ENTRIES = [
   law: ["\\Delta t' = \\Delta t \\cdot pace(t)"], where: "the pace at the beginning of the step counts for all of it",
   how: "<p>The pace is a value like any other: every curve can bend it. While it changes, each step uses the pace of its first moment. At 20 u/s and a pace that recovers from 0.3 that adds up to 0.058 u, and half of it with half the step.</p>",
   uses: [["Node._physics_process", "goes on at its own beat"]],
-  code: ["feel_player.gd", "func _step(", 10], steps: [0.235, 0.116, 0.058, 0.029],
+  code: ["gogomotion_player.gd", "func _step(", 10], steps: [0.235, 0.116, 0.058, 0.029],
   ways: [{ n: "Longer", swap: ["300ms", "700ms"], t: "A final blow." }, { n: "Faster instead", swap: ["* 0.1", "* 2"], cam: { away: 22 }, t: "Above 1 the world runs ahead." }] },
 
 { id: "T6", name: "keep", title: "Pressed a little too early", kind: "steps", err: "begins up to 8 ms after the landing",
@@ -420,19 +420,19 @@ export const ENTRIES = [
   say: "demo.jump: on jump actor go 2.4u along up fall(74u/s2) if ground",
   scene: { seconds: 1.5, start: [0, 0, 0], acts: [[0.15, "send", "jump"], [0.6, "send", "jump", "", 0.12]], cam: { away: 13, above: 1.9 }, pressed: [0.6] },
   plots: [HIGH],
-  law: ["\\text{try again after every step, for } keep \\text{ seconds}"], where: "<code>feel.send(\"jump\", \"\", 0.12)</code>",
+  law: ["\\text{try again after every step, for } keep \\text{ seconds}"], where: "<code>motion.send(\"jump\", \"\", 0.12)</code>",
   how: "<p>An event that no sentence can answer right now is kept and asked again after every step, as long as you say. Games call this <em>input buffering</em>. 100 to 150 ms are usual.</p>",
-  uses: [["Input.is_action_just_pressed", "in your game; Feel itself never reads the hands"]],
-  code: ["feel_player.gd", "func _can_answer", 9], steps: [0.14, 0.14, 0.054, 0.013],
+  uses: [["Input.is_action_just_pressed", "in your game; gogomotion itself never reads the hands"]],
+  code: ["gogomotion_player.gd", "func _can_answer", 9], steps: [0.14, 0.14, 0.054, 0.013],
   ways: [{ n: "Not kept", acts: [[0.15, "send", "jump"], [0.6, "send", "jump"]], t: "The body was in the air, <code>if ground</code> was not true, and the press is lost. Players call this “the game ate my jump”." }, { n: "Far too early", acts: [[0.15, "send", "jump"], [0.4, "send", "jump", "", 0.12]], t: "After 120 ms it is forgotten." }] },
 
 { id: "T7", name: "steps", title: "Short steps", kind: "exact", err: "two steps a tick at 60, four at 30",
   line: "A tick is cut into steps of at most 1/120 s, so that a slow computer plays the same game.",
   panel: "tick",
   law: ["n = \\lceil 120 \\cdot \\Delta t_{tick} \\rceil"], where: "<i>n</i> steps in a tick",
-  how: "<p>Most of the library would be exact at any step length. A few things are not (M6, M10, V2, V3, T5): they get twice as good when the step gets half as long. And collisions, floors and events are looked at once per step, so short steps also mean quick answers.</p><p>The tick stays as long as your project says. Feel only looks more often inside it.</p>",
+  how: "<p>Most of the library would be exact at any step length. A few things are not (M6, M10, V2, V3, T5): they get twice as good when the step gets half as long. And collisions, floors and events are looked at once per step, so short steps also mean quick answers.</p><p>The tick stays as long as your project says. Gogomotion only looks more often inside it.</p>",
   uses: [["Engine.physics_ticks_per_second", "how long a tick is"], ["Node._physics_process", "once a tick"], ["@GlobalScope.ceili", "how many steps"]],
-  code: ["feel_player.gd", "static func steps_for(", 2], ways: [] },
+  code: ["gogomotion_player.gd", "static func steps_for(", 2], ways: [] },
 
 // ─── Values ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 { id: "V1", name: "= + *", title: "Many effects on one value", kind: "exact", err: "(10 + 10) · 2 = 40",
@@ -443,7 +443,7 @@ export const ENTRIES = [
   law: ["value = ( set + \\sum add ) \\cdot \\prod times"], where: "the last <code>=</code>, then every <code>+</code>, then every <code>*</code>",
   how: "<p>The order is fixed by the sign, not by who came first. So a hit may shake a camera that a sprint has already pulled back, and when the shake ends the camera is exactly where the sprint wants it.</p><p>An <code>=</code> that begins late works out where it has to start, so that the value stays where it is until the curve moves it.</p><p>This is what a <code>Tween</code> cannot do: it writes its value, and the last one to write wins.</p>",
   uses: [["@GlobalScope.lerp", "each effect by its share"]], notused: [["Tween", "one value, one owner"]],
-  code: ["feel_player.gd", "func _parts(", 26],
+  code: ["gogomotion_player.gd", "func _parts(", 26],
   ways: [{ n: "First times, then plus", acts: [[0.2, "send", "windup"], [0.65, "send", "hit"], [1.1, "send", "strike"]], plots: [{ k: ["actor.lean"], t: "Lean", u: "°", lines: [{ y: 10, t: "= 10", at: "n[0]", say: "= {n[0]}" }, { y: 20, t: "* 2", at: "n[0] * n[6]", say: "* {n[6]}" }, { y: 40, t: "+ 10", at: "(n[0] + n[3]) * n[6]", say: "+ {n[3]}" }] }], t: "10 · 2 = 20, then (10 + 10) · 2 = 40. Another way, the same end." }, { n: "The = comes last", acts: [[0.2, "send", "strike"], [0.65, "send", "hit"], [1.1, "send", "windup"]], plots: [{ k: ["actor.lean"], t: "Lean", u: "°", lines: [{ y: 10, t: "+ 10", at: "n[3]", say: "+ {n[3]}" }, { y: 20, t: "* 2", at: "n[3] * n[6]", say: "* {n[6]}" }, { y: 40, t: "= 10", at: "(n[0] + n[3]) * n[6]", say: "= {n[0]}" }] }], t: "10, then 10 · 2 = 20, then (10 + 10) · 2 = 40. It takes over at 20 without a jump." }, { n: "A kick on top", swap: ["* 2 both(2, 250ms)", "+ 25deg kick(3hz, 0.3)"], plots: [{ k: ["actor.lean"], t: "Lean", u: "°", lines: [{ y: 10, t: "= 10", at: "n[0]", say: "= {n[0]}" }, { y: 20, t: "+ 10", at: "n[0] + n[3]", say: "+ {n[3]}" }] }], t: "It swings around the 20° it finds and leaves them behind untouched." }] },
 
 { id: "V2", name: "always … follow", title: "Chasing something that moves", kind: "steps", err: "0.041 u at 10 u/s, does not grow",
@@ -454,7 +454,7 @@ export const ENTRIES = [
   law: ["y \\leftarrow \\text{lerp}( y, goal, 1 - e^{-\\Delta t / \\tau} )", "lag = v \\cdot \\tau"], where: "at <span data-live='n[1]'>8</span> u/s and <span data-live='n[3]'>200</span> ms the camera is <span data-live='n[1]*n[3]/1000' data-to='2'>1.6</span> u behind",
   how: "<p>The formula of C4 needs a goal that stands still. This goal moves, so the step only trusts it for 1/120 s. The camera then runs 4 ms ahead of the exact answer, always by the same amount, which nobody can see.</p>",
   uses: [["@GlobalScope.exp", "how much of the gap to close"], ["Vector3.lerp", "closes it"]],
-  code: ["feel_player.gd", "func _stand_set", 27], steps: [0.159, 0.081, 0.041, 0.021],
+  code: ["gogomotion_player.gd", "func _stand_set", 27], steps: [0.159, 0.081, 0.041, 0.021],
   ways: [{ n: "Tighter", swap: ["200ms", "60ms"], t: "Half a unit behind." }, { n: "Glued on", swap: [" follow(200ms)", ""], t: "No lag, and no feeling of speed: the world slides past a body that stands still." }] },
 
 { id: "V3", name: "with … spring", title: "A spring on something that moves", kind: "steps", err: "0.7° on a swing of 30°",
@@ -465,7 +465,7 @@ export const ENTRIES = [
   law: ["\\ddot{y} = \\omega^{2} ( goal - y ) - 2 d \\omega \\dot{y}"], where: "solved in four slices for each step",
   how: "<p>C5 with a goal that never stands still. The spring remembers its own speed, and that is what makes it swing past upright when the body brakes.</p>",
   uses: [],
-  code: ["feel_player.gd", "elif c.kernel == FeelKernel.SPRING:", 6], steps: [2.8, 1.4, 0.71, 0.37], unit: "°",
+  code: ["gogomotion_player.gd", "elif c.kernel == GogomotionKernel.SPRING:", 6], steps: [2.8, 1.4, 0.71, 0.37], unit: "°",
   ways: [{ n: "Damping 1", swap: ["0.25)", "1)"], t: "Follows heavily, without a swing." }, { n: "6 Hz", swap: ["3hz", "6hz"], t: "A stiffer antenna." }] },
 
 { id: "V4", name: "while", title: "As long as something is true", kind: "exact", err: "within 0.00001 at every frame rate",
@@ -476,7 +476,7 @@ export const ENTRIES = [
   law: ["level = \\text{lerp}( level_{from}, on ? 1 : 0, share )"], where: "<i>level<sub>from</sub></i> where it was when the state changed",
   how: "<p>Every change begins where the value is now, not where it should have been. Flick the state on and off as quickly as you like: there is never a jump.</p><p>With <code>follow</code> the goal may move as well, like the slope under a body: the value goes after it for as long as the state lasts.</p>",
   uses: [["@GlobalScope.lerpf", "from the old level to the new one"]],
-  code: ["feel_player.gd", "s.level = lerpf(s.from", 1],
+  code: ["gogomotion_player.gd", "s.level = lerpf(s.from", 1],
   ways: [{ n: "Let go half way", acts: [[0.2, "state", "lock", true], [0.38, "state", "lock", false]], t: "It turns round where it is." }, { n: "Flickering", acts: [[0.2, "state", "lock", true], [0.35, "state", "lock", false], [0.45, "state", "lock", true], [0.6, "state", "lock", false], [0.7, "state", "lock", true]], t: "Four changes in half a second, and still one smooth line." }] },
 
 { id: "V5", name: "outside", title: "A dead zone", kind: "exact", err: "within 0.00001 u at every frame rate",
@@ -487,7 +487,7 @@ export const ENTRIES = [
   law: ["y \\leftarrow goal - \\frac{goal - y}{| goal - y |} \\cdot r \\text{ if } | goal - y | > r"], where: "<i>r</i> the size of the zone",
   how: "<p>Inside the zone nothing happens. Outside, the camera is pulled along as if on a string of that length.</p>",
   uses: [["Vector3.length", "how far off is it?"]],
-  code: ["feel_player.gd", "func _held_back", 8],
+  code: ["gogomotion_player.gd", "func _held_back", 8],
   ways: [{ n: "And softly", swap: ["outside 2.7u", "follow(150ms) outside 2.7u"], t: "The string becomes elastic." }, { n: "A small zone", swap: ["2.7u", "0.8u"], t: "The first steps move it already." }] },
 
 { id: "V6", name: "yaw = …", title: "Turning the short way", kind: "exact", err: "from 350° to 90°: 100° forward, not 260° back",
@@ -496,9 +496,9 @@ export const ENTRIES = [
   scene: { seconds: 1.9, start: [0, 0, 0], target: [4, 0, 1.6], acts: [[0.3, "put", "target.pos", [3, 0, -3]], [0.85, "put", "target.pos", [-4, 0, -1.2]], [1.4, "put", "target.pos", [-3.4, 0, 2.4]]], cam: { ...TOP, away: 17 } },
   plots: [{ k: ["actor.yaw"], t: "Direction", u: "°" }],
   law: ["\\Delta = \\text{wrap}( goal - now, -180, 180 )"], where: "at most half a turn, whichever way is shorter",
-  how: "<p>Angles are a circle, numbers a line. 350° and 10° look far apart, but are neighbours. Feel measures the difference around the circle and then goes on counting, so the value may well be 400°: it is a turn and a bit.</p>",
+  how: "<p>Angles are a circle, numbers a line. 350° and 10° look far apart, but are neighbours. Gogomotion measures the difference around the circle and then goes on counting, so the value may well be 400°: it is a turn and a bit.</p>",
   uses: [["@GlobalScope.wrapf", "the short way round"], ["@GlobalScope.atan2", "the direction of a place"]],
-  code: ["feel_player.gd", "\"yaw\": # turn", 3],
+  code: ["gogomotion_player.gd", "\"yaw\": # turn", 3],
   ways: [{ n: "At once", swap: [" follow(90ms)", ""], t: "It points there in the next step." }] },
 
 { id: "V7", name: "inside", title: "Kept in a box", kind: "exact", err: "exactly at the edge",
@@ -507,9 +507,9 @@ export const ENTRIES = [
   scene: { seconds: 1.8, start: [-6, 0, 0], places: { world: { at: [-4, 0, -4], size: [6, 4, 8] } }, room: "world", acts: [[0.1, "signal", "stick", 1], [1.5, "signal", "stick", 0]] },
   plots: [{ k: ["cam.pos.x", "pos.x"], names: ["camera", "body"], t: "Place", u: "u", lines: [{ y: -4, t: "" }, { y: 2, t: "end of the room" }] }],
   law: ["y = \\min( \\max( y, a ), b )"], where: "<i>a</i> and <i>b</i> two corners of the room, for each axis",
-  how: "<p>First the camera chases as always, then the result is brought back into the room. An <code>AABB</code> in <code>feel.places</code> is all it needs.</p>",
+  how: "<p>First the camera chases as always, then the result is brought back into the room. An <code>AABB</code> in <code>motion.places</code> is all it needs.</p>",
   uses: [["Vector3.clamp", "back into the room"], ["AABB", "the room"]],
-  code: ["feel.gd", "if words[0] == \"inside\":", 3],
+  code: ["gogomotion.gd", "if words[0] == \"inside\":", 3],
   ways: [{ n: "A larger room", places: { world: { at: [-4, 0, -4], size: [9, 4, 8] } }, t: "Three units more." }] },
 
 { id: "V8", name: "lean = normal", title: "Square on a slope", kind: "exact", err: "exact on every slope tried",
@@ -520,7 +520,7 @@ export const ENTRIES = [
   law: ["lean = \\text{atan2}( n \\cdot way, n_{y} )"], where: "<i>n</i> the normal of the floor · <i>way</i> where the body is going",
   how: "<p>The ray that finds the floor also says which way it faces. Only the part of the tilt along the way counts: across the slope a body stays upright.</p>",
   uses: [["PhysicsDirectSpaceState3D.intersect_ray", "brings the normal along"], ["@GlobalScope.atan2", "the normal becomes an angle"]],
-  code: ["feel_player.gd", "\"lean\": # stands", 5],
+  code: ["gogomotion_player.gd", "\"lean\": # stands", 5],
   ways: [{ n: "Without a curve", swap: [" follow(50ms)", ""], t: "It snaps from one angle to the other." }, { n: "Slower", swap: ["50ms", "250ms"], t: "It has not reached one slope when the next begins." }, { n: "while ground", swap: ["always", "while ground"], t: "The same on the floor. In the air it lets go, and the body straightens up." }] },
 
 { id: "V9", name: "a..b", title: "From a signal to a range", kind: "exact", err: "exact",
@@ -531,19 +531,19 @@ export const ENTRIES = [
   law: ["x \\ge 0 : \\text{lerp}( neutral, b, x )", "x < 0 : \\text{lerp}( neutral, a, -x )"], where: "<i>neutral</i> is 1 for <code>*</code> and 0 otherwise",
   how: "<p>Signals such as <code>speed</code> run from 0 to 1 and simply pick from the range. Those that point both ways (<code>stick</code>, <code>turn</code>, <code>accel</code>, <code>climb</code>, <code>travel</code>) have a middle where nothing happens.</p>",
   uses: [["@GlobalScope.lerpf", "picks from the range"]],
-  code: ["feel_player.gd", "func _ranged", 11],
+  code: ["gogomotion_player.gd", "func _ranged", 11],
   ways: [{ n: "Half a push", acts: [[0.2, "signal", "stick", 0.5], [0.7, "signal", "stick", 0], [1, "signal", "stick", -0.5], [1.5, "signal", "stick", 0]], t: "Half the lean." }] },
 
 { id: "V10", name: "speed accel turn climb", title: "What a body says about itself", kind: "exact", err: "exact",
   line: "Four signals that you never have to send: they are read off the body’s own speed.",
   say: RUN + "demo.jump: on jump actor go 2.2u along up fall(74u/s2) keep 1",
-  scene: { seconds: 1.8, start: [-6, 0, 0], feel: { top_speed: 10 }, acts: [[0.15, "signal", "stick", 1], [0.6, "send", "jump"], [1.35, "signal", "stick", 0]] },
+  scene: { seconds: 1.8, start: [-6, 0, 0], motion: { top_speed: 10 }, acts: [[0.15, "signal", "stick", 1], [0.6, "send", "jump"], [1.35, "signal", "stick", 0]] },
   plots: [{ k: ["signal.speed"], t: "speed", u: "" }, { k: ["signal.accel"], t: "accel", u: "", lines: [{ y: 0 }] }, { k: ["signal.climb"], t: "climb", u: "", lines: [{ y: 0 }] }],
-  law: ["speed = \\min( 1, \\frac{| v |}{v_{top}} )", "accel = \\frac{\\Delta | v |}{v_{top} \\Delta t} \\cdot 0.2 \\text{ s}"], where: "<i>v<sub>top</sub></i> is <code>feel.top_speed</code>, here 10 u/s",
+  law: ["speed = \\min( 1, \\frac{| v |}{v_{top}} )", "accel = \\frac{\\Delta | v |}{v_{top} \\Delta t} \\cdot 0.2 \\text{ s}"], where: "<i>v<sub>top</sub></i> is <code>motion.top_speed</code>, here 10 u/s",
   how: "<p><code>speed</code> 1 is top speed. <code>accel</code> 1 is from standing to top speed within 200 ms. <code>turn</code> 1 is half a turn in a second, <code>climb</code> 1 is top speed upwards. So a sentence written for a snail also fits a race car.</p>",
   uses: [["@GlobalScope.clampf", "keeps them in −1 … 1"], ["Vector3.signed_angle_to", "which way it turns"]],
-  code: ["feel_player.gd", "func _read_speed", 14],
-  ways: [{ n: "A higher top speed", feel: { top_speed: 24 }, t: "The same run, but now it counts as slow: 8 of 24." }] },
+  code: ["gogomotion_player.gd", "func _read_speed", 14],
+  ways: [{ n: "A higher top speed", motion: { top_speed: 24 }, t: "The same run, but now it counts as slow: 8 of 24." }] },
 
 // ─── Pose ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 { id: "P1", name: "stretch", title: "Squash and stretch", kind: "exact", err: "volume 1 at every stretch",
@@ -552,9 +552,9 @@ export const ENTRIES = [
   scene: { seconds: 1.2, start: [0, 0, 0], acts: [[0.15, "send", "jump"]], cam: { away: 13, above: 2 } },
   plots: [{ k: ["actor.stretch", "1/actor.stretch"], names: ["length", "height"], t: "Size", u: "u", lines: [{ y: 1 }] }, HIGH],
   law: ["size = ( s, \\frac{1}{s}, 1 )"], where: "<i>s</i> the value of <code>actor.stretch</code>",
-  how: "<p>One number, two sides. The feet stay on the floor while the body is squashed, because its middle is lifted by half its height (P2).</p><p>Only the mesh in <code>feel.looks</code> is scaled. The shape that collides keeps its size, or a stretched body would get stuck in walls.</p>",
+  how: "<p>One number, two sides. The feet stay on the floor while the body is squashed, because its middle is lifted by half its height (P2).</p><p>Only the mesh in <code>motion.looks</code> is scaled. The shape that collides keeps its size, or a stretched body would get stuck in walls.</p>",
   uses: [["Basis.from_scale", "the squash"], ["Transform3D", "where the mesh is held"]],
-  code: ["feel_things.gd", "func pose", 8],
+  code: ["gogomotion_things.gd", "func pose", 8],
   ways: [{ n: "Much more", swap: ["0.65", "0.4", "1.7", "2.6"], t: "A cartoon." }, { n: "With a spring", swap: ["1.7 decay(80ms)", "1.7 kick(5hz, 0.2)"], t: "Jelly." }] },
 
 { id: "P2", name: "spin", title: "Rolling without sinking in", kind: "exact", err: "0 u, checked every 15°",
@@ -565,7 +565,7 @@ export const ENTRIES = [
   law: ["h = \\frac{1}{2} ( | \\sin \\alpha | \\cdot length + | \\cos \\alpha | \\cdot height )"], where: "<i>α</i> the spin",
   how: "<p>That is half the height of a rectangle turned by α: exactly the distance from its middle to its lowest corner. So the corner touches the floor, at every angle.</p><p>A lean is not lifted: a body that leans by 10° dips its lower edge by 0.08 u, which reads as weight.</p>",
   uses: [["Basis", "the turn"], ["@GlobalScope.sin", "how high the corner stands"]],
-  code: ["feel_things.gd", "var rise", 1],
+  code: ["gogomotion_things.gd", "var rise", 1],
   ways: [{ n: "A cube", swap: ["1.5 out", "1 out"], t: "Up by 0.21 u at 45°." }, { n: "Longer still", swap: ["1.5 out", "2.3 out"], t: "Tumbles like a plank." }] },
 
 // ─── Camera ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -575,9 +575,9 @@ export const ENTRIES = [
   scene: { seconds: 1.2, start: [0, 0, 0], boxes: [GROUND, block(3, 0, 1, 1.6), block(-3.4, 0, 1, 1.6)], acts: [[0.3, "send", "cue"]] },
   plots: [{ k: ["cam.zoom"], t: "Zoom", u: "×" }, { k: ["fov"], t: "Angle of the camera", u: "°" }],
   law: ["\\alpha = 2 \\arctan \\frac{\\tan ( \\alpha_{0} / 2 )}{zoom}"], where: "<i>α</i><sub>0</sub> the angle at rest, here 30°",
-  how: "<p>Dividing the angle by the zoom would be wrong: size on the screen goes with the tangent of the half angle. Feel divides the tangent, so <code>cam.zoom</code> means what it says.</p>",
+  how: "<p>Dividing the angle by the zoom would be wrong: size on the screen goes with the tangent of the half angle. Gogomotion divides the tangent, so <code>cam.zoom</code> means what it says.</p>",
   uses: [["Camera3D.fov", "is set once for every picture"], ["@GlobalScope.atan", "from the tangent back to the angle"], ["Engine.get_physics_interpolation_fraction", "how far between two ticks the picture is"]],
-  code: ["feel.gd", "func _process", 9],
+  code: ["gogomotion.gd", "func _process", 9],
   ways: [{ n: "Wider", swap: ["1.8", "0.6"], t: "Below 1 it opens. Speed looks faster that way." }, { n: "A kick", swap: ["both(2, 500ms)", "decay(90ms)"], t: "In at once, then back: the zoom of a hit." }] },
 
 { id: "K2", name: "zoom … at", title: "Zooming on a place", kind: "exact", err: "within 0.16 of 800 picture points",
@@ -588,7 +588,7 @@ export const ENTRIES = [
   law: ["c' = p + \\frac{c - p}{zoom}"], where: "<i>c</i> what the camera looks at · <i>p</i> the place that has to stay",
   how: "<p>A plain zoom grows from the middle of the picture, and a contact at the edge would be thrown out of it. So the camera is moved towards the contact by just as much as the zoom brings things nearer.</p>",
   uses: [["Node3D.global_position", "moved a little"], ["Camera3D.fov", "opened or closed"]],
-  code: ["feel_player.gd", "func framed", 9],
+  code: ["gogomotion_player.gd", "func framed", 9],
   ways: [{ n: "Without a place", swap: [" at contact", ""], t: "The contact is pushed towards the edge of the picture and comes back." }] },
 
 { id: "K3", name: "boom", title: "Where the camera stands", kind: "exact", err: "exact",
@@ -597,9 +597,9 @@ export const ENTRIES = [
   scene: { seconds: 1.5, start: [0, 0, 0], boxes: [GROUND, block(3, 0, 1, 1.6), block(-3.4, 0, 1, 1.6)], acts: [[0.3, "send", "cue"]] },
   plots: [{ k: ["cam.yaw", "cam.pitch"], names: ["yaw", "pitch"], t: "Angles", u: "°" }, { k: ["cam.dist"], t: "Distance", u: "× its usual" }],
   law: ["p = c + R( pitch, yaw, roll ) \\cdot ( 0, 0, away \\cdot dist )"], where: "<i>c</i> what it looks at · <i>R</i> a turn",
-  how: "<p>The camera hangs on a stick behind what it looks at. Turning the stick swings the camera round, and the picture keeps its middle. In your own project the values at rest are <code>feel.pitch</code>, <code>feel.yaw</code>, <code>feel.away</code> and <code>feel.above</code>.</p>",
+  how: "<p>The camera hangs on a stick behind what it looks at. Turning the stick swings the camera round, and the picture keeps its middle. In your own project the values at rest are <code>motion.pitch</code>, <code>motion.yaw</code>, <code>motion.away</code> and <code>motion.above</code>.</p>",
   uses: [["Basis.from_euler", "the three angles"], ["Node3D.global_basis", "is set once a tick"]],
-  code: ["feel.gd", "func _hold_camera", 10],
+  code: ["gogomotion.gd", "func _hold_camera", 10],
   ways: [{ n: "Only a roll", swap: ["cam.yaw + 50deg", "cam.roll + 8deg", "cam.pitch + 14deg", "cam.pitch + 0deg", "cam.dist * 0.75", "cam.dist * 1"], t: "8° are a lot: the horizon is what we stand on." }] },
 
 // ─── Thrown out ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -609,9 +609,9 @@ export const ENTRIES = [
   scene: { seconds: 1.1, start: [-5, 0, 0], acts: [[0.2, "send", "dash"]] },
   plots: [{ ...WAY, births: "ghost" }],
   law: ["x_{i} = x_{0} + i \\cdot gap"], where: "each is put where it was due, not where the step ended",
-  how: "<p>In its first step this body moves 0.33 u; a faster one moves several gaps at once. Feel counts the way that is still missing and sets each copy back to its place between two steps.</p>",
+  how: "<p>In its first step this body moves 0.33 u; a faster one moves several gaps at once. Gogomotion counts the way that is still missing and sets each copy back to its place between two steps.</p>",
   uses: [["Vector3.length", "how far since the last one"]],
-  code: ["feel_player.gd", "func _repeat", 18],
+  code: ["gogomotion_player.gd", "func _repeat", 18],
   ways: [{ n: "Every 0.4 u", swap: ["every 1u", "every 0.4u"], t: "A streak." }, { n: "By time instead", swap: ["every 1u", "every 40ms"], t: "Now they stand far apart where it is fast, and crowd together at the end (E2)." }] },
 
 { id: "E2", name: "every … ms", title: "One for every moment", kind: "exact", err: "born at the exact time",
@@ -622,7 +622,7 @@ export const ENTRIES = [
   law: ["age_{i} = t - i \\cdot gap"], where: "each is born as old as it should be by now",
   how: "<p>If two were due since the last step, both are thrown, and the older one is already older. A row of puffs therefore always looks the same, at 30 ticks as at 240.</p>",
   uses: [],
-  code: ["feel_player.gd", "func _repeat", 18],
+  code: ["gogomotion_player.gd", "func _repeat", 18],
   ways: [{ n: "Every 20 ms", swap: ["every 60ms", "every 20ms"], t: "A cloud." }, { n: "Five of them", swap: ["emit dust", "emit dust 5"], t: "With <code>every</code>, a number says how many in all: five, one after the other, and then no more." }] },
 
 { id: "E3", name: "emit", title: "How a thing grows and fades", kind: "exact", err: "0.0417 u in every picture at 240 a second",
@@ -633,7 +633,7 @@ export const ENTRIES = [
   law: ["r = \\text{lerp}( r_{0}, r_{1}, share )", "\\alpha = 1 - \\frac{age}{life}"], where: "<i>r</i><sub>0</sub>, <i>r</i><sub>1</sub> the two sizes in the sentence",
   how: "<p>Nothing is moved from picture to picture. A ring is one line in a list: what, where, since when, along which curve. It is drawn for the very moment of the picture, so it grows in every picture even when the tick stands still between them.</p><p>They freeze with the world (T3). If you would rather use your own particles, listen to the signal <code>threw</code>.</p>",
   uses: [["MeshInstance3D", "a pool of plain meshes"], ["Engine.get_physics_interpolation_fraction", "the moment of the picture"]], notused: [["GPUParticles3D", "would not freeze with the world, nor look the same twice"]],
-  code: ["feel_things.gd", "func draw_things", 7],
+  code: ["gogomotion_things.gd", "func draw_things", 7],
   ways: [{ n: "With a freeze", plus: "demo.stop: on hit world.time = 0 hold(120ms)", t: "The ring waits as well, because it lives on the clock of the world." }, { n: "At an even speed", swap: ["ring out(2,", "ring in(1,"], t: "Reads as a wave rather than a burst." }] },
 
 { id: "E4", name: "seed", title: "Chance that repeats", kind: "exact", err: "the same in every picture",
@@ -644,7 +644,7 @@ export const ENTRIES = [
   law: ["seed_{n+1} = seed_{n} + 17"], where: "every thrown thing gets its own",
   how: "<p>Each thing keeps one number. Before it is drawn the random generator is set to it, and so throws the same dice every time. No list of particles is stored, and yet each puff has its own way, size and turn.</p>",
   uses: [["RandomNumberGenerator.seed", "the same dice in every picture"], ["RandomNumberGenerator.randf_range", "size, way and turn of each"]],
-  code: ["feel_things.gd", "func draw_thing(", 8],
+  code: ["gogomotion_things.gd", "func draw_thing(", 8],
   ways: [{ n: "Many", swap: ["dust 11", "dust 40"], t: "All smoke is one draw call, up to 512 puffs." }] },
 
 { id: "E5", name: "debris", title: "Pieces that fall", kind: "exact", err: "the law of falling, as in M4",
@@ -655,7 +655,7 @@ export const ENTRIES = [
   law: ["y = v t - \\frac{1}{2} g t^{2}"], where: "<i>v</i> between 2 and 6.5 u/s, by chance",
   how: "<p>They do not collide: they are gone after half a second, and nobody has ever missed it. What should lie around and be kicked is a job for Godot’s <code>RigidBody3D</code>, or for a crowd (G1).</p>",
   uses: [["RandomNumberGenerator.randf_range", "the start of each piece"]], notused: [["RigidBody3D", "too much for something that lives half a second"]],
-  code: ["feel_things.gd", "\"debris\":", 5],
+  code: ["gogomotion_things.gd", "\"debris\":", 5],
   gravity: "Their own, from <code>fall(…)</code>.",
   ways: [{ n: "On the moon", swap: ["14u/s2", "4u/s2"], t: "They are still rising when they fade." }] },
 
@@ -688,7 +688,7 @@ export const ENTRIES = [
   law: ["t_{i} = \\frac{| p_{i} - p |}{speed}", "strength_{i} = 1 - \\frac{| p_{i} - p |}{reach}"], where: "<i>p</i> where it happened · <i>p<sub>i</sub></i> where the body stands",
   how: "<p>Each body gets its own start, which may lie in the future: the shader waits for it. For ten thousand bodies the processor works once, when the event is sent, and then not at all.</p>",
   uses: [["Vector3.length", "how far away"], ["MultiMesh.get_instance_transform", "where each one stands"]],
-  code: ["feel_crowd.gd", "func send_from", 8] },
+  code: ["gogomotion_crowd.gd", "func send_from", 8] },
 
 { id: "G4", name: "alpha", title: "Fading without sorting", kind: "gpu", err: "draws exactly 25, 50 and 75 % of the points",
   line: "Glass is expensive: it has to be drawn from back to front. A sieve is not.",
@@ -708,7 +708,7 @@ export const ENTRIES = [
   law: ["\\alpha = \\text{smoothstep}( wear, 1, noise ) \\cdot ( 1 - age )"], where: "<i>wear</i> grows with the age: the noise is eaten from its thin places",
   how: "<p>All puffs of a scene are one <code>MultiMesh</code> and one draw call, 512 at most. Two layers of noise move across each other; as a puff gets older the threshold rises, so it is torn into shreds instead of just growing pale.</p>",
   uses: [["MultiMesh", "all puffs in one call"], ["MultiMesh.set_instance_custom_data", "age and chance of each"]],
-  code: ["feel_smoke.gd", "func puff", 12] },
+  code: ["gogomotion_smoke.gd", "func puff", 12] },
 
 { id: "G6", name: "style", title: "Another look, wiped across", kind: "gpu", err: "the edge is where its curve says, to one point",
   line: "The same bodies as a woodcut, a blueprint, a film noir. The sentence is the art direction.",
@@ -718,7 +718,7 @@ export const ENTRIES = [
   law: ["colour = finish( light( surface( x ) ) )"], where: "three passes, each with twelve kinds",
   how: "<p>Two helper cameras draw how brightly each point is lit and which way it faces. From those two pictures and the colours a full-screen shader makes the look, in three passes. <code>look.wipe</code> is a value like any other, so any curve may pull the curtain.</p>",
   uses: [["SubViewport", "the two helper pictures"], ["CanvasLayer", "lies over the picture"], ["ShaderMaterial", "the three passes"]],
-  code: ["feel_style.gd", "func update", 14] },
+  code: ["gogomotion_style.gd", "func update", 14] },
 
 // ─── Between ticks ───────────────────────────────────────────────────────────────────────────────────────────────────
 { id: "S1", name: "interpolation", title: "The pictures between two ticks", kind: "godot", err: "every picture moves, at 240 a second",
@@ -726,7 +726,7 @@ export const ENTRIES = [
   panel: "between",
   law: ["p_{shown} = \\text{lerp}( p_{last}, p_{now}, f )"], where: "<i>f</i> how far the picture is between the two ticks",
   how: "<p>The physics works at a steady beat, the screen at its own. Without help a body would stand still for three pictures and jump in the fourth. Godot’s <b>physics interpolation</b> draws each body between its last two places. The price is one tick of delay, 16.7 ms.</p>",
-  table: [["Place, turn and stretch of the body", "in every picture", "Godot’s physics interpolation"], ["Place and turn of the camera", "in every picture", "Godot’s physics interpolation"], ["Opening of the camera, <code>cam.zoom</code>", "in every picture", "Feel, once per picture"], ["Thrown things", "in every picture", "Feel, from their age"], ["Crowds", "in every picture", "The graphics card"], ["<code>flash</code>", "only with the tick", "Nobody yet"]],
-  uses: [["Node.physics_interpolation_mode", "is on; Feel sees to it"], ["Engine.get_physics_interpolation_fraction", "for what Feel draws itself"], ["Node3D.get_global_transform_interpolated", "where the body is seen"], ["Node.reset_physics_interpolation", "after a jump cut"]],
-  code: ["feel.gd", "func _process", 9], ways: [] },
+  table: [["Place, turn and stretch of the body", "in every picture", "Godot’s physics interpolation"], ["Place and turn of the camera", "in every picture", "Godot’s physics interpolation"], ["Opening of the camera, <code>cam.zoom</code>", "in every picture", "gogomotion, once per picture"], ["Thrown things", "in every picture", "gogomotion, from their age"], ["Crowds", "in every picture", "The graphics card"], ["<code>flash</code>", "only with the tick", "Nobody yet"]],
+  uses: [["Node.physics_interpolation_mode", "is on; gogomotion sees to it"], ["Engine.get_physics_interpolation_fraction", "for what gogomotion draws itself"], ["Node3D.get_global_transform_interpolated", "where the body is seen"], ["Node.reset_physics_interpolation", "after a jump cut"]],
+  code: ["gogomotion.gd", "func _process", 9], ways: [] },
 ];

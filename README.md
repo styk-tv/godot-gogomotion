@@ -11,7 +11,7 @@ hero.library: use jump.body, trace.afterimages, camera.look_ahead
 
 Motion visualisation credit: [Daniel Davis](https://www.linkedin.com/in/daniel-%F0%9F%94%9Cgdc-davis-36670a410/). The motion GIFs in his series of LinkedIn posts were the inspiration for this library and its site.
 
-In code it is called `Feel`: the folder is `addons/feel`, the classes are `Feel`, `FeelPlayer`, `FeelCrowd` and so on, and the text files end in `.feel`.
+The folder is `addons/gogomotion`, the classes are `Gogomotion`, `GogomotionPlayer`, `GogomotionCrowd` and so on, and the text files end in `.gogomotion`.
 
 ![A wave runs through 2760 blocks](site/plates/G3.jpg)
 
@@ -28,7 +28,7 @@ In code it is called `Feel`: the folder is `addons/feel`, the classes are `Feel`
 
 ## Install
 
-Copy `addons/feel` into your project's `addons` folder. There is no plugin to switch on. Then switch on **Project Settings → Physics → Common → Physics Interpolation**.
+Copy `addons/gogomotion` into your project's `addons` folder. There is no plugin to switch on. Then switch on **Project Settings → Physics → Common → Physics Interpolation**.
 
 Built and tested with Godot 4.8 and the Compatibility renderer.
 
@@ -36,7 +36,7 @@ To see it move first, open this folder in Godot and press F5: a small course wit
 
 ## From an empty scene
 
-Save this as `hero.feel`:
+Save this as `hero.gogomotion`:
 
 ```
 hero.run: with stick actor.vel = 0u/s..13u/s follow(60ms) along aim if ground
@@ -50,7 +50,7 @@ Then add this script to an empty `Node3D` and run the scene:
 ```gdscript
 extends Node3D
 
-var feel := Feel.new()
+var motion := Gogomotion.new()
 var hero := CharacterBody3D.new()
 
 
@@ -71,18 +71,18 @@ func _ready() -> void:
 	sun.rotation_degrees = Vector3(-50, -30, 0)
 	add_child(sun)
 
-	feel.body = hero
-	feel.looks = box(hero, Vector3.ONE, Vector3(0, 0.5, 0), Color("C9CDD2")) # is squashed and leaned; the body never is
-	feel.camera = camera
-	feel.setup = ["res://hero.feel"]
-	add_child(feel)
+	motion.body = hero
+	motion.looks = box(hero, Vector3.ONE, Vector3(0, 0.5, 0), Color("C9CDD2")) # is squashed and leaned; the body never is
+	motion.camera = camera
+	motion.setup = ["res://hero.gogomotion"]
+	add_child(motion)
 
 
 func _physics_process(_dt: float) -> void:
 	var way := Input.get_axis("ui_left", "ui_right")
-	if way: feel.aim = Vector3.RIGHT * signf(way)
-	feel.player.signals.stick = absf(way)
-	if Input.is_action_just_pressed("ui_accept"): feel.send("jump", "", 0.12) # 120 ms too early still counts
+	if way: motion.aim = Vector3.RIGHT * signf(way)
+	motion.player.signals.stick = absf(way)
+	if Input.is_action_just_pressed("ui_accept"): motion.send("jump", "", 0.12) # 120 ms too early still counts
 
 
 func box(on: Node3D, size: Vector3, at: Vector3, color: Color) -> MeshInstance3D:
@@ -104,7 +104,7 @@ func shape(on: Node3D, size: Vector3, at: Vector3) -> void:
 	on.add_child(solid)
 ```
 
-Arrows run, Enter or space jumps. Now change `2.6u` in `hero.feel` while it runs and save: the next jump is a different one. A line with a mistake is named in the output and refused, and the last good version stays.
+Arrows run, Enter or space jumps. Now change `2.6u` in `hero.gogomotion` while it runs and save: the next jump is a different one. A line with a mistake is named in the output and refused, and the last good version stays.
 
 ## How a sentence works
 
@@ -118,26 +118,26 @@ Arrows run, Enter or space jumps. Now change `2.6u` in `hero.feel` while it runs
 | Curve | `in` `out` `both` `follow` `spring` `decay` `kick` `shake` `hold` `fall` |
 | Only if | `if ground`, `keep 1` |
 
-`addons/feel/sets/` holds the ready-made sentences, by section as in the docs. `use jump.body, trace.afterimages` takes them into your own. `addons/feel/words.txt` lists every word the language knows.
+`addons/gogomotion/sets/` holds the ready-made sentences, by section as on the site. `use jump.body, trace.afterimages` takes them into your own. `addons/gogomotion/words.txt` lists every word the language knows.
 
 ## The parts
 
 | File | What it is for |
 |---|---|
-| `feel.gd` | The node. Moves the body with collisions, squashes the mesh, holds the camera, draws dust and sparks |
-| `feel_player.gd` | The sentences at work. Knows no nodes; use it directly for enemies, doors or menus |
-| `feel_book.gd` | Reads `.feel` files |
-| `feel_crowd.gd` | Thousands of small bodies that answer the same sentences, worked out by the graphics card |
-| `feel_style.gd` | Draws simple shapes in a style made of three passes: surface, light, finish |
-| `feel_things.gd`, `feel_shapes.gd`, `feel_smoke.gd` | Draw thrown things as plain shapes. Their colours can be set, for example `FeelShapes.TENSION = Color.CRIMSON`. Set `draws` to false and listen to `threw` to show your own particles or play sounds |
+| `gogomotion.gd` | The node. Moves the body with collisions, squashes the mesh, holds the camera, draws dust and sparks |
+| `gogomotion_player.gd` | The sentences at work. Knows no nodes; use it directly for enemies, doors or menus |
+| `gogomotion_book.gd` | Reads `.gogomotion` files |
+| `gogomotion_crowd.gd` | Thousands of small bodies that answer the same sentences, worked out by the graphics card |
+| `gogomotion_style.gd` | Draws simple shapes in a style made of three passes: surface, light, finish |
+| `gogomotion_things.gd`, `gogomotion_shapes.gd`, `gogomotion_smoke.gd` | Draw thrown things as plain shapes. Their colours can be set, for example `GogomotionShapes.TENSION = Color.CRIMSON`. Set `draws` to false and listen to `threw` to show your own particles or play sounds |
 | `tools/film.gd` | Films a running scene with ffmpeg. Only for development |
 
-- **Surfaces:** `set_meta("feel", "ramp")` on a collider gives it a name for `while ramp` or `on touch(box)`.
-- **Places:** `feel.places.anchor = $Hook` makes `at anchor` or `round anchor` work. `feel.places.world = AABB(…)`, in u, is the room that `inside world` and `camera.bounds` keep to.
-- **Gravity:** `feel.turn(basis)` makes another way up. The body keeps its speed.
-- **Many things, one book:** give every door or weight a `FeelPlayer` of its own with `player.cast = ["door"]`; it then plays only the clauses about doors. `player.moves("door")` says whether it is still under way.
-- **Freeze:** `feel.pace()` is 0 while `world.time = 0`, for everything else that should stop too.
-- **Exported games:** add `*.feel, *.txt` to the export filter. A `.feel` file beside the program, at the same path as in the project, is meant to win over the one inside.
+- **Surfaces:** `set_meta("gogomotion", "ramp")` on a collider gives it a name for `while ramp` or `on touch(box)`.
+- **Places:** `motion.places.anchor = $Hook` makes `at anchor` or `round anchor` work. `motion.places.world = AABB(…)`, in u, is the room that `inside world` and `camera.bounds` keep to.
+- **Gravity:** `motion.turn(basis)` makes another way up. The body keeps its speed.
+- **Many things, one book:** give every door or weight a `GogomotionPlayer` of its own with `player.cast = ["door"]`; it then plays only the clauses about doors. `player.moves("door")` says whether it is still under way.
+- **Freeze:** `motion.pace()` is 0 while `world.time = 0`, for everything else that should stop too.
+- **Exported games:** add `*.gogomotion, *.txt` to the export filter. A `.gogomotion` file beside the program, at the same path as in the project, is meant to win over the one inside.
 
 ## Tests
 
@@ -147,7 +147,7 @@ godot --headless --fixed-fps 60 --path . --script tests/run.gd
 godot --headless --fixed-fps 240 --path . --script tests/algorithms.gd
 ```
 
-The second compares every algorithm with a textbook formula or with Godot's own functions. [SPEC.FEEL-LIB.v0.2.md](SPEC.FEEL-LIB.v0.2.md) explains them all.
+The second compares every algorithm with a textbook formula or with Godot's own functions. [SPEC.GOGOMOTION.v0.2.md](SPEC.GOGOMOTION.v0.2.md) explains them all.
 
 They do not see shaders: without a window Godot does not compile them.
 
@@ -162,7 +162,7 @@ node pages/make.mjs --texts       # writes the pages from the last recordings
 node pages/cards.mjs              # the pictures that a shared link shows, and the icons (needs Chrome)
 ```
 
-`pages/names.mjs` holds the address, title and description of every page. A page is called after a part of the library, and an anchor after that part and a name, like the sentences in the `.feel` files: `algorithms-moves.html#moves.jump`, `pieces-jump.html#jump.pivot_jump`.
+`pages/names.mjs` holds the address, title and description of every page. A page is called after a part of the library, and an anchor after that part and a name, like the sentences in the `.gogomotion` files: `algorithms-moves.html#moves.jump`, `pieces-jump.html#jump.pivot_jump`.
 
 `site/motion.js` is a copy of the library in JavaScript, so that sentences can be changed on the page. `make.mjs` plays every scene in both and stops if they differ by more than 0.002 cube edges in any tick. After a change to the library, change `site/motion.js` as well. You need Node 20, Godot 4.8 and ffmpeg; `GODOT` and `FFMPEG` say where they are.
 
@@ -185,7 +185,7 @@ crowd.send_from("hit", at, 30.0, 52.0)      # a wave from there: speed, reach
 
 ## Styles
 
-A style is three names: `style.noir: on style(noir) look.surface = black_white, look.light = hard_shadow, look.finish = gobo_rim`. Any surface, light and finish go together. In your `.feel` file:
+A style is three names: `style.noir: on style(noir) look.surface = black_white, look.light = hard_shadow, look.finish = gobo_rim`. Any surface, light and finish go together. In your `.gogomotion` file:
 
 ```
 hero.look: use style.noir; on style look.wipe = 0, look.wipe = 1 both(2, 800ms)
@@ -194,21 +194,21 @@ hero.look: use style.noir; on style look.wipe = 0, look.wipe = 1 both(2, 800ms)
 And in the scene above:
 
 ```gdscript
-var style: FeelStyle # beside `feel`
+var style: GogomotionStyle # beside `motion`
 
 # at the end of _ready()
-	style = FeelStyle.new(camera)
+	style = GogomotionStyle.new(camera)
 	style.at_once = true
 	style.colors([Color("C9CDD2")]) # of the bodies from number 2 on
 	camera.add_child(style)
-	add_child(FeelStyle.lamp())
+	add_child(GogomotionStyle.lamp())
 	var ground_mesh: MeshInstance3D = ground.get_child(0)
-	FeelStyle.add(ground_mesh, 1) # 1 is always the ground
-	FeelStyle.add(feel.looks, 2)
+	GogomotionStyle.add(ground_mesh, 1) # 1 is always the ground
+	GogomotionStyle.add(motion.looks, 2)
 	ground_mesh.layers = 0 # only the style draws them now
-	feel.looks.layers = 0
-	style.follow(feel.player)
-	feel.send("style", "noir")
+	motion.looks.layers = 0
+	style.follow(motion.player)
+	motion.send("style", "noir")
 
 # and once for each picture
 func _process(_dt: float) -> void:
@@ -221,14 +221,14 @@ func _process(_dt: float) -> void:
 | `keeps` | Lines, sparks and coloured light of the camera's own picture lie over the style |
 | `night` | Styles that print dark on paper draw light lines on black |
 | `stands_out` | How much of its own colour the first body keeps in every style |
-| `panes` | Up to 24 rectangles in the world with a style of their own. Each `FeelStyle.Pane` has a player, so `style(noir)` sent there wipes only that one. `at` and `half` say where it is, `light` below 1 puts it in the shade |
+| `panes` | Up to 24 rectangles in the world with a style of their own. Each `GogomotionStyle.Pane` has a player, so `style(noir)` sent there wipes only that one. `at` and `half` say where it is, `light` below 1 puts it in the shade |
 | `colors(of, haze)` | The colour of each numbered body, and how far it sinks into the ground |
 
 `look.dark` and `look.reach` leave only a circle of light around the first body. The events `surface`, `light` and `finish` wipe one more pass in, `return` takes them away.
 
 ## License
 
-- **The library and all other code** are under the [MIT License](LICENSE), © 2026 [Peter Styk](https://styk.tv). `addons/feel` has a copy of it, so that it comes along when you copy the folder.
+- **The library and all other code** are under the [MIT License](LICENSE), © 2026 [Peter Styk](https://styk.tv). `addons/gogomotion` has a copy of it, so that it comes along when you copy the folder.
 - **The content of the site**, its texts, films, pictures and charts, is under [Creative Commons Attribution 4.0](site/CC-BY-4.0.txt). Whoever uses any of it credits the project:
 
   > From [godot-gogomotion](https://godot-gogomotion.styk.tv) by [Peter Styk](https://styk.tv), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Project: [styk-tv/godot-gogomotion](https://github.com/styk-tv/godot-gogomotion).

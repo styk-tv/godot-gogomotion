@@ -3,7 +3,7 @@
 import fs from "fs"; import { createRequire } from "module";
 import { ENTRIES } from "./catalog.mjs";
 const here = new URL(".", import.meta.url).pathname, Motion = createRequire(import.meta.url)(here + "../site/motion.js"), { sub, len } = Motion.v;
-const words = fs.readFileSync(here + "../addons/feel/words.txt", "utf8");
+const words = fs.readFileSync(here + "../addons/gogomotion/words.txt", "utf8");
 export const LIMIT = 0.002;
 
 /** All scenes that both can play: name, entry, spec, and the values the charts ask for. */

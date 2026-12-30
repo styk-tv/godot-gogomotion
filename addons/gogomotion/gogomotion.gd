@@ -1,15 +1,15 @@
-class_name Feel
+class_name Gogomotion
 extends Node
 ## Gives a body its feel from setup files. Works in the physics tick; Godot itself draws the pictures between
 ## two ticks (physics interpolation), so a game looks smooth and plays the same on every screen.
 ##
-##   var feel := Feel.new()
-##   feel.body = $Hero              # a CharacterBody3D, or any Node3D that needs no walls
-##   feel.looks = $Hero/Mesh        # is squashed, leaned and turned; the body itself never is
-##   feel.camera = $Camera3D
-##   feel.setup = ["setup/hero.feel"]
-##   add_child(feel)
-##   feel.send("jump"); feel.player.signals.stick = 0.7; feel.aim = Vector3.RIGHT
+##   var motion := Gogomotion.new()
+##   motion.body = $Hero              # a CharacterBody3D, or any Node3D that needs no walls
+##   motion.looks = $Hero/Mesh        # is squashed, leaned and turned; the body itself never is
+##   motion.camera = $Camera3D
+##   motion.setup = ["setup/hero.gogomotion"]
+##   add_child(motion)
+##   motion.send("jump"); motion.player.signals.stick = 0.7; motion.aim = Vector3.RIGHT
 ##
 ## Every sentence in the setup files plays, with all it uses from the library. A saved file shows at once.
 ## The collision shape should begin 0.3 u above the feet: floors, steps and ramps are felt with rays.
@@ -18,7 +18,7 @@ signal raised(event: String, detail: String)
 signal threw(thing: Dictionary) ## Something was thrown out; also "sound" and "haptic", which are not drawn.
 signal reloaded(errors: PackedStringArray) ## Empty when the new files are in use.
 
-const SETS := "res://addons/feel/sets/"
+const SETS := "res://addons/gogomotion/sets/"
 const STEEP := 0.7 # below this the normal of a surface belongs to a wall
 
 @export var setup: PackedStringArray
@@ -39,9 +39,9 @@ const STEEP := 0.7 # below this the normal of a surface belongs to a wall
 @export var look := Vector3.ZERO ## u; what it looks at when the camera does not follow the body by itself.
 @export var follows := true
 
-var player := FeelPlayer.new()
-var book := FeelBook.new()
-var things := FeelThings.new()
+var player := GogomotionPlayer.new()
+var book := GogomotionBook.new()
+var things := GogomotionThings.new()
 var aim := Vector3.RIGHT ## Which way the body faces or is steered, seen by itself: y is always up.
 var places := {} ## name -> Node3D, or Vector3 in the body's own terms: `anchor`, `poi`, `next` ... An AABB is a room for `inside world`.
 var frame := Basis.IDENTITY ## How the body's own up stands in the world. Change it with `turn`.
@@ -204,7 +204,7 @@ static func find(path: String) -> String:
 func reload() -> bool:
 	_files.clear()
 	for file in DirAccess.get_files_at(SETS):
-		if file.get_extension() == "feel":
+		if file.get_extension() == "gogomotion":
 			_files.append(find(SETS + file))
 	for path in setup:
 		_files.append(find(path))
@@ -214,7 +214,7 @@ func reload() -> bool:
 	if ok:
 		player.use_book(book, sentences())
 	else:
-		push_warning("Feel keeps the last good sentences.\n" + "\n".join(book.errors))
+		push_warning("gogomotion keeps the last good sentences.\n" + "\n".join(book.errors))
 	reloaded.emit(book.errors)
 	return ok
 
@@ -238,7 +238,7 @@ func _physics_process(dt: float) -> void:
 	if body and not body.global_position.is_equal_approx(_left_at): # something else has moved it
 		player.shift("actor", to_own(body.global_position) - to_own(_left_at))
 		_left_at = body.global_position
-	var n := FeelPlayer.steps_for(dt)
+	var n := GogomotionPlayer.steps_for(dt)
 	for i in n:
 		_under = {}
 		player.step(dt / n)
@@ -303,11 +303,11 @@ func _collide(dt: float) -> void:
 	_left_at = solid.global_position
 
 
-## Lifts the body onto what its shape ran into, if that is a step: no higher than FeelPlayer.STEP_UP, with room above it.
+## Lifts the body onto what its shape ran into, if that is a step: no higher than GogomotionPlayer.STEP_UP, with room above it.
 ## What can be pushed, and what a sentence waits to touch by its name, is no step.
 func _climb(solid: PhysicsBody3D, hit: KinematicCollision3D, normal: Vector3) -> bool:
 	var what := hit.get_collider()
-	if what == null or what is RigidBody3D or what is CharacterBody3D or what.has_meta("feel") and player.hears("touch", _name_of(what, "")):
+	if what == null or what is RigidBody3D or what is CharacterBody3D or what.has_meta("gogomotion") and player.hears("touch", _name_of(what, "")):
 		return false
 	var way := -Vector3(normal.x, 0.0, normal.z).normalized()
 	var pos: Vector3 = player.base["actor.pos"]
@@ -345,7 +345,7 @@ func _pass_corner(solid: PhysicsBody3D, motion: Vector3) -> bool:
 
 
 func _name_of(what: Object, otherwise: String) -> String:
-	return what.get_meta("feel", otherwise) if what else otherwise
+	return what.get_meta("gogomotion", otherwise) if what else otherwise
 
 
 # --- the world, as the sentences see it -----------------------------------
@@ -369,7 +369,7 @@ func _floor_at(pos: Vector3) -> Array:
 
 
 func _ray_down(pos: Vector3) -> Dictionary:
-	var ask := PhysicsRayQueryParameters3D.create(to_world(pos + Vector3.UP * (FeelPlayer.STEP_UP + 0.001)), to_world(pos + Vector3.DOWN * 80.0))
+	var ask := PhysicsRayQueryParameters3D.create(to_world(pos + Vector3.UP * (GogomotionPlayer.STEP_UP + 0.001)), to_world(pos + Vector3.DOWN * 80.0))
 	var solid: PhysicsBody3D = body
 	ask.exclude = [solid.get_rid()]
 	ask.collision_mask = solid.collision_mask
@@ -435,7 +435,7 @@ func _show() -> void:
 
 
 func _ahead() -> Basis:
-	return Basis(Vector3.UP, deg_to_rad(player.value("actor.yaw"))) if player.sets("actor.yaw") else FeelThings.heading(aim)
+	return Basis(Vector3.UP, deg_to_rad(player.value("actor.yaw"))) if player.sets("actor.yaw") else GogomotionThings.heading(aim)
 
 
 func _tint(node: Node3D, who: String) -> void:
@@ -447,7 +447,7 @@ func _tint(node: Node3D, who: String) -> void:
 		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_overlays[who] = paint
-	_overlays[who].albedo_color = Color(FeelShapes.TENSION, clampf(flash, 0.0, 1.0))
+	_overlays[who].albedo_color = Color(GogomotionShapes.TENSION, clampf(flash, 0.0, 1.0))
 	(node as MeshInstance3D).material_overlay = _overlays[who] if flash > 0.0 else null
 
 
@@ -478,7 +478,7 @@ func _process(_dt: float) -> void:
 	if body:
 		var held := things.pose(_ahead(), not player.has_state("air"))
 		var v := player.velocity_of("actor")
-		things.draw_wake(to_own(body.get_global_transform_interpolated().origin) + held.origin, FeelThings.heading(v if v.length() > 0.5 else aim), held, true)
+		things.draw_wake(to_own(body.get_global_transform_interpolated().origin) + held.origin, GogomotionThings.heading(v if v.length() > 0.5 else aim), held, true)
 	things.end_drawing()
 
 

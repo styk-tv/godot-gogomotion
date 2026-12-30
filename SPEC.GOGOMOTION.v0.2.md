@@ -1,6 +1,6 @@
-# SPEC.FEEL-LIB v0.2: how Feel moves things
+# SPEC.GOGOMOTION v0.2: how gogomotion moves things
 
-This is a guide to every algorithm in the Feel library: what it is for, the mathematics behind it, which parts Godot does, and how exact it is. You need no background in animation or mathematics beyond school level. If you only want to use the library, start with the [README](README.md). To see each algorithm move, with charts and a sentence to change, open [site/algorithms.html](site/algorithms.html).
+This is a guide to every algorithm in the gogomotion library: what it is for, the mathematics behind it, which parts Godot does, and how exact it is. You need no background in animation or mathematics beyond school level. If you only want to use the library, start with the [README](README.md). To see each algorithm move, with charts and a sentence to change, open [site/algorithms.html](site/algorithms.html).
 
 Every number here was measured on this version with Godot 4.8, by [tests/algorithms.gd](tests/algorithms.gd) unless the text says otherwise. [Section 9](#9-check-it-yourself) shows how to repeat it.
 
@@ -8,9 +8,9 @@ Every number here was measured on this version with Godot 4.8, by [tests/algorit
 
 ## 1. The short answer
 
-**Is anything in Feel a keyframe animation? No.** The library and its examples contain no `AnimationPlayer`, `AnimationTree`, `Tween`, `Curve` or `Path3D`. While both example scenes ran for 240 ticks each, Godot had no tween and no animation player at work.
+**Is anything in gogomotion a keyframe animation? No.** The library and its examples contain no `AnimationPlayer`, `AnimationTree`, `Tween`, `Curve` or `Path3D`. While both example scenes ran for 240 ticks each, Godot had no tween and no animation player at work.
 
-A *keyframe animation* is a list of poses at fixed times, recorded beforehand; the computer fills in what lies between. Feel records nothing. It asks "how long ago did this begin?" and calculates the answer. That is why an effect can start at any moment, overlap with others, and change while the game runs.
+A *keyframe animation* is a list of poses at fixed times, recorded beforehand; the computer fills in what lies between. Gogomotion records nothing. It asks "how long ago did this begin?" and calculates the answer. That is why an effect can start at any moment, overlap with others, and change while the game runs.
 
 The values in between come from four sources:
 
@@ -21,7 +21,7 @@ The values in between come from four sources:
 | **Godot's engine** | Collisions, rays, and the pictures between two ticks | Godot's own |
 | **The graphics card** | Crowds, smoke and render styles | Same curves as the processor, within 0.002 |
 
-**Does it use the best Godot primitives?** For moving bodies, colliding and smoothing between ticks: yes. The curves are Feel's own formulas in GDScript. They are slower per call than Godot's built-in ones, but make up only about 1 to 4 % of a tick. The one place where real time can be saved is the search for the floor. [Section 6](#6-is-it-optimal) has the numbers.
+**Does it use the best Godot primitives?** For moving bodies, colliding and smoothing between ticks: yes. The curves are gogomotion's own formulas in GDScript. They are slower per call than Godot's built-in ones, but make up only about 1 to 4 % of a tick. The one place where real time can be saved is the search for the floor. [Section 6](#6-is-it-optimal) has the numbers.
 
 **Is everything right?** Every algorithm now passes its test. Checking them one by one found five small mistakes; [section 7](#7-what-was-wrong) says what they were and how they were fixed.
 
@@ -30,9 +30,9 @@ The values in between come from four sources:
 | Word | Meaning |
 |---|---|
 | **u** | The unit of length: the edge of one cube. `u/s` is speed, `u/s2` is acceleration |
-| **tick** | One round of Godot's physics, normally 60 a second. Feel works in ticks |
+| **tick** | One round of Godot's physics, normally 60 a second. Gogomotion works in ticks |
 | **picture** | One image on the screen. A quick screen shows several for each tick |
-| **step** | Feel cuts a tick into steps of at most 1/120 s, so that nothing is missed in between |
+| **step** | Gogomotion cuts a tick into steps of at most 1/120 s, so that nothing is missed in between |
 | **age** | Seconds since an effect began |
 | **share** | How much of an effect applies now: 0 is nothing, 1 is all of it. It can go above 1 or below 0 when something swings |
 | **curve** | A formula that turns age into share |
@@ -51,8 +51,8 @@ The values in between come from four sources:
 hero.jump: on jump actor go 2.6u along up fall(74u/s2) if ground
 ```
 
-1. **Reading.** `FeelBook` checks each word against [words.txt](addons/feel/words.txt) and turns the line into data. A line with a mistake is refused, and the last good version stays.
-2. **The event.** The game calls `feel.send("jump")`. The player finds the clause that listens to `jump` and checks `if ground`.
+1. **Reading.** `GogomotionBook` checks each word against [words.txt](addons/gogomotion/words.txt) and turns the line into data. A line with a mistake is refused, and the last good version stays.
+2. **The event.** The game calls `motion.send("jump")`. The player finds the clause that listens to `jump` and checks `if ground`.
 3. **The start.** How fast must a body leave the floor to get 2.6 u high when gravity is 74 u/s²? `v = √(2 · 74 · 2.6) = 19.6 u/s`.
 4. **Every step** (1/120 s) the body moves on by the law of falling: `height = 19.6 · t − ½ · 74 · t²`.
 
@@ -60,8 +60,8 @@ hero.jump: on jump actor go 2.6u along up fall(74u/s2) if ground
    |---|---|---|---|---|---|---|---|---|
    | Height | 0 | 1.59 u | 2.44 u | **2.60 u** | 2.56 u | 1.93 u | 0.56 u | 0, lands |
 
-5. **Collisions.** After each step Godot's `move_and_collide` takes the real body there. If a wall is in the way, the body stops at it, and Feel sends the event `touch`.
-6. **Landing** almost never falls exactly on a step. Feel works out the precise moment, sends `land`, and tells the answer how late it is. Nine jumps in a row stay within 0.00001 u of the exact path.
+5. **Collisions.** After each step Godot's `move_and_collide` takes the real body there. If a wall is in the way, the body stops at it, and gogomotion sends the event `touch`.
+6. **Landing** almost never falls exactly on a step. Gogomotion works out the precise moment, sends `land`, and tells the answer how late it is. Nine jumps in a row stay within 0.00001 u of the exact path.
 7. **The picture.** Between two ticks Godot itself places the body, so it moves smoothly on a 144 Hz screen as well.
 
 ## 4. The catalog
@@ -69,12 +69,12 @@ hero.jump: on jump actor go 2.6u along up fall(74u/s2) if ground
 Each entry has a short name, such as **M4**, that the tests and the index of pieces use too. On the site it also has a name in words, `moves.jump`, which is its address: [site/algorithms-moves.html#moves.jump](site/algorithms-moves.html#moves.jump). The column *Kind* means:
 
 - **exact**: calculated directly, without step errors. The largest error measured on a curve or a move was 0.00005; the other entries were checked to 0.001.
-- **steps**: worked out step by step. The error is given for the steps Feel really takes (1/120 s).
+- **steps**: worked out step by step. The error is given for the steps gogomotion really takes (1/120 s).
 - **Godot**: the engine does it.
 
 ### C. The ten curves
 
-All of them are in [feel_kernel.gd](addons/feel/feel_kernel.gd), in one function: `FeelKernel.share(kind, age, a, b)`. In the formulas `t` is the age, `T` the duration, `s = t / T` runs from 0 to 1, and `w = 2π · hz`.
+All of them are in [gogomotion_kernel.gd](addons/gogomotion/gogomotion_kernel.gd), in one function: `GogomotionKernel.share(kind, age, a, b)`. In the formulas `t` is the age, `T` the duration, `s = t / T` runs from 0 to 1, and `w = 2π · hz`.
 
 **Curves that arrive and stay**
 
@@ -130,7 +130,7 @@ A few things worth knowing:
 
 ### M. The ways to move a body
 
-All of them are in [feel_player.gd](addons/feel/feel_player.gd). A body has one move at a time; a new one replaces the old.
+All of them are in [gogomotion_player.gd](addons/gogomotion/gogomotion_player.gd). A body has one move at a time; a new one replaces the old.
 
 | | Sentence | What it does | How | Kind |
 |---|---|---|---|---|
@@ -149,7 +149,7 @@ All of them are in [feel_player.gd](addons/feel/feel_player.gd). A body has one 
 
 ### H. Meeting the world
 
-The Feel node moves a `CharacterBody3D` with Godot's collision functions. See [feel.gd](addons/feel/feel.gd).
+The Gogomotion node moves a `CharacterBody3D` with Godot's collision functions. See [gogomotion.gd](addons/gogomotion/gogomotion.gd).
 
 | | What | How | Measured |
 |---|---|---|---|
@@ -158,7 +158,7 @@ The Feel node moves a `CharacterBody3D` with Godot's collision functions. See [f
 | **H3** | A corner that only just catches lets by | `test_move` tries places up to 0.3 u to the side | A corner 0.2 u over the body: the jump gets its full 3 u. At 0.4 u it bumps its head |
 | **H4** | A body stands until its last edge has left | One ray in the middle; if that finds nothing near, four more at 0.45 u around it | Stands 0.4 u past the edge, falls at 0.5 u |
 
-Surfaces steeper than about 45° count as walls. A walking body climbs steps of up to 0.6 u (`FeelPlayer.STEP_UP`) without a `leave` or `land`. When its collision shape runs into a step, `test_move` looks for room above it, and the body is lifted onto the edge. These are no steps and are touched like a wall: whatever is higher, a `RigidBody3D` or `CharacterBody3D`, and a thing whose name some sentence waits for, as in `on touch(crate)`. A body that walks off an edge falls, sends `leave` and `land`, and walks on.
+Surfaces steeper than about 45° count as walls. A walking body climbs steps of up to 0.6 u (`GogomotionPlayer.STEP_UP`) without a `leave` or `land`. When its collision shape runs into a step, `test_move` looks for room above it, and the body is lifted onto the edge. These are no steps and are touched like a wall: whatever is higher, a `RigidBody3D` or `CharacterBody3D`, and a thing whose name some sentence waits for, as in `on touch(crate)`. A body that walks off an edge falls, sends `leave` and `land`, and walks on.
 
 ### T. Time
 
@@ -172,7 +172,7 @@ Surfaces steeper than about 45° count as walls. A walking body climbs steps of 
 | **T6** | A jump pressed too early: `send("jump", "", 0.12)` | Tried again after every step until a sentence can answer it | begins up to one step (8 ms) after the landing |
 | **T7** | Short steps | A tick is cut into steps of at most 1/120 s: two at 60 ticks a second, four at 30 | – |
 
-`FeelPlayer` does T7 only when the Feel node drives it. If you call `player.step()` yourself, ask `FeelPlayer.steps_for(dt)` how many steps to take.
+`GogomotionPlayer` does T7 only when the Gogomotion node drives it. If you call `player.step()` yourself, ask `GogomotionPlayer.steps_for(dt)` how many steps to take.
 
 ### V. Values
 
@@ -212,7 +212,7 @@ Only the mesh (`looks`) is stretched and leaned, never the body that collides. T
 
 ### E. What is thrown out
 
-Rings, dust, sparks and debris are not particle systems. Each thing is remembered as "what, where, since when", and [feel_things.gd](addons/feel/feel_things.gd) draws it from its age.
+Rings, dust, sparks and debris are not particle systems. Each thing is remembered as "what, where, since when", and [gogomotion_things.gd](addons/gogomotion/gogomotion_things.gd) draws it from its age.
 
 | | What | How | Kind |
 |---|---|---|---|
@@ -226,7 +226,7 @@ Rings, dust, sparks and debris are not particle systems. Each thing is remembere
 
 | | What | How | Measured |
 |---|---|---|---|
-| **G1** | The curves of a crowd | [crowd.gdshader](addons/feel/crowd.gdshader) has C1 to C9 once more. The processor only says what happened when; the card works out the rest | C1 to C7 and C9 agree within 0.002, the finest step of the picture used to measure. C8 has another random generator there, so a crowd body shakes differently from a single one; it was not measured |
+| **G1** | The curves of a crowd | [crowd.gdshader](addons/gogomotion/crowd.gdshader) has C1 to C9 once more. The processor only says what happened when; the card works out the rest | C1 to C7 and C9 agree within 0.002, the finest step of the picture used to measure. C8 has another random generator there, so a crowd body shakes differently from a single one; it was not measured |
 | **G2** | A whole crowd body | Position, stretch, spin and lean as for a single body | Its outline fits to half a picture point in 12 pictures |
 | **G3** | A wave: `send_from("hit", at, 20, 16)` | Each body hears the event at `distance / speed`, weaker with distance, and is pushed away from it | exact |
 | **G4** | Fading | A 4 × 4 pattern leaves out points, so nothing has to be sorted | `alpha` 0.25, 0.5 and 0.75 draw exactly that share of the points |
@@ -237,22 +237,22 @@ A crowd body remembers its last two events, and only understands `on` clauses. W
 
 ### S. Between two ticks
 
-Feel works 60 times a second. What happens on a screen that shows 240 pictures?
+Gogomotion works 60 times a second. What happens on a screen that shows 240 pictures?
 
 | What | Between two ticks | Who does it |
 |---|---|---|
 | Place, turn and stretch of the body; place and turn of the camera | moves in every picture | Godot's physics interpolation |
-| The camera's angle (`cam.zoom`) | moves in every picture | Feel, once per picture ([D5](#7-what-was-wrong)) |
-| Thrown things | move in every picture | Feel, from their age |
+| The camera's angle (`cam.zoom`) | moves in every picture | Gogomotion, once per picture ([D5](#7-what-was-wrong)) |
+| Thrown things | move in every picture | Gogomotion, from their age |
 | Crowds | move in every picture | The graphics card |
 | `flash` | changes only with the tick | Nobody yet |
 
 ## 5. Which Godot features are used
 
-| Godot feature | What Feel uses it for |
+| Godot feature | What gogomotion uses it for |
 |---|---|
 | `_physics_process` | The fixed rhythm for everything that moves |
-| Physics interpolation | Smooth pictures between two ticks. Feel switches it on if the project has not |
+| Physics interpolation | Smooth pictures between two ticks. Gogomotion switches it on if the project has not |
 | `CharacterBody3D.move_and_collide`, `test_move` | Walls, ceilings, corners |
 | `intersect_ray` | Floors, slopes, steps, edges |
 | `Basis`, `Transform3D` (`from_scale`, `from_euler`, `rotated`) | Turning, leaning, stretching |
@@ -265,11 +265,11 @@ And which are not used, and why:
 
 | Godot feature | Why not |
 |---|---|
-| `AnimationPlayer`, `AnimationTree` | Play what was recorded. Feel's effects depend on what is happening right now |
+| `AnimationPlayer`, `AnimationTree` | Play what was recorded. Gogomotion's effects depend on what is happening right now |
 | `Tween` | Runs one value from A to B. It has no order for several effects on one value (V1), no cut inside a step (T3), and no springs with a given frequency |
 | `Curve` | A drawn shape. A sentence such as `out(2, 300ms)` can be read, compared and changed in a text file |
 | `move_and_slide` | Decides by itself how to slide. Here the sentences decide first |
-| Particle nodes | Feel's shapes have to freeze with the world and look the same each time. Listen to `threw` if you want to use your own |
+| Particle nodes | Gogomotion's shapes have to freeze with the world and look the same each time. Listen to `threw` if you want to use your own |
 
 ## 6. Is it optimal?
 
@@ -279,10 +279,10 @@ And which are not used, and why:
 |---|---|
 | Godot `ease()` | 0.02 µs |
 | Godot `Tween.interpolate_value` | 0.05 to 0.07 µs |
-| Feel `in`, `out`, `both` | 0.26 to 0.45 µs |
-| Feel `follow`, `decay`, `spring`, `hold` | 0.48 to 0.82 µs |
-| Feel `kick` | 0.85 to 0.93 µs |
-| Feel `shake` | 1.3 µs |
+| Gogomotion `in`, `out`, `both` | 0.26 to 0.45 µs |
+| Gogomotion `follow`, `decay`, `spring`, `hold` | 0.48 to 0.82 µs |
+| Gogomotion `kick` | 0.85 to 0.93 µs |
+| Gogomotion `shake` | 1.3 µs |
 
 Most of that is the price of calling any GDScript function. The body of the example scene needs about 19 such values in a tick, some 10 µs together. A tick has 16,667 µs.
 
@@ -294,7 +294,7 @@ Most of that is the price of calling any GDScript function. The body of the exam
 | runs | 260 µs | 27 µs, 4 rays | 10 µs |
 | is in the air | 640 µs | **435 µs, 95 rays** | 10 µs |
 
-In the air Feel looks for the floor 19 times in each tick, often at the same place, with five rays each time.
+In the air gogomotion looks for the floor 19 times in each tick, often at the same place, with five rays each time.
 
 **What would help:** remembering the floor within a step. Tried in a copy, it brought 95 rays down to 20 and a tick in the air from 640 to 330 µs. It is not in the library yet, and its side effects have not been checked.
 
@@ -308,20 +308,20 @@ Checking the algorithms one by one found the first five of these mistakes, and m
 
 | | What happened | Who could notice | Cause | Fix |
 |---|---|---|---|---|
-| **D1** | A clause with `after 130ms` began one step (up to 8 ms) early | Six pieces: `contact.follow_through`, `dash.air_dash`, `dash.dash_jump`, `dash.stretch`, `jump.dive_roll`, `tell.combo_endings` | What waited was started before the moves and effects of a step, which then moved it on once more | It starts after them, in `FeelPlayer._step` |
-| **D2** | When a glide (M9) ended, the body stood still for one step: 0.08 u at 10 u/s | `ground.quick_turns`, `jump.pivot_jump` | The walk that follows began, but was not moved in that step | It is moved, by the rest of the last step too, in `FeelPlayer._run_moves` |
-| **D3** | A stretched body that spun sank into the floor at 90° and 270° (within 0.3°): 0.93 u at a stretch of 2.3 | Anything that stretches and spins on the ground at the same time. In the library only `jump.dive_roll` does both | A shortcut meant for 0° and 180° was taken at 90° and 270° as well | The shortcut is gone, from `FeelThings.pose` and `crowd.gdshader` |
-| **D4** | `spring` and `kick` with a damping between 0.7 and 1 were cut off too early, with 1 to 8 % left: a small jump at the end | No piece of the library; the highest damping there is 0.6 | Their length was worked out from the damping alone | They never end before `8 / w`, in `FeelKernel.length` |
-| **D5** | The camera's angle changed only with the tick. When a zoom began `at` a place, that place moved by up to 8.8 points on a picture 800 points high | `lens.fov_kick`; every zoom on a screen faster than the tick | Godot moves the camera between two ticks, but does not open it | `Feel._process` sets the angle once per picture. The place now moves by 0.07 points |
-| **D6** | An `=` with a curve jumped at its start if other sentences already added to the same value or multiplied it: with `* 4` on a lean of 12° to 48° | Any two sentences that share a value like this | It started from the finished value, and the part of the others then came on top once more | It starts from the value without their part, in `FeelPlayer._start_set` |
-| **D7** | Steps were climbed only up to 0.3 u, each with a `leave` and a `land`. A body set going by a single event stopped at a step, and after any fall | Stairs and kerbs; `on run actor.vel = 7u/s` | The rule for slopes was used for steps too, the shape took every edge for a wall, and a fall forgot the walk before it | `FeelPlayer._step_on` and `_fly`, `Feel._climb` |
-| **D8** | `while ground actor.lean = normal follow(60ms)` snapped from one slope to the next | `ground.slope_alignment`, `parkour.ramp_launch` | Only the beginning and the end of the state were blended, the goal was taken over at once | With `follow` the value goes after its goal, in `FeelPlayer._stand_set` |
+| **D1** | A clause with `after 130ms` began one step (up to 8 ms) early | Six pieces: `contact.follow_through`, `dash.air_dash`, `dash.dash_jump`, `dash.stretch`, `jump.dive_roll`, `tell.combo_endings` | What waited was started before the moves and effects of a step, which then moved it on once more | It starts after them, in `GogomotionPlayer._step` |
+| **D2** | When a glide (M9) ended, the body stood still for one step: 0.08 u at 10 u/s | `ground.quick_turns`, `jump.pivot_jump` | The walk that follows began, but was not moved in that step | It is moved, by the rest of the last step too, in `GogomotionPlayer._run_moves` |
+| **D3** | A stretched body that spun sank into the floor at 90° and 270° (within 0.3°): 0.93 u at a stretch of 2.3 | Anything that stretches and spins on the ground at the same time. In the library only `jump.dive_roll` does both | A shortcut meant for 0° and 180° was taken at 90° and 270° as well | The shortcut is gone, from `GogomotionThings.pose` and `crowd.gdshader` |
+| **D4** | `spring` and `kick` with a damping between 0.7 and 1 were cut off too early, with 1 to 8 % left: a small jump at the end | No piece of the library; the highest damping there is 0.6 | Their length was worked out from the damping alone | They never end before `8 / w`, in `GogomotionKernel.length` |
+| **D5** | The camera's angle changed only with the tick. When a zoom began `at` a place, that place moved by up to 8.8 points on a picture 800 points high | `lens.fov_kick`; every zoom on a screen faster than the tick | Godot moves the camera between two ticks, but does not open it | `Gogomotion._process` sets the angle once per picture. The place now moves by 0.07 points |
+| **D6** | An `=` with a curve jumped at its start if other sentences already added to the same value or multiplied it: with `* 4` on a lean of 12° to 48° | Any two sentences that share a value like this | It started from the finished value, and the part of the others then came on top once more | It starts from the value without their part, in `GogomotionPlayer._start_set` |
+| **D7** | Steps were climbed only up to 0.3 u, each with a `leave` and a `land`. A body set going by a single event stopped at a step, and after any fall | Stairs and kerbs; `on run actor.vel = 7u/s` | The rule for slopes was used for steps too, the shape took every edge for a wall, and a fall forgot the walk before it | `GogomotionPlayer._step_on` and `_fly`, `Gogomotion._climb` |
+| **D8** | `while ground actor.lean = normal follow(60ms)` snapped from one slope to the next | `ground.slope_alignment`, `parkour.ramp_launch` | Only the beginning and the end of the state were blended, the goal was taken over at once | With `follow` the value goes after its goal, in `GogomotionPlayer._stand_set` |
 
 **Things to know that are not mistakes**
 
 - Not everything is a formula of elapsed time. The ten curves and most moves are; M6, M9, M10, V2, V3 and T5 work in small steps, as shown above.
 - `flash` still changes only with the tick, 60 times a second.
-- Some pieces only calculate a value, and your game has to show it. They are marked **show** in the index: Feel cannot know what your background or your wheels are.
+- Some pieces only calculate a value, and your game has to show it. They are marked **show** in the index: Gogomotion cannot know what your background or your wheels are.
 - A `while` with another curve than `follow` blends only when the state begins and when it ends. If its goal moves in between, the value moves with it at once.
 - If the others multiply a value by 0, an `=` that begins then cannot be seen until they let go.
 - `go … follow(…)` and `go … spring(…)` stop when the curve is cut off (see C), not exactly on the spot: `follow` ends 0.09 % short.
@@ -332,17 +332,17 @@ How to read the table:
 
 - **Algorithms** are the short names from the catalog. `use` takes in another piece. V1 alone means that only simple effects are at work.
 - **From your game** says what a piece waits for:
-  - *send*: an event, `feel.send("jump")`
-  - *play*: a timeline, `feel.player.play("tell.anticipation")`
-  - *signal*: `feel.player.signals.stick = 0.7`
-  - *state*: `feel.player.states.lock = true`
-  - *place*: `feel.places.anchor = $Hook`
-  - **show**: a value or thing that Feel works out but does not draw, `feel.player.value("look.focus")`. For `sound` and `car` listen to `feel.threw`
-- What Feel notices by itself is left out: `land`, `leave`, `touch`, the states `air`, `ground`, `wall`, `ramp` and `rail`, and the signals `speed`, `accel`, `turn` and `climb`.
+  - *send*: an event, `motion.send("jump")`
+  - *play*: a timeline, `motion.player.play("tell.anticipation")`
+  - *signal*: `motion.player.signals.stick = 0.7`
+  - *state*: `motion.player.states.lock = true`
+  - *place*: `motion.places.anchor = $Hook`
+  - **show**: a value or thing that gogomotion works out but does not draw, `motion.player.value("look.focus")`. For `sound` and `car` listen to `motion.threw`
+- What gogomotion notices by itself is left out: `land`, `leave`, `touch`, the states `air`, `ground`, `wall`, `ramp` and `rail`, and the signals `speed`, `accel`, `turn` and `climb`.
 
 Nine more sentences are shared parts that others build on: `contact.base`, `contact.nudge`, `dash.base`, `dash.body`, `dash.tilt`, `ground.run`, `jump.body`, `jump.base` and `style.base`. The timelines in `contact.base` and `style.base` send the events that the pieces of their sections wait for.
 
-### Contact ([contact.feel](addons/feel/sets/contact.feel))
+### Contact ([contact.gogomotion](addons/gogomotion/sets/contact.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -359,7 +359,7 @@ Nine more sentences are shared parts that others build on: `contact.base`, `cont
 | `vfx` | Impact VFX: A ring grows from 0.7 u to 3 u at an even speed, 11 long sparks fly 2.6 u out and shrink, gone after 240 ms | in | E3 | send hit |
 | `world_response` | World response: A jagged crack opens at once below the contact point, debris rises up to 1.7 u from under the target, faded after 480 ms | hold fall | E3 | send hit |
 
-### Traces ([trace.feel](addons/feel/sets/trace.feel))
+### Traces ([trace.gogomotion](addons/gogomotion/sets/trace.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -373,7 +373,7 @@ Nine more sentences are shared parts that others build on: `contact.base`, `cont
 | `rotational_smearing` | Rotational smearing: Wheel spokes blur into a disc | – | V9 | **show** wheel.blur |
 | `object_wake` | Object wake: Small things are thrown up behind the cube | fall | E3 | send pass |
 
-### Dash ([dash.feel](addons/feel/sets/dash.feel))
+### Dash ([dash.gogomotion](addons/gogomotion/sets/dash.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -391,7 +391,7 @@ Nine more sentences are shared parts that others build on: `contact.base`, `cont
 | `reset` | Dash reset: Touching the orb gives the dash back; gravity drops to a third for 240 ms, enough to reach the next one | in hold out | E3 M1 | send dash; place orb; **show** actor.dashes |
 | `stretch` | Stretch: Body swells to twice its length halfway and is back to normal on arrival | out in | T2 | send dash |
 
-### On the ground ([ground.feel](addons/feel/sets/ground.feel))
+### On the ground ([ground.gogomotion](addons/gogomotion/sets/ground.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -404,7 +404,7 @@ Nine more sentences are shared parts that others build on: `contact.base`, `cont
 | `carve_turn` | Carve a turn: Leans up to 20° into the curve | follow | V2 V6 V9 | – |
 | `momentum_skidding` | Momentum & skidding: Braking slides on for 3.6 u with a short tilt and dust, then it comes to rest | follow hold out | E2 M8 | send brake |
 
-### Jumps ([jump.feel](addons/feel/sets/jump.feel))
+### Jumps ([jump.gogomotion](addons/gogomotion/sets/jump.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -417,7 +417,7 @@ Nine more sentences are shared parts that others build on: `contact.base`, `cont
 | `dive_roll` | Dive & roll: Dives forward from the top of a 2 u jump, rolls once on landing | fall out both | M4 T2 | send jump, dive |
 | `lift_momentum` | Lift momentum: The rising platform gives its speed to the jump: 1.1 u from the ground, nearly 2 u from the lift | fall | M4 | send jump |
 
-### Surfaces and obstacles ([parkour.feel](addons/feel/sets/parkour.feel))
+### Surfaces and obstacles ([parkour.gogomotion](addons/gogomotion/sets/parkour.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -430,7 +430,7 @@ Nine more sentences are shared parts that others build on: `contact.base`, `cont
 | `rail_transfer` | Rail transfer: Hops 1.4 u from one thin rail to the next | fall | E2 M5 M7 | send jump; place next |
 | `chaining_moves` | Chaining moves: Ramp, slide, vault, swing, rails, wall run in one 8 s flow. Each move answers to the surface it meets; the camera turns behind the player and back where the course says so | both fall | M4 V4 use | send leap; state near |
 
-### Sense of speed ([speed.feel](addons/feel/sets/speed.feel))
+### Sense of speed ([speed.gogomotion](addons/gogomotion/sets/speed.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -446,7 +446,7 @@ Nine more sentences are shared parts that others build on: `contact.base`, `cont
 | `oncoming_traffic` | Oncoming traffic: Hollow cubes rush past, player weaves | in follow | E1 V2 V9 | signal travel; **show** car |
 | `combined_3d` | Combined 3D: Wider view, spreading marks, streaks, tremble, roll and blurred edges at once | – | use | – |
 
-### Camera: following ([camera.feel](addons/feel/sets/camera.feel))
+### Camera: following ([camera.gogomotion](addons/gogomotion/sets/camera.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -464,7 +464,7 @@ Nine more sentences are shared parts that others build on: `contact.base`, `cont
 | `low_camera` | Low camera: At speed the camera sinks from 2.1 u to 0.8 u above the ground | follow | V2 V9 | – |
 | `camera_lag` | Camera lag: Camera falls back to 1.7 times the distance | follow | V2 V9 | – |
 
-### Camera: framing ([framing.feel](addons/feel/sets/framing.feel))
+### Camera: framing ([framing.gogomotion](addons/gogomotion/sets/framing.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -476,7 +476,7 @@ Nine more sentences are shared parts that others build on: `contact.base`, `cont
 | `silhouette` | Silhouette reveal: The hidden part of the player is drawn as an outline | – | V4 | state hidden; **show** actor.outline |
 | `obstacle_fading` | Obstacle fading: The blocking object fades to 15 % in 220 ms | both | V4 | state hidden; **show** blocker.alpha |
 
-### Camera: reactions ([lens.feel](addons/feel/sets/lens.feel))
+### Camera: reactions ([lens.gogomotion](addons/gogomotion/sets/lens.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -490,7 +490,7 @@ Nine more sentences are shared parts that others build on: `contact.base`, `cont
 | `dynamic_shake` | Dynamic camera shake: Tremble grows with speed | shake | V9 | – |
 | `camera_banking` | Camera banking: View rolls up to 10° into the curves | follow | V2 V9 | – |
 
-### Warnings ([tell.feel](addons/feel/sets/tell.feel))
+### Warnings ([tell.gogomotion](addons/gogomotion/sets/tell.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -504,7 +504,7 @@ Nine more sentences are shared parts that others build on: `contact.base`, `cont
 | `offscreen_warnings` | Off-screen warnings: A dot at the screen edge warns for 740 ms, then the shot crosses in 340 ms | hold in | E3 T1 | play; place edge |
 | `attack_coordination` | Attack coordination: Three attackers share one token; only its holder attacks, then it goes to the next, every 750 ms | hold both in | E3 M2 T1 | play |
 
-### Render styles ([style.feel](addons/feel/sets/style.feel))
+### Render styles ([style.gogomotion](addons/gogomotion/sets/style.gogomotion))
 
 | Piece | What you see | Curves | Algorithms | From your game |
 |---|---|---|---|---|
@@ -532,6 +532,6 @@ godot --fixed-fps 240 --path . --script tests/algorithms.gd -- _G           # th
 
 - In this version `run.gd` passes all 26 tests and `algorithms.gd` all 59, six of which need a graphics card.
 - A name after `--` runs only the tests that contain it: `-- _M4` is the jump.
-- Each algorithm is compared with something that does not come from Feel: Godot's own easing, a formula from a textbook, or the equation of motion solved in steps of 0.0001 s. Moves are played with four step lengths, from 1/30 to 1/240 s, to show whether the frame rate matters.
+- Each algorithm is compared with something that does not come from gogomotion: Godot's own easing, a formula from a textbook, or the equation of motion solved in steps of 0.0001 s. Moves are played with four step lengths, from 1/30 to 1/240 s, to show whether the frame rate matters.
 - Without a graphics card the tests G1 to G6 are left out and say so.
 - The times in section 6 were measured with separate scripts and will differ on other machines.

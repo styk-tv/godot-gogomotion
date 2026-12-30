@@ -57,7 +57,7 @@ demo.recover: on recover actor go -4.6u along aim both(2, 460ms)</textarea></div
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_node.html#class-node-private-method-physics-process">_physics_process</a> <small>Node</small><span>the beat of everything</span></li></ul></div>
 <div><h3>Is the browser’s version true?</h3><p class="small">This scene and its 2 “what ifs” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_player.gd, line 355</summary><pre>func _run_scores(dt: float) -&gt; void:
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_player.gd, line 355</summary><pre>func _run_scores(dt: float) -&gt; void:
 	for s in _scores.duplicate():
 		s.left -= dt
 		while s.left &lt;= ENOUGH:
@@ -83,7 +83,7 @@ demo.recover: on recover actor go -4.6u along aim both(2, 460ms)</textarea></div
 <div><h3>Godot’s part</h3><ul class="gd"><li>None: plain arithmetic in GDScript.</li></ul></div>
 <div><h3>Is the browser’s version true?</h3><p class="small">This scene and its 1 “what if” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_player.gd, line 369</summary><pre>func _run_waiting(dt: float) -&gt; void:
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_player.gd, line 369</summary><pre>func _run_waiting(dt: float) -&gt; void:
 	for w in _waiting.duplicate():
 		w.left -= dt
 		if w.left &lt;= ENOUGH:
@@ -105,11 +105,11 @@ demo.hit: on hit world.time = 0 hold(200ms), actor.flash = 1 hold(60ms)</textare
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_node.html#class-node-private-method-physics-process">_physics_process</a> <small>Node</small><span>goes on in a freeze; <code>Engine.time_scale</code> is left alone</span></li></ul><h3 style="margin-top:14px">Left out on purpose</h3><ul class="gd"><li class="not"><a href="https://docs.godotengine.org/en/stable/classes/class_engine.html#class-engine-property-time-scale">time_scale</a> <small>Engine</small><span>would stop the camera, the menus and the sound as well</span></li></ul></div>
 <div><h3>When it meets something</h3><dl class="meets"><dt>In a freeze</dt><dd>Moves, effects, timelines and thrown things stop. The camera does not.</dd></dl><h3>Is the browser’s version true?</h3><p class="small">This scene and its 2 “what ifs” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_player.gd, line 223</summary><pre>func step(dt: float) -&gt; void:
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_player.gd, line 223</summary><pre>func step(dt: float) -&gt; void:
 	while dt &gt; ENOUGH:<span class="c"> # a freeze can end in the middle of a frame; the rest of the frame then runs</span>
 		var part := dt
 		for e in _effects:
-			if e.c.key == &quot;world.time&quot; and e.c.kernel == FeelKernel.HOLD and e.c.a - e.age &gt; ENOUGH:
+			if e.c.key == &quot;world.time&quot; and e.c.kernel == GogomotionKernel.HOLD and e.c.a - e.age &gt; ENOUGH:
 				part = minf(part, e.c.a - e.age)
 		_step(part)
 		dt -= part</pre></details><details><summary>2 ready-made pieces use it</summary><ul class="prints old" style="margin-top:12px"><li><a href="pieces-contact.html#contact.hit_stop"><span class="shot"><img src="thumbs/contact/hit_stop.jpg" alt="" width="480" height="300" loading="lazy"></span>Hit stop</a></li><li><a href="pieces-parkour.html#parkour.wall_kick"><span class="shot"><img src="thumbs/parkour/wall_kick.jpg" alt="" width="480" height="300" loading="lazy"></span>Wall kick</a></li></ul></details></div>
@@ -127,7 +127,7 @@ demo.hit: on hit world.time = 0 hold(200ms), actor.flash = 1 hold(60ms)</textare
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_@globalscope.html#class-globalscope-method-sqrt">sqrt</a> <small>@GlobalScope</small><span>the moment of landing</span></li></ul></div>
 <div><h3>Does the frame rate matter?</h3><p class="small">Played with steps of 1/30, 1/60, 1/120 and 1/240 s: never more than 0.00001 u from the exact path.</p><h3>Is the browser’s version true?</h3><p class="small">This scene and its 1 “what if” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_player.gd, line 633</summary><pre>func _rewind(s: String, late: float) -&gt; void:
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_player.gd, line 633</summary><pre>func _rewind(s: String, late: float) -&gt; void:
 	var m: Dictionary = _moves.get(s, {})
 	late *= _pace
 	if late &lt;= 0.0 or m.is_empty() or m.done:
@@ -154,18 +154,18 @@ demo.slow: on hit world.time * 0.1 decay(300ms)</textarea></div><p class="fault"
 <div class="law"><h3>The law</h3><math><mi>Δ</mi><mi>t</mi><mo>'</mo><mo>=</mo><mi>Δ</mi><mi>t</mi><mo>·</mo><mi>pace</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math><p>the pace at the beginning of the step counts for all of it</p></div></div></div>
 <div class="facts3"><div class="how"><h3>How it works</h3><p>The pace is a value like any other: every curve can bend it. While it changes, each step uses the pace of its first moment. At 20 u/s and a pace that recovers from 0.3 that adds up to 0.058 u, and half of it with half the step.</p></div>
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_node.html#class-node-private-method-physics-process">_physics_process</a> <small>Node</small><span>goes on at its own beat</span></li></ul></div>
-<div><h3>Does the frame rate matter?</h3><div class="steps" role="img" aria-label="Largest error for four lengths of a step"><span>1/30 s</span><i style="width:100.0%"></i><span>0.235 u</span><span>1/60 s</span><i style="width:49.4%"></i><span>0.116 u</span><span class="now">1/120 s</span><i class="now" style="width:24.7%"></i><span class="now">0.058 u</span><span>1/240 s</span><i style="width:12.3%"></i><span>0.029 u</span></div><p class="small">Feel takes steps of 1/120 s.</p><h3>Is the browser’s version true?</h3><p class="small">This scene and its 2 “what ifs” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
+<div><h3>Does the frame rate matter?</h3><div class="steps" role="img" aria-label="Largest error for four lengths of a step"><span>1/30 s</span><i style="width:100.0%"></i><span>0.235 u</span><span>1/60 s</span><i style="width:49.4%"></i><span>0.116 u</span><span class="now">1/120 s</span><i class="now" style="width:24.7%"></i><span class="now">0.058 u</span><span>1/240 s</span><i style="width:12.3%"></i><span>0.029 u</span></div><p class="small">Gogomotion takes steps of 1/120 s.</p><h3>Is the browser’s version true?</h3><p class="small">This scene and its 2 “what ifs” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_player.gd, line 233</summary><pre>func _step(dt: float) -&gt; void:
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_player.gd, line 233</summary><pre>func _step(dt: float) -&gt; void:
 	clock += dt
 	_pace = maxf(0.0, value(&quot;world.time&quot;))
-	var feel_dt := dt * _pace
-	_run_scores(feel_dt)
-	_run_moves(feel_dt)
-	_read_speed(feel_dt)
-	_run_effects(dt, feel_dt)
-	_run_waiting(feel_dt)
-	_run_standing(dt, feel_dt)</pre></details></div>
+	var motion_dt := dt * _pace
+	_run_scores(motion_dt)
+	_run_moves(motion_dt)
+	_read_speed(motion_dt)
+	_run_effects(dt, motion_dt)
+	_run_waiting(motion_dt)
+	_run_standing(dt, motion_dt)</pre></details></div>
 </article>
 <article class="entry" id="time.input_buffer" data-id="T6" data-plate>
 <div class="bench"><div class="main"><h2><a href="#time.input_buffer"><span class="no">T6</span>Pressed a little too early</a></h2>
@@ -175,12 +175,12 @@ demo.slow: on hit world.time * 0.1 decay(300ms)</textarea></div><p class="fault"
 <div class="play"><button class="run" aria-label="Pause"></button><input type="range" min="0" max="1000" value="0" aria-label="Time"><div class="switch" role="group" aria-label="Which picture"><button data-mode="film">Godot’s film</button><button data-mode="live">Live here</button></div></div><div class="charts"></div></div><div class="side"><div class="said"><h3>The sentence</h3><span class="syntax">keep</span></div>
 <div class="editor"><pre aria-hidden="true"><span class="w-id">demo</span><span class="w-id">.</span><span class="w-id">jump</span><span class="w-id">:</span> <span class="w-when">on</span> <span class="w-when">jump</span> <span class="w-what">actor</span> <span class="w-what">go</span> <span class="w-amount">2.4u</span> <span class="w-what">along</span> <span class="w-what">up</span> <span class="w-curve">fall</span><span class="w-curve">(</span><span class="w-curve">74u/s2</span><span class="w-curve">)</span> <span class="w-only">if</span> <span class="w-only">ground</span></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The sentence, can be changed">demo.jump: on jump actor go 2.4u along up fall(74u/s2) if ground</textarea></div><p class="fault" role="status"></p><div class="sliders"></div>
 <div class="whatif"><h3>What if …</h3><div class="row"><button data-way="-1" aria-pressed="true">As filmed</button><button data-way="0" aria-pressed="false">Not kept</button><button data-way="1" aria-pressed="false">Far too early</button></div><p data-rest="Choose one, move a slider, or write something else.">Choose one, move a slider, or write something else.</p></div>
-<div class="law"><h3>The law</h3><math><mtext>try again after every step, for&#160;</mtext><mi>keep</mi><mtext>&#160;seconds</mtext></math><p><code>feel.send("jump", "", 0.12)</code></p></div></div></div>
+<div class="law"><h3>The law</h3><math><mtext>try again after every step, for&#160;</mtext><mi>keep</mi><mtext>&#160;seconds</mtext></math><p><code>motion.send("jump", "", 0.12)</code></p></div></div></div>
 <div class="facts3"><div class="how"><h3>How it works</h3><p>An event that no sentence can answer right now is kept and asked again after every step, as long as you say. Games call this <em>input buffering</em>. 100 to 150 ms are usual.</p></div>
-<div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_input.html#class-input-method-is-action-just-pressed">is_action_just_pressed</a> <small>Input</small><span>in your game; Feel itself never reads the hands</span></li></ul></div>
-<div><h3>Does the frame rate matter?</h3><div class="steps" role="img" aria-label="Largest error for four lengths of a step"><span>1/30 s</span><i style="width:100.0%"></i><span>0.14 u</span><span>1/60 s</span><i style="width:100.0%"></i><span>0.14 u</span><span class="now">1/120 s</span><i class="now" style="width:38.6%"></i><span class="now">0.054 u</span><span>1/240 s</span><i style="width:9.3%"></i><span>0.013 u</span></div><p class="small">Feel takes steps of 1/120 s.</p><h3>Is the browser’s version true?</h3><p class="small">This scene and its 2 “what ifs” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
+<div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_input.html#class-input-method-is-action-just-pressed">is_action_just_pressed</a> <small>Input</small><span>in your game; gogomotion itself never reads the hands</span></li></ul></div>
+<div><h3>Does the frame rate matter?</h3><div class="steps" role="img" aria-label="Largest error for four lengths of a step"><span>1/30 s</span><i style="width:100.0%"></i><span>0.14 u</span><span>1/60 s</span><i style="width:100.0%"></i><span>0.14 u</span><span class="now">1/120 s</span><i class="now" style="width:38.6%"></i><span class="now">0.054 u</span><span>1/240 s</span><i style="width:9.3%"></i><span>0.013 u</span></div><p class="small">Gogomotion takes steps of 1/120 s.</p><h3>Is the browser’s version true?</h3><p class="small">This scene and its 2 “what ifs” differ from the recording in Godot by at most 0.0001, in every tick.</p></div></div>
 
-<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: feel_player.gd, line 331</summary><pre>func _can_answer(heard: Array) -&gt; bool:
+<div class="more"><details class="numbers"><summary>The numbers behind the chart</summary></details><details><summary>The code: gogomotion_player.gd, line 331</summary><pre>func _can_answer(heard: Array) -&gt; bool:
 	var moves := []
 	for l: Array in heard:
 		moves.append_array(l[3].filter(func(c: Dictionary) -&gt; bool: return c.kind == &quot;go&quot; or c.get(&quot;channel&quot;, &quot;&quot;) == &quot;vel&quot;))
@@ -192,11 +192,11 @@ demo.slow: on hit world.time * 0.1 decay(300ms)</textarea></div><p class="fault"
 <p class="kind"><svg viewBox="0 0 13 13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="6" fill="currentColor"/></svg><span><b>Exact</b> · two steps a tick at 60, four at 30</span><a class="addr" href="#time.steps">time.steps</a></p>
 <div class="row" style="display:flex;gap:6px;margin-bottom:12px"><button data-hz="60" aria-pressed="true">60 ticks a second</button><button data-hz="30" aria-pressed="false">30 ticks a second</button></div><div data-panel="tick"></div><div class="charts"></div></div><div class="side"><div class="said"><span class="syntax">steps</span></div>
 <div class="law"><h3>The law</h3><math><mi>n</mi><mo>=</mo><mo>⌈</mo><mn>120</mn><mo>·</mo><mi>Δ</mi><msub><mi>t</mi><mi>tick</mi></msub><mo>⌉</mo></math><p><i>n</i> steps in a tick</p></div></div></div>
-<div class="facts3"><div class="how"><h3>How it works</h3><p>Most of the library would be exact at any step length. A few things are not (M6, M10, V2, V3, T5): they get twice as good when the step gets half as long. And collisions, floors and events are looked at once per step, so short steps also mean quick answers.</p><p>The tick stays as long as your project says. Feel only looks more often inside it.</p></div>
+<div class="facts3"><div class="how"><h3>How it works</h3><p>Most of the library would be exact at any step length. A few things are not (M6, M10, V2, V3, T5): they get twice as good when the step gets half as long. And collisions, floors and events are looked at once per step, so short steps also mean quick answers.</p><p>The tick stays as long as your project says. Gogomotion only looks more often inside it.</p></div>
 <div><h3>Godot does this part</h3><ul class="gd"><li><a href="https://docs.godotengine.org/en/stable/classes/class_engine.html#class-engine-property-physics-ticks-per-second">physics_ticks_per_second</a> <small>Engine</small><span>how long a tick is</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_node.html#class-node-private-method-physics-process">_physics_process</a> <small>Node</small><span>once a tick</span></li><li><a href="https://docs.godotengine.org/en/stable/classes/class_@globalscope.html#class-globalscope-method-ceili">ceili</a> <small>@GlobalScope</small><span>how many steps</span></li></ul></div>
 <div></div></div>
 
-<div class="more"><details><summary>The code: feel_player.gd, line 213</summary><pre>static func steps_for(dt: float) -&gt; int:
+<div class="more"><details><summary>The code: gogomotion_player.gd, line 213</summary><pre>static func steps_for(dt: float) -&gt; int:
 	return maxi(1, ceili(dt / LONGEST - 0.01))</pre></details></div>
 </article></section>
 <nav class="onward" aria-label="Next section"><a href="algorithms-collision.html"><span>Before</span>Meeting the world</a><a href="algorithms-values.html"><span>Next</span>Values</a></nav></div></div>
