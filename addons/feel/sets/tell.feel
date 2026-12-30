@@ -1,0 +1,28 @@
+# Warnings: showing an attack before it comes
+
+## Anticipation | Leans back 280 ms, holds 480 ms, strikes in 100 ms with ghosts, returns over 700 ms
+tell.anticipation: score windup 280ms, hold 480ms, strike 100ms, recover 920ms; on windup actor.lean + -19deg both(1, 280ms), actor go -0.4u along aim both(1, 280ms); on strike actor.lean = 0deg, actor go 3.1u along aim in(1.5, 100ms) then hit, emit ghost decay(100ms) every 0.5u; on recover actor go to home both(2, 700ms)
+
+## Distinct attack poses | Each attack has its own wind-up: tilted back means three shots, turned sideways means a lunge
+tell.attack_poses: on windup(fan) actor.lean + -25deg both(1.6, 300ms); on strike(fan) actor.lean = 0deg, emit shot 3 in(1, 260ms) along aim size 4.6u spread 40deg; on windup(lunge) actor.yaw + 45deg both(1.6, 300ms); on strike(lunge) actor.yaw = 0deg, actor go 2.4u along aim in(1.5, 100ms) then hit
+
+## Direction and reach | The danger area lies on the floor about 1 s before blocks rise from it
+tell.direction_reach: on windup(lane) actor.lean + -14deg both(1.6, 300ms), emit zone hold(1000ms) along aim size 5u; on strike(lane) actor.lean = 0deg, emit spike 7 out(2, 600ms) along aim size 5u; on windup(star) emit zone 8 hold(1000ms) at ground spread 360deg size 5u; on strike(star) emit spike 40 out(2, 600ms) at ground spread 360deg size 5u
+
+## Tracking cutoff | Aim follows the target for 880 ms, locks its last place for 320 ms, then fires there
+tell.tracking_cutoff: score windup 880ms, lock 320ms, strike 60ms, recover 400ms; on windup actor.lean + -16deg both(1.6, 300ms); while windup actor.aim = target; on lock actor.aim = last(target); while lock emit reticle at last(aim); on strike actor.lean = 0deg, emit shot in(1, 240ms) along aim size 7u
+
+## Release cue | A ring flashes for 120 ms just before the slam, then a shock ring grows to 2.3 u in 500 ms
+tell.release_cue: score windup 960ms, cue 120ms, strike 60ms, recover 900ms; on windup actor.pos + 0.4u both(2, 900ms) along up; on cue emit ring hold(120ms) at actor size 0.95u; on strike actor.pos + 0u in(1.5, 60ms) along up, emit shock in(1, 500ms) at ground size 0.5u..2.3u
+
+## Recovery | Missed charge leaves the attacker stuck for about 1.5 s, a clear window to punish
+tell.recovery: score crouch 640ms, strike 200ms, stuck 1480ms, return 700ms; on crouch actor.stretch * 1.3 both(1.6, 320ms); on strike actor.stretch = 1 out(2, 80ms), actor go to wall in(1.5, 200ms) then hit; on hit emit crack hold(1900ms) at wall; on return actor go to home both(2, 600ms)
+
+## Combo endings | Two quick hits, a leap of 350 ms, a slam, then an opening of 1.5 s after the last
+tell.combo_endings: score windup 300ms, strike(1) 320ms, windup 400ms, strike(2) 480ms, leap 360ms, strike(3) 1500ms, return 400ms; on windup actor.lean + -16deg both(1.6, 200ms); on strike(1) actor.lean = 0deg, actor go to target in(1.5, 100ms) then hit; on strike(2) actor.lean = 0deg, actor go to target in(1.5, 100ms) then hit; on hit actor go to home both(2, 320ms) after 60ms; on leap actor go 2.3u to target fall(160u/s2); on strike(3) emit shock in(1, 500ms) at ground size 0.5u..2.3u; on return actor go to home both(2, 400ms)
+
+## Off-screen warnings | A dot at the screen edge warns for 740 ms, then the shot crosses in 340 ms
+tell.offscreen_warnings: score cue 740ms, fire 340ms; on cue emit dot hold(740ms) at edge; on fire emit shot in(1, 340ms) at edge along aim size 13u
+
+## Attack coordination | Three attackers share one token; only its holder attacks, then it goes to the next, every 750 ms
+tell.attack_coordination: score token 460ms, strike 100ms, recover 190ms; on token emit ring hold(460ms) at actor size 0.95u, actor.lean + -12deg both(1.6, 400ms); on strike actor.lean = 0deg, actor go to target in(1.5, 100ms) then hit; on recover actor go to home both(2, 300ms)

@@ -1,0 +1,28 @@
+# Traces: what a fast body leaves behind or smears into
+
+## Weapon trails | Ribbon behind the attacker, longer with speed, gone about 120 ms after contact
+trace.weapon_trails: with speed actor.trail = 0u..4.6u follow(55ms)
+
+## Motion smears | During the strike the body itself becomes a wedge up to 3.6 u long, gone at contact
+trace.motion_smears: with speed actor.smear = 0u..2.6u if strike
+
+## Dynamic motion blur | During the strike the blur's length follows speed, gone at contact
+trace.strike_blur: with speed actor.blur = 0u..2u if strike
+
+## Afterimages | Copies left at even spacing, faded after about 300 ms
+trace.afterimages: while dash emit ghost decay(100ms) every 1.2u, actor.blur * 0
+
+## Dust trails | Puffs left all along the dash grow and fade in 300 ms
+trace.dash_dust: while dash emit dust 1 out(2, 320ms) every 0.45u at feet
+
+## Motion blur | Blur length follows speed
+trace.speed_blur: with speed actor.blur = 0u..0.9u
+
+## Dust trail | More dust with more speed
+trace.dust_trail: with speed emit dust 2 out(2, 260ms) every 16ms at feet by speed
+
+## Rotational smearing | Wheel spokes blur into a disc
+trace.rotational_smearing: with speed wheel.blur = 0u..0.6u
+
+## Object wake | Small things are thrown up behind the cube
+trace.object_wake: on pass emit block fall(30u/s2) at feet by speed

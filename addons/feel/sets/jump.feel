@@ -1,0 +1,31 @@
+# Jumps: leaving the ground, staying in control in the air, landing
+
+## shared
+jump.body: on crouch actor.stretch * 1.25 out(1.5, 40ms); on jump actor.stretch = 1 out(2, 40ms); with climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air; on land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet
+
+## shared
+jump.base: on jump actor go 2.75u along up fall(74u/s2) keep 1
+
+## Air steering | Direction can change in the air: up to 8 u/s sideways, reached with τ = 120 ms
+jump.air_steering: with travel actor.vel + -8u/s..8u/s follow(120ms) along side if air
+
+## Running start | The same 1.85 u jump covers 2.5 u from a walk and over 6 u from a full run
+jump.running_start: on jump actor go 1.85u along up fall(176u/s2) keep 1
+
+## Pivot jump | Reversing into a jump: 2.5 u high with a full spin in 340 ms
+jump.pivot_jump: on turn actor.vel * -1 both(2, 60ms); on jump actor go 2.5u along up fall(172u/s2) if near(turn) keep 1, actor.spin + 360deg out(1.5, 340ms) if near(turn), emit dust 6 out(2, 300ms) at feet
+
+## Jump chaining | Three jumps in rhythm: 1.2, 1.9, then 2.8 u with a spin
+jump.jump_chaining: on jump(1) actor go 1.15u along up fall(250u/s2) keep 1; on jump(2) actor go 1.9u along up fall(208u/s2) keep 1; on jump(3) actor go 2.75u along up fall(200u/s2) keep 1, actor.spin + 360deg out(1.5, 330ms)
+
+## Hold for height | Tap for 1.1 u, hold for 2.8 u: letting go halves the speed upwards
+jump.hold_for_height: on jump actor go 2.75u along up fall(190u/s2) keep 1; on release(jump) actor.vel * 0.5 along up
+
+## Slide jump | Flattens to 1.7 : 1, then jumps 1.45 u out of the slide and keeps its speed
+jump.slide_jump: while slide actor.stretch * 1.7 follow(50ms), emit dust 2 out(2, 300ms) every 40ms at feet; on jump actor go 1.45u along up fall(110u/s2) if slide keep 1
+
+## Dive & roll | Dives forward from the top of a 2 u jump, rolls once on landing
+jump.dive_roll: on jump actor go 2u along up fall(120u/s2) keep 1; on dive actor.stretch * 1.5 out(2, 60ms), actor.stretch = 1 both(1.5, 60ms) after 130ms, actor.lean + 18deg both(1.5, 90ms), actor.lean = 0deg both(1.5, 80ms) after 130ms; on land actor.spin + 360deg out(1.5, 300ms)
+
+## Lift momentum | The rising platform gives its speed to the jump: 1.1 u from the ground, nearly 2 u from the lift
+jump.lift_momentum: on jump actor go 1.1u along up fall(180u/s2) keep 1

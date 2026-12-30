@@ -1,0 +1,34 @@
+# Sense of speed: the body and the surroundings answering to one speed number
+
+## Stretch | Up to 1.3 long at speed; pulls to 1.5 while starting, shrinks to 0.7 while braking
+speed.stretch: with speed actor.stretch * 1..1.3 follow(60ms); with accel actor.stretch * 0.7..1.5 follow(60ms)
+
+## Secondary motion | Antenna bends back with speed, swings forward past upright on braking
+speed.secondary_motion: with speed actor.bend = 0deg..75deg spring(4hz, 0.35)
+
+## Foreground motion | Near rail moves 2.5 times as fast and blurs
+speed.foreground_motion: always near.rate = 2.5; with speed near.blur = 0u..0.7u
+
+## Combined 2D | The methods above at once
+speed.combined_2d: use speed.stretch, trace.speed_blur, speed.secondary_motion, trace.dust_trail, speed.foreground_motion, trace.object_wake
+
+## Progressive spacing | Road marks spread apart
+speed.progressive_spacing: with speed road.gap * 1..2 follow(140ms)
+
+## Radial streaks | Lines stream from the centre
+speed.radial_streaks: with speed look.streak = 0..1 follow(100ms)
+
+## Peripheral blur | Only the edges blur
+speed.peripheral_blur: with speed look.edge_blur = 0..1 follow(100ms)
+
+## Environmental compression | A tunnel stands at 27 % of the open width: at full speed the surroundings close in within 150 ms
+speed.environmental_compression: always world.gap = 0.27
+
+## Relative velocity | A second cube falls behind or keeps level
+speed.relative_velocity: with speed rival.pos + 0u..-4u follow(450ms) along aim
+
+## Oncoming traffic | Hollow cubes rush past, player weaves
+speed.oncoming_traffic: with speed emit car in(1, 800ms) every 16u; with travel actor.pos + -0.8u..0.8u follow(50ms) along side
+
+## Combined 3D | Wider view, spreading marks, streaks, tremble, roll and blurred edges at once
+speed.combined_3d: use lens.dynamic_fov, speed.progressive_spacing, speed.radial_streaks, lens.dynamic_shake, lens.camera_banking, speed.peripheral_blur

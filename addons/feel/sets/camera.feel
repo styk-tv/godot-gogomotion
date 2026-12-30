@@ -1,0 +1,40 @@
+# Camera: following: how the camera keeps up with the player
+
+## Direct follow | Cube pinned to the centre, the world slides
+camera.direct_follow: always cam.pos = actor
+
+## Damping | Camera trails and eases in with τ = 140 ms
+camera.damping: always cam.pos = actor follow(140ms)
+
+## Dead zone | Camera moves only when the cube is more than 2.7 u from the centre
+camera.dead_zone: always cam.pos = actor outside 2.7u
+
+## Look-ahead | Camera leads by 1.5 u in the travel direction, about 300 ms to swing over
+camera.look_ahead: with travel cam.pos + -1.5u..1.5u follow(90ms) along side
+
+## Vertical framing | Small hops (1.5 u) are ignored, tall jumps are followed
+camera.vertical_framing: always cam.height = actor outside 2.2u at home
+
+## Camera bounds | Stops at the edge of the world
+camera.bounds: always cam.pos = actor inside world
+
+## Room transitions | Pans one room in 200 ms when the cube crosses the door
+camera.room_transitions: on enter cam go to room both(2, 200ms)
+
+## Camera rails | Camera stays on its own curve next to the path
+camera.rails: always cam.pos = nearest(rail, actor) follow(140ms)
+
+## Orbit & recenter | The player turns the view up to 90°, let go it is back within 280 ms
+camera.orbit_recenter: with stick cam.yaw + -90deg..90deg follow(80ms)
+
+## Shoulder switch | Side swaps in 180 ms
+camera.shoulder_switch: on switch cam.side * -1 both(1.5, 180ms)
+
+## State blending | Close over the shoulder to aim, high and wide in combat, low and wide in a sprint, blended in 160 to 260 ms
+camera.state_blending: while aim cam.dist * 0.42 both(2, 160ms), cam.pos + 1.1u both(2, 160ms) along side, cam.pitch + -5deg both(2, 160ms); while combat cam.dist * 1.3 both(2, 260ms), cam.pitch + 13deg both(2, 260ms), cam.yaw + 9deg both(2, 260ms); while sprint cam.zoom * 0.8 both(2, 200ms), cam.pitch + -6deg both(2, 200ms)
+
+## Low camera | At speed the camera sinks from 2.1 u to 0.8 u above the ground
+camera.low_camera: with speed cam.pitch + 0deg..-13deg follow(160ms)
+
+## Camera lag | Camera falls back to 1.7 times the distance
+camera.camera_lag: with speed cam.dist * 1..1.7 follow(180ms)

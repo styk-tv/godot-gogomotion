@@ -1,0 +1,43 @@
+# Contact: the strike, and what a hit does to both bodies, the clock and the ground
+
+## shared
+contact.base: score windup 340ms, strike 120ms, hold 300ms, recover 280ms; on strike actor go to target in(1.5, 120ms) then hit; on hit actor go -0.93u along aim follow(32ms); on recover actor go to home both(1.5, 280ms)
+
+## shared
+contact.nudge: on hit target.pos + 0.21u kick(3.8hz, 0.36) along hit
+
+## Anticipation | Pulls back 1.13 u in 260 ms and leans 10° away, holds 80 ms, then strikes
+contact.anticipation: on windup actor go -1.13u along aim both(1.6, 260ms), actor.lean + -10deg both(1.6, 260ms); on strike actor.lean = 0deg
+
+## Speed ramping | Same 120 ms strike, but most of the distance falls in the last 40 ms
+contact.speed_ramping: on strike actor go to target in(2.8, 120ms) then hit
+
+## Squash & stretch | Stretches up to 2.3 on approach, squashes to 0.6 on contact, recovers in about 180 ms; the target squashes too
+contact.squash_stretch: on strike actor.stretch * 2.3 in(1.5, 120ms); on hit actor.stretch * 0.6 decay(80ms), target.stretch * 0.71 decay(75ms)
+
+## Hit stop | Everything freezes for five frames (90 ms) at contact with the target pressed flat, then it springs back and is shoved
+contact.hit_stop: on hit world.time = 0 hold(90ms), target.stretch * 0.71 decay(75ms), target.pos + -0.25u decay(75ms) along hit
+
+## Hit reactions | Target is knocked 1.35 u away within 50 ms, swings back slightly past its place, still after 300 ms
+contact.hit_reactions: on hit target.pos + 1.35u kick(4hz, 0.52) along hit
+
+## Follow-through | Attacker carries on 1.3 u, pushing the target along, and rotates 37° over 240 ms instead of bouncing back
+contact.follow_through: on hit actor go 1.2u along aim follow(42ms), actor.lean + 37deg out(1.5, 240ms), target go 1.3u along aim follow(42ms), target go to home both(1.4, 360ms) after 250ms; on recover actor go to home both(1.4, 340ms) after 40ms, actor.lean = 0deg both(1.2, 230ms) after 30ms
+
+## Hit flash | Target is solid for 80 ms
+contact.hit_flash: on hit target.flash = 1 hold(80ms)
+
+## Secondary motion | An antenna on the target whips at 5.6 Hz, still after 300 ms
+contact.secondary_motion: on hit target.bend + 40deg kick(5.6hz, 0.3) along hit
+
+## Haptics | The target trembles by 0.16 u, arcs on both sides show the controller rumble, faded after 200 ms
+contact.haptics: on hit emit haptic decay(85ms) at target, target.pos + 0.16u shake(25hz, 50ms)
+
+## Sound design | Loudest at contact, fades with τ = 130 ms
+contact.sound: on hit emit sound decay(130ms) at contact
+
+## Impact VFX | A ring grows from 0.7 u to 3 u at an even speed, 11 long sparks fly 2.6 u out and shrink, gone after 240 ms
+contact.vfx: on hit emit ring in(1, 240ms) at contact size 0.36u..1.5u, emit shard 11 in(1, 240ms) at contact size 0.9u..2.6u spread 360deg
+
+## World response | A jagged crack opens at once below the contact point, debris rises up to 1.7 u from under the target, faded after 480 ms
+contact.world_response: on hit emit crack hold(480ms) at contact size 0.9u, emit debris 14 fall(8u/s2) at target

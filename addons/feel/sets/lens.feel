@@ -1,0 +1,28 @@
+# Camera: reactions: shakes, kicks, zoom, focus and roll
+
+## Camera shake | ±0.27 u, alternating, over in about 120 ms
+lens.camera_shake: on hit cam.pos + 0.27u shake(16hz, 60ms)
+
+## FOV kick | Zoom jumps to 1.38 around the contact point, which stays where it is on screen, fades with τ = 85 ms
+lens.fov_kick: on hit cam.zoom * 1.38 decay(85ms) at contact
+
+## Focus kick | Background goes out of focus at contact, sharp again after 320 ms
+lens.focus_kick: on hit look.focus + 1 decay(100ms)
+
+## Directional shake | Kicks 0.72 u along the hit direction at 5.7 Hz, still after about 300 ms
+lens.directional_shake: on hit cam.pos + 0.72u kick(5.7hz, 0.19) along hit, cam.roll + 2deg kick(5.7hz, 0.19)
+
+## Landing spring | Camera dips 0.63 u, swings at 3.6 Hz, still after about 400 ms
+lens.landing_spring: on land cam.height + -0.63u kick(3.6hz, 0.29), emit shard 10 out(2, 140ms) at feet
+
+## Speed-based FOV | View widens with speed, cube shrinks to 0.6
+lens.speed_fov: with speed cam.zoom * 1..0.6 follow(140ms)
+
+## Dynamic FOV | Cube shrinks to 0.65 at full speed
+lens.dynamic_fov: with speed cam.zoom * 1..0.65 follow(140ms)
+
+## Dynamic camera shake | Tremble grows with speed
+lens.dynamic_shake: with speed cam.pos + 0u..0.15u shake(12hz)
+
+## Camera banking | View rolls up to 10° into the curves
+lens.camera_banking: with turn cam.roll + -30deg..30deg follow(100ms)

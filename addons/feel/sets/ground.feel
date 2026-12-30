@@ -1,0 +1,28 @@
+# On the ground: running, turning and braking
+
+## shared
+ground.run: with stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground
+
+## Turn in place | 90° in 240 ms with a small hop, lean and overshoot
+ground.turn_in_place: on turn actor.yaw + 90deg spring(3hz, 0.6), actor.lean + -9deg decay(80ms), actor.pos + 0.22u decay(60ms) along up
+
+## Motion matching | Compares three possible ways, takes the best and turns into it, decides again every 820 ms
+ground.motion_matching: on step actor go 3.3u along best in(1, 820ms) then step; always actor.yaw = vel follow(60ms)
+
+## Slope alignment | Body turns to match the ground
+ground.slope_alignment: while ground actor.lean = normal follow(60ms)
+
+## Independent facing | Circles in 1.64 s while always facing the centre
+ground.independent_facing: on step actor go -16.3u round pillar in(1, 1640ms) then step; always actor.yaw = pillar follow(40ms)
+
+## Analog speed | 5, 9 or 16 u/s depending on how far the stick is pushed; leans and dusts with speed
+ground.analog_speed: with stick actor.vel = 0u/s..16u/s follow(40ms) along aim; with speed actor.lean + 0deg..9deg follow(60ms), emit dust 2 out(2, 300ms) every 60ms at feet by speed
+
+## Quick turns | Reverses in 200 ms with lean and dust
+ground.quick_turns: on turn actor.vel * -1 both(2, 200ms), actor.yaw + 180deg both(2, 200ms), actor.lean + -14deg decay(120ms), emit dust 6 out(2, 300ms) at feet
+
+## Carve a turn | Leans up to 20° into the curve
+ground.carve_turn: with turn actor.roll + -30deg..30deg follow(80ms); always actor.yaw = vel follow(30ms)
+
+## Momentum & skidding | Braking slides on for 3.6 u with a short tilt and dust, then it comes to rest
+ground.momentum_skidding: on brake actor.vel = 0u/s follow(170ms), actor.lean + 7deg hold(240ms), emit dust 22 out(2, 420ms) at feet every 16ms

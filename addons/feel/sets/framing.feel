@@ -1,0 +1,22 @@
+# Camera: framing: keeping the things that matter in view
+
+## Point of interest | Moves 4.2 u towards a nearby point within 180 ms, so that both are in view
+framing.point_of_interest: while near(poi) cam.pos + 4.2u both(2, 180ms) along toward(actor, poi)
+
+## Target framing | Player and target both stay in view, distance adapts
+framing.target_framing: always cam.aim = between(actor, target) follow(140ms), cam.dist = fit(actor, target) follow(140ms)
+
+## Lock-on framing | Target stays centred with a reticle, camera swings round behind the player
+framing.lock_on: while lock cam.aim = target follow(100ms), cam.yaw = behind(actor, target) follow(140ms), emit reticle at target
+
+## Camera collision | Pulled in when a wall is behind it, let out again
+framing.collision: always cam.dist = clear(actor) follow(100ms)
+
+## Occlusion handling | Rises over a blocking object in 240 ms, sinks back when the way is clear
+framing.occlusion: while hidden cam.pitch + 28deg both(2, 240ms), cam.dist * 1.35 both(2, 240ms)
+
+## Silhouette reveal | The hidden part of the player is drawn as an outline
+framing.silhouette: while hidden actor.outline = 1
+
+## Obstacle fading | The blocking object fades to 15 % in 220 ms
+framing.obstacle_fading: while hidden blocker.alpha = 0.15 both(2, 220ms)

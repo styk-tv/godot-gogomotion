@@ -1,0 +1,1482 @@
+[
+ {
+  "id": "contact",
+  "name": "Contact",
+  "line": "The strike, and what a hit does to both bodies, the clock and the ground",
+  "pieces": [
+   {
+    "id": "contact.anticipation",
+    "name": "Anticipation",
+    "line": "Pulls back 1.13 u in 260 ms and leans 10° away, holds 80 ms, then strikes",
+    "say": "contact.anticipation: on windup actor go -1.13u along aim both(1.6, 260ms), actor.lean + -10deg both(1.6, 260ms);\non strike actor.lean = 0deg",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "M1"
+    ],
+    "needs": "send windup, strike"
+   },
+   {
+    "id": "contact.speed_ramping",
+    "name": "Speed ramping",
+    "line": "Same 120 ms strike, but most of the distance falls in the last 40 ms",
+    "say": "contact.speed_ramping: on strike actor go to target in(2.8, 120ms) then hit",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "M2"
+    ],
+    "needs": "send strike"
+   },
+   {
+    "id": "contact.squash_stretch",
+    "name": "Squash & stretch",
+    "line": "Stretches up to 2.3 on approach, squashes to 0.6 on contact, recovers in about 180 ms; the target squashes too",
+    "say": "contact.squash_stretch: on strike actor.stretch * 2.3 in(1.5, 120ms);\non hit actor.stretch * 0.6 decay(80ms), target.stretch * 0.71 decay(75ms)",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "V1"
+    ],
+    "needs": "send strike, hit"
+   },
+   {
+    "id": "contact.hit_stop",
+    "name": "Hit stop",
+    "line": "Everything freezes for five frames (90 ms) at contact with the target pressed flat, then it springs back and is shoved",
+    "say": "contact.hit_stop: on hit world.time = 0 hold(90ms), target.stretch * 0.71 decay(75ms), target.pos + -0.25u decay(75ms) along hit",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "T3"
+    ],
+    "needs": "send hit"
+   },
+   {
+    "id": "contact.hit_reactions",
+    "name": "Hit reactions",
+    "line": "Target is knocked 1.35 u away within 50 ms, swings back slightly past its place, still after 300 ms",
+    "say": "contact.hit_reactions: on hit target.pos + 1.35u kick(4hz, 0.52) along hit",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)",
+    "uses": [
+     "V1"
+    ],
+    "needs": "send hit"
+   },
+   {
+    "id": "contact.follow_through",
+    "name": "Follow-through",
+    "line": "Attacker carries on 1.3 u, pushing the target along, and rotates 37° over 240 ms instead of bouncing back",
+    "say": "contact.follow_through: on hit actor go 1.2u along aim follow(42ms), actor.lean + 37deg out(1.5, 240ms), target go 1.3u along aim follow(42ms), target go to home both(1.4, 360ms) after 250ms;\non recover actor go to home both(1.4, 340ms) after 40ms, actor.lean = 0deg both(1.2, 230ms) after 30ms",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)",
+    "uses": [
+     "M1",
+     "M2",
+     "T2"
+    ],
+    "needs": "send hit, recover"
+   },
+   {
+    "id": "contact.hit_flash",
+    "name": "Hit flash",
+    "line": "Target is solid for 80 ms",
+    "say": "contact.hit_flash: on hit target.flash = 1 hold(80ms)",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "V1"
+    ],
+    "needs": "send hit"
+   },
+   {
+    "id": "contact.secondary_motion",
+    "name": "Secondary motion",
+    "line": "An antenna on the target whips at 5.6 Hz, still after 300 ms",
+    "say": "contact.secondary_motion: on hit target.bend + 40deg kick(5.6hz, 0.3) along hit",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "V1"
+    ],
+    "needs": "send hit; **show** target.bend"
+   },
+   {
+    "id": "contact.haptics",
+    "name": "Haptics",
+    "line": "The target trembles by 0.16 u, arcs on both sides show the controller rumble, faded after 200 ms",
+    "say": "contact.haptics: on hit emit haptic decay(85ms) at target, target.pos + 0.16u shake(25hz, 50ms)",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)",
+    "uses": [
+     "E3"
+    ],
+    "needs": "send hit"
+   },
+   {
+    "id": "contact.sound",
+    "name": "Sound design",
+    "line": "Loudest at contact, fades with τ = 130 ms",
+    "say": "contact.sound: on hit emit sound decay(130ms) at contact",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "E3"
+    ],
+    "needs": "send hit; **show** sound"
+   },
+   {
+    "id": "contact.vfx",
+    "name": "Impact VFX",
+    "line": "A ring grows from 0.7 u to 3 u at an even speed, 11 long sparks fly 2.6 u out and shrink, gone after 240 ms",
+    "say": "contact.vfx: on hit emit ring in(1, 240ms) at contact size 0.36u..1.5u, emit shard 11 in(1, 240ms) at contact size 0.9u..2.6u spread 360deg",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "E3"
+    ],
+    "needs": "send hit"
+   },
+   {
+    "id": "contact.world_response",
+    "name": "World response",
+    "line": "A jagged crack opens at once below the contact point, debris rises up to 1.7 u from under the target, faded after 480 ms",
+    "say": "contact.world_response: on hit emit crack hold(480ms) at contact size 0.9u, emit debris 14 fall(8u/s2) at target",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "E3"
+    ],
+    "needs": "send hit"
+   }
+  ]
+ },
+ {
+  "id": "trace",
+  "name": "Traces",
+  "line": "What a fast body leaves behind or smears into",
+  "pieces": [
+   {
+    "id": "trace.weapon_trails",
+    "name": "Weapon trails",
+    "line": "Ribbon behind the attacker, longer with speed, gone about 120 ms after contact",
+    "say": "trace.weapon_trails: with speed actor.trail = 0u..4.6u follow(55ms)",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "trace.motion_smears",
+    "name": "Motion smears",
+    "line": "During the strike the body itself becomes a wedge up to 3.6 u long, gone at contact",
+    "say": "trace.motion_smears: with speed actor.smear = 0u..2.6u if strike",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "V9"
+    ],
+    "needs": "**show** actor.smear"
+   },
+   {
+    "id": "trace.strike_blur",
+    "name": "Dynamic motion blur",
+    "line": "During the strike the blur's length follows speed, gone at contact",
+    "say": "trace.strike_blur: with speed actor.blur = 0u..2u if strike",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "V9"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "trace.afterimages",
+    "name": "Afterimages",
+    "line": "Copies left at even spacing, faded after about 300 ms",
+    "say": "trace.afterimages: while dash emit ghost decay(100ms) every 1.2u, actor.blur * 0",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash\n\ndash.tilt\non crouch actor.lean + -6deg out(1.5, 100ms);\non dash actor.lean = 0deg out(2, 40ms);\non jump actor.lean = 0deg out(2, 40ms);\non stop actor.lean + 6deg decay(40ms)\n\ndash.base\non dash actor go 7.7u along aim in(1, 280ms) then stop",
+    "uses": [
+     "E1",
+     "V4"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "trace.dash_dust",
+    "name": "Dust trails",
+    "line": "Puffs left all along the dash grow and fade in 300 ms",
+    "say": "trace.dash_dust: while dash emit dust 1 out(2, 320ms) every 0.45u at feet",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash\n\ndash.tilt\non crouch actor.lean + -6deg out(1.5, 100ms);\non dash actor.lean = 0deg out(2, 40ms);\non jump actor.lean = 0deg out(2, 40ms);\non stop actor.lean + 6deg decay(40ms)\n\ndash.base\non dash actor go 7.7u along aim in(1, 280ms) then stop",
+    "uses": [
+     "E1"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "trace.speed_blur",
+    "name": "Motion blur",
+    "line": "Blur length follows speed",
+    "say": "trace.speed_blur: with speed actor.blur = 0u..0.9u",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\nground.slope_alignment\nwhile ground actor.lean = normal follow(60ms)",
+    "uses": [
+     "V9"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "trace.dust_trail",
+    "name": "Dust trail",
+    "line": "More dust with more speed",
+    "say": "trace.dust_trail: with speed emit dust 2 out(2, 260ms) every 16ms at feet by speed",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\nground.slope_alignment\nwhile ground actor.lean = normal follow(60ms)",
+    "uses": [
+     "E2",
+     "V9"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "trace.rotational_smearing",
+    "name": "Rotational smearing",
+    "line": "Wheel spokes blur into a disc",
+    "say": "trace.rotational_smearing: with speed wheel.blur = 0u..0.6u",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\nground.slope_alignment\nwhile ground actor.lean = normal follow(60ms)",
+    "uses": [
+     "V9"
+    ],
+    "needs": "**show** wheel.blur"
+   },
+   {
+    "id": "trace.object_wake",
+    "name": "Object wake",
+    "line": "Small things are thrown up behind the cube",
+    "say": "trace.object_wake: on pass emit block fall(30u/s2) at feet by speed",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\nground.slope_alignment\nwhile ground actor.lean = normal follow(60ms)",
+    "uses": [
+     "E3"
+    ],
+    "needs": "send pass"
+   }
+  ]
+ },
+ {
+  "id": "dash",
+  "name": "Dash",
+  "line": "Short, fast moves with a clear start and stop",
+  "pieces": [
+   {
+    "id": "dash.fixed_distance",
+    "name": "Fixed distance",
+    "line": "6.5 u in 340 ms, always the same length",
+    "say": "dash.fixed_distance: on dash actor go 6.5u along aim out(1.3, 340ms)",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash",
+    "uses": [
+     "M1"
+    ],
+    "needs": "send dash"
+   },
+   {
+    "id": "dash.steering",
+    "name": "Steering",
+    "line": "Same dash on a curve round an obstacle, 360 ms, body turns with the curve",
+    "say": "dash.steering: on dash actor go 7.8u along stick in(1, 360ms);\nwhile dash actor.yaw = vel follow(40ms)",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash",
+    "uses": [
+     "M1",
+     "V4",
+     "V6"
+    ],
+    "needs": "send dash"
+   },
+   {
+    "id": "dash.phasing",
+    "name": "Phasing",
+    "line": "Passes through an obstacle at 30 % opacity",
+    "say": "dash.phasing: on dash actor go 6.5u along aim in(1, 300ms);\nwhile overlap actor.alpha = 0.3",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash",
+    "uses": [
+     "M1",
+     "V4"
+    ],
+    "needs": "send dash; state overlap; **show** actor.alpha"
+   },
+   {
+    "id": "dash.wall_sliding",
+    "name": "Wall sliding",
+    "line": "Hits the wall and continues along it with sparks",
+    "say": "dash.wall_sliding: on dash actor go 7.8u along aim in(1, 460ms);\non touch(wall) actor go over wall keep 1, emit spark every 40ms at contact",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash",
+    "uses": [
+     "E2",
+     "M1",
+     "M7"
+    ],
+    "needs": "send dash; place wall"
+   },
+   {
+    "id": "dash.chained",
+    "name": "Chained dashes",
+    "line": "Two 200 ms dashes in different directions, 120 ms pause between",
+    "say": "dash.chained: score dash 200ms, pause 120ms, dash 200ms;\non dash actor go 3.6u along aim in(1, 200ms) then stop;\non stop emit shock out(2, 400ms) at feet size 0.8u..1.4u",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash",
+    "uses": [
+     "E3",
+     "M1",
+     "T1"
+    ],
+    "needs": "play"
+   },
+   {
+    "id": "dash.momentum_carry",
+    "name": "Momentum carry",
+    "line": "3.4 u dash in 225 ms, then coasts another 3.1 u with τ = 205 ms",
+    "say": "dash.momentum_carry: on dash actor go 3.4u along aim in(1, 225ms) then coast;\non coast actor.vel = 0u/s follow(205ms)",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash",
+    "uses": [
+     "M1",
+     "M8"
+    ],
+    "needs": "send dash"
+   },
+   {
+    "id": "dash.constant_speed",
+    "name": "Constant speed",
+    "line": "7.7 u in 460 ms, even spacing",
+    "say": "dash.constant_speed: on dash actor go 7.7u along aim in(1, 460ms) then stop",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash",
+    "uses": [
+     "M1"
+    ],
+    "needs": "send dash"
+   },
+   {
+    "id": "dash.fast_start",
+    "name": "Fast start",
+    "line": "Same distance and time, most of it early",
+    "say": "dash.fast_start: on dash actor go 7.7u along aim out(2.1, 440ms) then stop",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash",
+    "uses": [
+     "M1"
+    ],
+    "needs": "send dash"
+   },
+   {
+    "id": "dash.fast_finish",
+    "name": "Fast finish",
+    "line": "Same distance and time, most of it late",
+    "say": "dash.fast_finish: on dash actor go 7.7u along aim in(2.4, 480ms) then stop",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash",
+    "uses": [
+     "M1"
+    ],
+    "needs": "send dash"
+   },
+   {
+    "id": "dash.air_dash",
+    "name": "Air dash",
+    "line": "Jump, then 6 u straight across in 300 ms with no gravity, then a fall at 70 % gravity",
+    "say": "dash.air_dash: on dash actor go 5.8u along aim in(1, 300ms) if air, actor.gravity * 0 hold(300ms), actor.gravity * 0.7 hold(400ms) after 300ms, emit ring out(2, 300ms) along aim at start size 0.4u..1u",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash\n\ndash.tilt\non crouch actor.lean + -6deg out(1.5, 100ms);\non dash actor.lean = 0deg out(2, 40ms);\non jump actor.lean = 0deg out(2, 40ms);\non stop actor.lean + 6deg decay(40ms)\n\njump.base\non jump actor go 2.75u along up fall(74u/s2) keep 1\n\njump.air_steering\nwith travel actor.vel + -8u/s..8u/s follow(120ms) along side if air",
+    "uses": [
+     "E3",
+     "M1",
+     "T2"
+    ],
+    "needs": "send dash"
+   },
+   {
+    "id": "dash.dash_jump",
+    "name": "Dash jump",
+    "line": "A jump out of the dash keeps 68 % of its speed: 2.7 u high, 600 ms in the air",
+    "say": "dash.dash_jump: on dash actor go 4.5u along aim in(1, 340ms);\non jump actor go 2.7u along up fall(62u/s2) if dash keep 0.68, actor.lean + -7deg out(1.5, 240ms), actor.lean = 0deg both(1.5, 240ms) after 320ms",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash\n\ndash.tilt\non crouch actor.lean + -6deg out(1.5, 100ms);\non dash actor.lean = 0deg out(2, 40ms);\non jump actor.lean = 0deg out(2, 40ms);\non stop actor.lean + 6deg decay(40ms)",
+    "uses": [
+     "M1",
+     "M4",
+     "T2"
+    ],
+    "needs": "send dash, jump"
+   },
+   {
+    "id": "dash.reset",
+    "name": "Dash reset",
+    "line": "Touching the orb gives the dash back; gravity drops to a third for 240 ms, enough to reach the next one",
+    "say": "dash.reset: on dash actor go 3u along aim in(1, 200ms), actor.gravity * 0.7 hold(500ms), emit ring out(2, 300ms) along aim at start size 0.4u..1u;\non touch(orb) actor.dashes = 1, actor.gravity * 0.33 hold(240ms), emit ring out(2, 300ms) at orb size 0.4u..1.4u, emit shard 8 out(2, 300ms) at orb",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash\n\ndash.tilt\non crouch actor.lean + -6deg out(1.5, 100ms);\non dash actor.lean = 0deg out(2, 40ms);\non jump actor.lean = 0deg out(2, 40ms);\non stop actor.lean + 6deg decay(40ms)\n\njump.base\non jump actor go 2.75u along up fall(74u/s2) keep 1\n\njump.air_steering\nwith travel actor.vel + -8u/s..8u/s follow(120ms) along side if air",
+    "uses": [
+     "E3",
+     "M1"
+    ],
+    "needs": "send dash; place orb; **show** actor.dashes"
+   },
+   {
+    "id": "dash.stretch",
+    "name": "Stretch",
+    "line": "Body swells to twice its length halfway and is back to normal on arrival",
+    "say": "dash.stretch: on dash actor.stretch * 2 out(1.5, 140ms), actor.stretch = 1 in(1.5, 140ms) after 140ms",
+    "more": "dash.body\non crouch actor.stretch * 1.15 out(1.5, 100ms);\non dash actor.stretch = 1 out(2, 60ms);\non jump actor.stretch = 1 out(2, 60ms);\non stop actor.stretch * 1.15 decay(50ms);\nwith speed actor.blur = 0u..0.55u if dash\n\ndash.tilt\non crouch actor.lean + -6deg out(1.5, 100ms);\non dash actor.lean = 0deg out(2, 40ms);\non jump actor.lean = 0deg out(2, 40ms);\non stop actor.lean + 6deg decay(40ms)\n\ndash.base\non dash actor go 7.7u along aim in(1, 280ms) then stop",
+    "uses": [
+     "T2"
+    ],
+    "needs": "send dash"
+   }
+  ]
+ },
+ {
+  "id": "ground",
+  "name": "On the ground",
+  "line": "Running, turning and braking",
+  "pieces": [
+   {
+    "id": "ground.turn_in_place",
+    "name": "Turn in place",
+    "line": "90° in 240 ms with a small hop, lean and overshoot",
+    "say": "ground.turn_in_place: on turn actor.yaw + 90deg spring(3hz, 0.6), actor.lean + -9deg decay(80ms), actor.pos + 0.22u decay(60ms) along up",
+    "more": "",
+    "uses": [
+     "V1"
+    ],
+    "needs": "send turn"
+   },
+   {
+    "id": "ground.motion_matching",
+    "name": "Motion matching",
+    "line": "Compares three possible ways, takes the best and turns into it, decides again every 820 ms",
+    "say": "ground.motion_matching: on step actor go 3.3u along best in(1, 820ms) then step;\nalways actor.yaw = vel follow(60ms)",
+    "more": "",
+    "uses": [
+     "M1",
+     "V2",
+     "V6"
+    ],
+    "needs": "place best"
+   },
+   {
+    "id": "ground.slope_alignment",
+    "name": "Slope alignment",
+    "line": "Body turns to match the ground",
+    "say": "ground.slope_alignment: while ground actor.lean = normal follow(60ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V4",
+     "V8"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "ground.independent_facing",
+    "name": "Independent facing",
+    "line": "Circles in 1.64 s while always facing the centre",
+    "say": "ground.independent_facing: on step actor go -16.3u round pillar in(1, 1640ms) then step;\nalways actor.yaw = pillar follow(40ms)",
+    "more": "",
+    "uses": [
+     "M3",
+     "V2",
+     "V6"
+    ],
+    "needs": "place pillar"
+   },
+   {
+    "id": "ground.analog_speed",
+    "name": "Analog speed",
+    "line": "5, 9 or 16 u/s depending on how far the stick is pushed; leans and dusts with speed",
+    "say": "ground.analog_speed: with stick actor.vel = 0u/s..16u/s follow(40ms) along aim;\nwith speed actor.lean + 0deg..9deg follow(60ms), emit dust 2 out(2, 300ms) every 60ms at feet by speed",
+    "more": "",
+    "uses": [
+     "E2",
+     "M10",
+     "V2",
+     "V9"
+    ],
+    "needs": "signal stick"
+   },
+   {
+    "id": "ground.quick_turns",
+    "name": "Quick turns",
+    "line": "Reverses in 200 ms with lean and dust",
+    "say": "ground.quick_turns: on turn actor.vel * -1 both(2, 200ms), actor.yaw + 180deg both(2, 200ms), actor.lean + -14deg decay(120ms), emit dust 6 out(2, 300ms) at feet",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "E3",
+     "M9"
+    ],
+    "needs": "send turn"
+   },
+   {
+    "id": "ground.carve_turn",
+    "name": "Carve a turn",
+    "line": "Leans up to 20° into the curve",
+    "say": "ground.carve_turn: with turn actor.roll + -30deg..30deg follow(80ms);\nalways actor.yaw = vel follow(30ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V2",
+     "V6",
+     "V9"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "ground.momentum_skidding",
+    "name": "Momentum & skidding",
+    "line": "Braking slides on for 3.6 u with a short tilt and dust, then it comes to rest",
+    "say": "ground.momentum_skidding: on brake actor.vel = 0u/s follow(170ms), actor.lean + 7deg hold(240ms), emit dust 22 out(2, 420ms) at feet every 16ms",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "E2",
+     "M8"
+    ],
+    "needs": "send brake"
+   }
+  ]
+ },
+ {
+  "id": "jump",
+  "name": "Jumps",
+  "line": "Leaving the ground, staying in control in the air, landing",
+  "pieces": [
+   {
+    "id": "jump.air_steering",
+    "name": "Air steering",
+    "line": "Direction can change in the air: up to 8 u/s sideways, reached with τ = 120 ms",
+    "say": "jump.air_steering: with travel actor.vel + -8u/s..8u/s follow(120ms) along side if air",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet\n\njump.base\non jump actor go 2.75u along up fall(74u/s2) keep 1",
+    "uses": [
+     "M10",
+     "V9"
+    ],
+    "needs": "signal travel"
+   },
+   {
+    "id": "jump.running_start",
+    "name": "Running start",
+    "line": "The same 1.85 u jump covers 2.5 u from a walk and over 6 u from a full run",
+    "say": "jump.running_start: on jump actor go 1.85u along up fall(176u/s2) keep 1",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "M4"
+    ],
+    "needs": "send jump"
+   },
+   {
+    "id": "jump.pivot_jump",
+    "name": "Pivot jump",
+    "line": "Reversing into a jump: 2.5 u high with a full spin in 340 ms",
+    "say": "jump.pivot_jump: on turn actor.vel * -1 both(2, 60ms);\non jump actor go 2.5u along up fall(172u/s2) if near(turn) keep 1, actor.spin + 360deg out(1.5, 340ms) if near(turn), emit dust 6 out(2, 300ms) at feet",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "E3",
+     "M4",
+     "M9"
+    ],
+    "needs": "send turn, jump; state near(turn)"
+   },
+   {
+    "id": "jump.jump_chaining",
+    "name": "Jump chaining",
+    "line": "Three jumps in rhythm: 1.2, 1.9, then 2.8 u with a spin",
+    "say": "jump.jump_chaining: on jump(1) actor go 1.15u along up fall(250u/s2) keep 1;\non jump(2) actor go 1.9u along up fall(208u/s2) keep 1;\non jump(3) actor go 2.75u along up fall(200u/s2) keep 1, actor.spin + 360deg out(1.5, 330ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "M4"
+    ],
+    "needs": "send jump(1), jump(2), jump(3)"
+   },
+   {
+    "id": "jump.hold_for_height",
+    "name": "Hold for height",
+    "line": "Tap for 1.1 u, hold for 2.8 u: letting go halves the speed upwards",
+    "say": "jump.hold_for_height: on jump actor go 2.75u along up fall(190u/s2) keep 1;\non release(jump) actor.vel * 0.5 along up",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "M12",
+     "M4"
+    ],
+    "needs": "send jump, release(jump)"
+   },
+   {
+    "id": "jump.slide_jump",
+    "name": "Slide jump",
+    "line": "Flattens to 1.7 : 1, then jumps 1.45 u out of the slide and keeps its speed",
+    "say": "jump.slide_jump: while slide actor.stretch * 1.7 follow(50ms), emit dust 2 out(2, 300ms) every 40ms at feet;\non jump actor go 1.45u along up fall(110u/s2) if slide keep 1",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "E2",
+     "M4",
+     "V4"
+    ],
+    "needs": "send jump; state slide"
+   },
+   {
+    "id": "jump.dive_roll",
+    "name": "Dive & roll",
+    "line": "Dives forward from the top of a 2 u jump, rolls once on landing",
+    "say": "jump.dive_roll: on jump actor go 2u along up fall(120u/s2) keep 1;\non dive actor.stretch * 1.5 out(2, 60ms), actor.stretch = 1 both(1.5, 60ms) after 130ms, actor.lean + 18deg both(1.5, 90ms), actor.lean = 0deg both(1.5, 80ms) after 130ms;\non land actor.spin + 360deg out(1.5, 300ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "M4",
+     "T2"
+    ],
+    "needs": "send jump, dive"
+   },
+   {
+    "id": "jump.lift_momentum",
+    "name": "Lift momentum",
+    "line": "The rising platform gives its speed to the jump: 1.1 u from the ground, nearly 2 u from the lift",
+    "say": "jump.lift_momentum: on jump actor go 1.1u along up fall(180u/s2) keep 1",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "M4"
+    ],
+    "needs": "send jump"
+   }
+  ]
+ },
+ {
+  "id": "parkour",
+  "name": "Surfaces and obstacles",
+  "line": "Ramps, boxes, walls, ropes and rails",
+  "pieces": [
+   {
+    "id": "parkour.ramp_launch",
+    "name": "Ramp launch",
+    "line": "Follows the ramp's angle and leaves with it",
+    "say": "parkour.ramp_launch: while ramp actor.lean = normal follow(40ms);\non leave(ramp) actor go along vel fall(58u/s2) keep 1",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "M4",
+     "V4",
+     "V8"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "parkour.landing_slide",
+    "name": "Landing slide",
+    "line": "Drops off a ledge, lands flattened and slides under a low block, then jumps 2.8 u back up",
+    "say": "parkour.landing_slide: while slide actor.stretch * 1.6 follow(30ms), emit dust 2 out(2, 300ms) every 40ms at feet;\non jump actor go 2.75u along up fall(210u/s2) if slide keep 1",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "E2",
+     "M4",
+     "V4"
+    ],
+    "needs": "send jump; state slide"
+   },
+   {
+    "id": "parkour.vaulting",
+    "name": "Vaulting",
+    "line": "Goes over a box in 360 ms with half a turn",
+    "say": "parkour.vaulting: on touch(box) actor go 1.8u along up fall(111u/s2) keep 1, actor.spin + 180deg both(1.2, 360ms), emit dust 6 out(2, 300ms) at feet",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "E3",
+     "M4"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "parkour.wall_kick",
+    "name": "Wall kick",
+    "line": "Bounces between two walls every 480 ms, sticks for 40 ms, 1.65 u up each time",
+    "say": "parkour.wall_kick: on touch(wall) world.time = 0 hold(40ms), actor go 1.65u along up fall(68u/s2) keep 1, actor.vel * -1 along normal, actor.stretch * 0.7 decay(40ms), actor.lean + -20deg kick(1.2hz, 0.4), emit dust 6 out(2, 300ms) at contact",
+    "more": "",
+    "uses": [
+     "E3",
+     "M12",
+     "M4",
+     "T3"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "parkour.swing_release",
+    "name": "Swing release",
+    "line": "Swings on a 3 u rope, lets go, keeps the speed",
+    "say": "parkour.swing_release: while rope actor go round anchor fall(40u/s2) keep 1, actor.lean = anchor follow(40ms);\non release(rope) actor go along vel fall(40u/s2) keep 1",
+    "more": "",
+    "uses": [
+     "M4",
+     "M6",
+     "V4",
+     "V8"
+    ],
+    "needs": "send release(rope); state rope; place anchor"
+   },
+   {
+    "id": "parkour.wall_run",
+    "name": "Wall run",
+    "line": "Runs 360 ms along a wall with sparks, drops off its end",
+    "say": "parkour.wall_run: while wall actor go over wall keep 1, emit spark every 40ms at feet;\non leave(wall) actor go along vel fall(200u/s2) keep 1",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "E2",
+     "M4",
+     "M7"
+    ],
+    "needs": "place wall"
+   },
+   {
+    "id": "parkour.rail_transfer",
+    "name": "Rail transfer",
+    "line": "Hops 1.4 u from one thin rail to the next",
+    "say": "parkour.rail_transfer: while rail actor go over rail keep 1, emit spark every 60ms at feet;\non jump actor go 1.4u to next(rail) fall(254u/s2) if rail",
+    "more": "jump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "E2",
+     "M5",
+     "M7"
+    ],
+    "needs": "send jump; place next"
+   },
+   {
+    "id": "parkour.chaining_moves",
+    "name": "Chaining moves",
+    "line": "Ramp, slide, vault, swing, rails, wall run in one 8 s flow. Each move answers to the surface it meets; the camera turns behind the player and back where the course says so",
+    "say": "parkour.chaining_moves: while near(behind) cam.yaw + -90deg both(2, 600ms), cam.pitch + 14deg both(2, 600ms), cam.dist * 0.62 both(2, 600ms);\non leap actor go 1.9u along up fall(120u/s2) keep 1;\nuse parkour.ramp_launch, parkour.landing_slide, parkour.vaulting, parkour.swing_release, parkour.rail_transfer, parkour.wall_run",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\njump.body\non crouch actor.stretch * 1.25 out(1.5, 40ms);\non jump actor.stretch = 1 out(2, 40ms);\nwith climb actor.stretch * 0.86..0.9 follow(20ms) if air, actor.lean + 14deg..-14deg follow(50ms) if air;\non land actor.stretch * 1.35 decay(24ms), emit dust 5 out(2, 300ms) at feet",
+    "uses": [
+     "M4",
+     "V4",
+     "use"
+    ],
+    "needs": "send leap; state near"
+   }
+  ]
+ },
+ {
+  "id": "speed",
+  "name": "Sense of speed",
+  "line": "The body and the surroundings answering to one speed number",
+  "pieces": [
+   {
+    "id": "speed.stretch",
+    "name": "Stretch",
+    "line": "Up to 1.3 long at speed; pulls to 1.5 while starting, shrinks to 0.7 while braking",
+    "say": "speed.stretch: with speed actor.stretch * 1..1.3 follow(60ms);\nwith accel actor.stretch * 0.7..1.5 follow(60ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\nground.slope_alignment\nwhile ground actor.lean = normal follow(60ms)",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "speed.secondary_motion",
+    "name": "Secondary motion",
+    "line": "Antenna bends back with speed, swings forward past upright on braking",
+    "say": "speed.secondary_motion: with speed actor.bend = 0deg..75deg spring(4hz, 0.35)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\nground.slope_alignment\nwhile ground actor.lean = normal follow(60ms)",
+    "uses": [
+     "V3",
+     "V9"
+    ],
+    "needs": "**show** actor.bend"
+   },
+   {
+    "id": "speed.foreground_motion",
+    "name": "Foreground motion",
+    "line": "Near rail moves 2.5 times as fast and blurs",
+    "say": "speed.foreground_motion: always near.rate = 2.5;\nwith speed near.blur = 0u..0.7u",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\nground.slope_alignment\nwhile ground actor.lean = normal follow(60ms)",
+    "uses": [
+     "V9"
+    ],
+    "needs": "**show** near.rate, near.blur"
+   },
+   {
+    "id": "speed.combined_2d",
+    "name": "Combined 2D",
+    "line": "The methods above at once",
+    "say": "speed.combined_2d: use speed.stretch, trace.speed_blur, speed.secondary_motion, trace.dust_trail, speed.foreground_motion, trace.object_wake",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground\n\nground.slope_alignment\nwhile ground actor.lean = normal follow(60ms)",
+    "uses": [
+     "use"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "speed.progressive_spacing",
+    "name": "Progressive spacing",
+    "line": "Road marks spread apart",
+    "say": "speed.progressive_spacing: with speed road.gap * 1..2 follow(140ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "**show** road.gap"
+   },
+   {
+    "id": "speed.radial_streaks",
+    "name": "Radial streaks",
+    "line": "Lines stream from the centre",
+    "say": "speed.radial_streaks: with speed look.streak = 0..1 follow(100ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "**show** look.streak"
+   },
+   {
+    "id": "speed.peripheral_blur",
+    "name": "Peripheral blur",
+    "line": "Only the edges blur",
+    "say": "speed.peripheral_blur: with speed look.edge_blur = 0..1 follow(100ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "**show** look.edge_blur"
+   },
+   {
+    "id": "speed.environmental_compression",
+    "name": "Environmental compression",
+    "line": "A tunnel stands at 27 % of the open width: at full speed the surroundings close in within 150 ms",
+    "say": "speed.environmental_compression: always world.gap = 0.27",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V1"
+    ],
+    "needs": "**show** world.gap"
+   },
+   {
+    "id": "speed.relative_velocity",
+    "name": "Relative velocity",
+    "line": "A second cube falls behind or keeps level",
+    "say": "speed.relative_velocity: with speed rival.pos + 0u..-4u follow(450ms) along aim",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "**show** rival.pos"
+   },
+   {
+    "id": "speed.oncoming_traffic",
+    "name": "Oncoming traffic",
+    "line": "Hollow cubes rush past, player weaves",
+    "say": "speed.oncoming_traffic: with speed emit car in(1, 800ms) every 16u;\nwith travel actor.pos + -0.8u..0.8u follow(50ms) along side",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "E1",
+     "V2",
+     "V9"
+    ],
+    "needs": "signal travel; **show** car"
+   },
+   {
+    "id": "speed.combined_3d",
+    "name": "Combined 3D",
+    "line": "Wider view, spreading marks, streaks, tremble, roll and blurred edges at once",
+    "say": "speed.combined_3d: use lens.dynamic_fov, speed.progressive_spacing, speed.radial_streaks, lens.dynamic_shake, lens.camera_banking, speed.peripheral_blur",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "use"
+    ],
+    "needs": "–"
+   }
+  ]
+ },
+ {
+  "id": "camera",
+  "name": "Camera: following",
+  "line": "How the camera keeps up with the player",
+  "pieces": [
+   {
+    "id": "camera.direct_follow",
+    "name": "Direct follow",
+    "line": "Cube pinned to the centre, the world slides",
+    "say": "camera.direct_follow: always cam.pos = actor",
+    "more": "",
+    "uses": [
+     "V1"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "camera.damping",
+    "name": "Damping",
+    "line": "Camera trails and eases in with τ = 140 ms",
+    "say": "camera.damping: always cam.pos = actor follow(140ms)",
+    "more": "",
+    "uses": [
+     "V2"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "camera.dead_zone",
+    "name": "Dead zone",
+    "line": "Camera moves only when the cube is more than 2.7 u from the centre",
+    "say": "camera.dead_zone: always cam.pos = actor outside 2.7u",
+    "more": "",
+    "uses": [
+     "V5"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "camera.look_ahead",
+    "name": "Look-ahead",
+    "line": "Camera leads by 1.5 u in the travel direction, about 300 ms to swing over",
+    "say": "camera.look_ahead: with travel cam.pos + -1.5u..1.5u follow(90ms) along side",
+    "more": "camera.direct_follow\nalways cam.pos = actor",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "signal travel"
+   },
+   {
+    "id": "camera.vertical_framing",
+    "name": "Vertical framing",
+    "line": "Small hops (1.5 u) are ignored, tall jumps are followed",
+    "say": "camera.vertical_framing: always cam.height = actor outside 2.2u at home",
+    "more": "",
+    "uses": [
+     "V5"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "camera.bounds",
+    "name": "Camera bounds",
+    "line": "Stops at the edge of the world",
+    "say": "camera.bounds: always cam.pos = actor inside world",
+    "more": "",
+    "uses": [
+     "V7"
+    ],
+    "needs": "place world"
+   },
+   {
+    "id": "camera.room_transitions",
+    "name": "Room transitions",
+    "line": "Pans one room in 200 ms when the cube crosses the door",
+    "say": "camera.room_transitions: on enter cam go to room both(2, 200ms)",
+    "more": "",
+    "uses": [
+     "M2"
+    ],
+    "needs": "send enter; place room"
+   },
+   {
+    "id": "camera.rails",
+    "name": "Camera rails",
+    "line": "Camera stays on its own curve next to the path",
+    "say": "camera.rails: always cam.pos = nearest(rail, actor) follow(140ms)",
+    "more": "",
+    "uses": [
+     "V2"
+    ],
+    "needs": "place nearest"
+   },
+   {
+    "id": "camera.orbit_recenter",
+    "name": "Orbit & recenter",
+    "line": "The player turns the view up to 90°, let go it is back within 280 ms",
+    "say": "camera.orbit_recenter: with stick cam.yaw + -90deg..90deg follow(80ms)",
+    "more": "",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "signal stick"
+   },
+   {
+    "id": "camera.shoulder_switch",
+    "name": "Shoulder switch",
+    "line": "Side swaps in 180 ms",
+    "say": "camera.shoulder_switch: on switch cam.side * -1 both(1.5, 180ms)",
+    "more": "",
+    "uses": [
+     "V1"
+    ],
+    "needs": "send switch; **show** cam.side"
+   },
+   {
+    "id": "camera.state_blending",
+    "name": "State blending",
+    "line": "Close over the shoulder to aim, high and wide in combat, low and wide in a sprint, blended in 160 to 260 ms",
+    "say": "camera.state_blending: while aim cam.dist * 0.42 both(2, 160ms), cam.pos + 1.1u both(2, 160ms) along side, cam.pitch + -5deg both(2, 160ms);\nwhile combat cam.dist * 1.3 both(2, 260ms), cam.pitch + 13deg both(2, 260ms), cam.yaw + 9deg both(2, 260ms);\nwhile sprint cam.zoom * 0.8 both(2, 200ms), cam.pitch + -6deg both(2, 200ms)",
+    "more": "",
+    "uses": [
+     "V4"
+    ],
+    "needs": "state aim, combat, sprint"
+   },
+   {
+    "id": "camera.low_camera",
+    "name": "Low camera",
+    "line": "At speed the camera sinks from 2.1 u to 0.8 u above the ground",
+    "say": "camera.low_camera: with speed cam.pitch + 0deg..-13deg follow(160ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "camera.camera_lag",
+    "name": "Camera lag",
+    "line": "Camera falls back to 1.7 times the distance",
+    "say": "camera.camera_lag: with speed cam.dist * 1..1.7 follow(180ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "–"
+   }
+  ]
+ },
+ {
+  "id": "framing",
+  "name": "Camera: framing",
+  "line": "Keeping the things that matter in view",
+  "pieces": [
+   {
+    "id": "framing.point_of_interest",
+    "name": "Point of interest",
+    "line": "Moves 4.2 u towards a nearby point within 180 ms, so that both are in view",
+    "say": "framing.point_of_interest: while near(poi) cam.pos + 4.2u both(2, 180ms) along toward(actor, poi)",
+    "more": "",
+    "uses": [
+     "V4"
+    ],
+    "needs": "state near"
+   },
+   {
+    "id": "framing.target_framing",
+    "name": "Target framing",
+    "line": "Player and target both stay in view, distance adapts",
+    "say": "framing.target_framing: always cam.aim = between(actor, target) follow(140ms), cam.dist = fit(actor, target) follow(140ms)",
+    "more": "",
+    "uses": [
+     "V2"
+    ],
+    "needs": "place between, fit"
+   },
+   {
+    "id": "framing.lock_on",
+    "name": "Lock-on framing",
+    "line": "Target stays centred with a reticle, camera swings round behind the player",
+    "say": "framing.lock_on: while lock cam.aim = target follow(100ms), cam.yaw = behind(actor, target) follow(140ms), emit reticle at target",
+    "more": "",
+    "uses": [
+     "E3",
+     "V4",
+     "V6"
+    ],
+    "needs": "state lock"
+   },
+   {
+    "id": "framing.collision",
+    "name": "Camera collision",
+    "line": "Pulled in when a wall is behind it, let out again",
+    "say": "framing.collision: always cam.dist = clear(actor) follow(100ms)",
+    "more": "",
+    "uses": [
+     "V2"
+    ],
+    "needs": "place clear"
+   },
+   {
+    "id": "framing.occlusion",
+    "name": "Occlusion handling",
+    "line": "Rises over a blocking object in 240 ms, sinks back when the way is clear",
+    "say": "framing.occlusion: while hidden cam.pitch + 28deg both(2, 240ms), cam.dist * 1.35 both(2, 240ms)",
+    "more": "",
+    "uses": [
+     "V4"
+    ],
+    "needs": "state hidden"
+   },
+   {
+    "id": "framing.silhouette",
+    "name": "Silhouette reveal",
+    "line": "The hidden part of the player is drawn as an outline",
+    "say": "framing.silhouette: while hidden actor.outline = 1",
+    "more": "",
+    "uses": [
+     "V4"
+    ],
+    "needs": "state hidden; **show** actor.outline"
+   },
+   {
+    "id": "framing.obstacle_fading",
+    "name": "Obstacle fading",
+    "line": "The blocking object fades to 15 % in 220 ms",
+    "say": "framing.obstacle_fading: while hidden blocker.alpha = 0.15 both(2, 220ms)",
+    "more": "",
+    "uses": [
+     "V4"
+    ],
+    "needs": "state hidden; **show** blocker.alpha"
+   }
+  ]
+ },
+ {
+  "id": "lens",
+  "name": "Camera: reactions",
+  "line": "Shakes, kicks, zoom, focus and roll",
+  "pieces": [
+   {
+    "id": "lens.camera_shake",
+    "name": "Camera shake",
+    "line": "±0.27 u, alternating, over in about 120 ms",
+    "say": "lens.camera_shake: on hit cam.pos + 0.27u shake(16hz, 60ms)",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "V1"
+    ],
+    "needs": "send hit"
+   },
+   {
+    "id": "lens.fov_kick",
+    "name": "FOV kick",
+    "line": "Zoom jumps to 1.38 around the contact point, which stays where it is on screen, fades with τ = 85 ms",
+    "say": "lens.fov_kick: on hit cam.zoom * 1.38 decay(85ms) at contact",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "K2"
+    ],
+    "needs": "send hit"
+   },
+   {
+    "id": "lens.focus_kick",
+    "name": "Focus kick",
+    "line": "Background goes out of focus at contact, sharp again after 320 ms",
+    "say": "lens.focus_kick: on hit look.focus + 1 decay(100ms)",
+    "more": "contact.base\nscore windup 340ms, strike 120ms, hold 300ms, recover 280ms;\non strike actor go to target in(1.5, 120ms) then hit;\non hit actor go -0.93u along aim follow(32ms);\non recover actor go to home both(1.5, 280ms)\n\ncontact.nudge\non hit target.pos + 0.21u kick(3.8hz, 0.36) along hit",
+    "uses": [
+     "V1"
+    ],
+    "needs": "send hit; **show** look.focus"
+   },
+   {
+    "id": "lens.directional_shake",
+    "name": "Directional shake",
+    "line": "Kicks 0.72 u along the hit direction at 5.7 Hz, still after about 300 ms",
+    "say": "lens.directional_shake: on hit cam.pos + 0.72u kick(5.7hz, 0.19) along hit, cam.roll + 2deg kick(5.7hz, 0.19)",
+    "more": "",
+    "uses": [
+     "V1"
+    ],
+    "needs": "send hit"
+   },
+   {
+    "id": "lens.landing_spring",
+    "name": "Landing spring",
+    "line": "Camera dips 0.63 u, swings at 3.6 Hz, still after about 400 ms",
+    "say": "lens.landing_spring: on land cam.height + -0.63u kick(3.6hz, 0.29), emit shard 10 out(2, 140ms) at feet",
+    "more": "",
+    "uses": [
+     "E3"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "lens.speed_fov",
+    "name": "Speed-based FOV",
+    "line": "View widens with speed, cube shrinks to 0.6",
+    "say": "lens.speed_fov: with speed cam.zoom * 1..0.6 follow(140ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "lens.dynamic_fov",
+    "name": "Dynamic FOV",
+    "line": "Cube shrinks to 0.65 at full speed",
+    "say": "lens.dynamic_fov: with speed cam.zoom * 1..0.65 follow(140ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "lens.dynamic_shake",
+    "name": "Dynamic camera shake",
+    "line": "Tremble grows with speed",
+    "say": "lens.dynamic_shake: with speed cam.pos + 0u..0.15u shake(12hz)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V9"
+    ],
+    "needs": "–"
+   },
+   {
+    "id": "lens.camera_banking",
+    "name": "Camera banking",
+    "line": "View rolls up to 10° into the curves",
+    "say": "lens.camera_banking: with turn cam.roll + -30deg..30deg follow(100ms)",
+    "more": "ground.run\nwith stick actor.vel = 0u/s..24u/s follow(60ms) along aim if ground",
+    "uses": [
+     "V2",
+     "V9"
+    ],
+    "needs": "–"
+   }
+  ]
+ },
+ {
+  "id": "tell",
+  "name": "Warnings",
+  "line": "Showing an attack before it comes",
+  "pieces": [
+   {
+    "id": "tell.anticipation",
+    "name": "Anticipation",
+    "line": "Leans back 280 ms, holds 480 ms, strikes in 100 ms with ghosts, returns over 700 ms",
+    "say": "tell.anticipation: score windup 280ms, hold 480ms, strike 100ms, recover 920ms;\non windup actor.lean + -19deg both(1, 280ms), actor go -0.4u along aim both(1, 280ms);\non strike actor.lean = 0deg, actor go 3.1u along aim in(1.5, 100ms) then hit, emit ghost decay(100ms) every 0.5u;\non recover actor go to home both(2, 700ms)",
+    "more": "",
+    "uses": [
+     "E1",
+     "M1",
+     "M2",
+     "T1"
+    ],
+    "needs": "play"
+   },
+   {
+    "id": "tell.attack_poses",
+    "name": "Distinct attack poses",
+    "line": "Each attack has its own wind-up: tilted back means three shots, turned sideways means a lunge",
+    "say": "tell.attack_poses: on windup(fan) actor.lean + -25deg both(1.6, 300ms);\non strike(fan) actor.lean = 0deg, emit shot 3 in(1, 260ms) along aim size 4.6u spread 40deg;\non windup(lunge) actor.yaw + 45deg both(1.6, 300ms);\non strike(lunge) actor.yaw = 0deg, actor go 2.4u along aim in(1.5, 100ms) then hit",
+    "more": "",
+    "uses": [
+     "E3",
+     "M1"
+    ],
+    "needs": "send windup(fan), strike(fan), windup(lunge), strike(lunge)"
+   },
+   {
+    "id": "tell.direction_reach",
+    "name": "Direction and reach",
+    "line": "The danger area lies on the floor about 1 s before blocks rise from it",
+    "say": "tell.direction_reach: on windup(lane) actor.lean + -14deg both(1.6, 300ms), emit zone hold(1000ms) along aim size 5u;\non strike(lane) actor.lean = 0deg, emit spike 7 out(2, 600ms) along aim size 5u;\non windup(star) emit zone 8 hold(1000ms) at ground spread 360deg size 5u;\non strike(star) emit spike 40 out(2, 600ms) at ground spread 360deg size 5u",
+    "more": "",
+    "uses": [
+     "E3"
+    ],
+    "needs": "send windup(lane), strike(lane), windup(star), strike(star)"
+   },
+   {
+    "id": "tell.tracking_cutoff",
+    "name": "Tracking cutoff",
+    "line": "Aim follows the target for 880 ms, locks its last place for 320 ms, then fires there",
+    "say": "tell.tracking_cutoff: score windup 880ms, lock 320ms, strike 60ms, recover 400ms;\non windup actor.lean + -16deg both(1.6, 300ms);\nwhile windup actor.aim = target;\non lock actor.aim = last(target);\nwhile lock emit reticle at last(aim);\non strike actor.lean = 0deg, emit shot in(1, 240ms) along aim size 7u",
+    "more": "",
+    "uses": [
+     "E3",
+     "T1",
+     "V4"
+    ],
+    "needs": "play; **show** actor.aim"
+   },
+   {
+    "id": "tell.release_cue",
+    "name": "Release cue",
+    "line": "A ring flashes for 120 ms just before the slam, then a shock ring grows to 2.3 u in 500 ms",
+    "say": "tell.release_cue: score windup 960ms, cue 120ms, strike 60ms, recover 900ms;\non windup actor.pos + 0.4u both(2, 900ms) along up;\non cue emit ring hold(120ms) at actor size 0.95u;\non strike actor.pos + 0u in(1.5, 60ms) along up, emit shock in(1, 500ms) at ground size 0.5u..2.3u",
+    "more": "",
+    "uses": [
+     "E3",
+     "T1"
+    ],
+    "needs": "play"
+   },
+   {
+    "id": "tell.recovery",
+    "name": "Recovery",
+    "line": "Missed charge leaves the attacker stuck for about 1.5 s, a clear window to punish",
+    "say": "tell.recovery: score crouch 640ms, strike 200ms, stuck 1480ms, return 700ms;\non crouch actor.stretch * 1.3 both(1.6, 320ms);\non strike actor.stretch = 1 out(2, 80ms), actor go to wall in(1.5, 200ms) then hit;\non hit emit crack hold(1900ms) at wall;\non return actor go to home both(2, 600ms)",
+    "more": "",
+    "uses": [
+     "E3",
+     "M2",
+     "T1"
+    ],
+    "needs": "play; place wall"
+   },
+   {
+    "id": "tell.combo_endings",
+    "name": "Combo endings",
+    "line": "Two quick hits, a leap of 350 ms, a slam, then an opening of 1.5 s after the last",
+    "say": "tell.combo_endings: score windup 300ms, strike(1) 320ms, windup 400ms, strike(2) 480ms, leap 360ms, strike(3) 1500ms, return 400ms;\non windup actor.lean + -16deg both(1.6, 200ms);\non strike(1) actor.lean = 0deg, actor go to target in(1.5, 100ms) then hit;\non strike(2) actor.lean = 0deg, actor go to target in(1.5, 100ms) then hit;\non hit actor go to home both(2, 320ms) after 60ms;\non leap actor go 2.3u to target fall(160u/s2);\non strike(3) emit shock in(1, 500ms) at ground size 0.5u..2.3u;\non return actor go to home both(2, 400ms)",
+    "more": "",
+    "uses": [
+     "E3",
+     "M2",
+     "M5",
+     "T1",
+     "T2"
+    ],
+    "needs": "play"
+   },
+   {
+    "id": "tell.offscreen_warnings",
+    "name": "Off-screen warnings",
+    "line": "A dot at the screen edge warns for 740 ms, then the shot crosses in 340 ms",
+    "say": "tell.offscreen_warnings: score cue 740ms, fire 340ms;\non cue emit dot hold(740ms) at edge;\non fire emit shot in(1, 340ms) at edge along aim size 13u",
+    "more": "",
+    "uses": [
+     "E3",
+     "T1"
+    ],
+    "needs": "play; place edge"
+   },
+   {
+    "id": "tell.attack_coordination",
+    "name": "Attack coordination",
+    "line": "Three attackers share one token; only its holder attacks, then it goes to the next, every 750 ms",
+    "say": "tell.attack_coordination: score token 460ms, strike 100ms, recover 190ms;\non token emit ring hold(460ms) at actor size 0.95u, actor.lean + -12deg both(1.6, 400ms);\non strike actor.lean = 0deg, actor go to target in(1.5, 100ms) then hit;\non recover actor go to home both(2, 300ms)",
+    "more": "",
+    "uses": [
+     "E3",
+     "M2",
+     "T1"
+    ],
+    "needs": "play"
+   }
+  ]
+ },
+ {
+  "id": "style",
+  "name": "Render styles",
+  "line": "Surface, light and finish as three passes",
+  "pieces": [
+   {
+    "id": "style.painted_toon",
+    "name": "Painted toon",
+    "line": "Warm palette → cel shading → ink, 12 fps",
+    "say": "style.painted_toon: on style(painted_toon) look.surface = warm, look.light = cel, look.finish = ink, look.fps = 12hz",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   },
+   {
+    "id": "style.rubber_hose",
+    "name": "Rubber hose",
+    "line": "Flat cel colours → curved limbs → stretch and follow-through",
+    "say": "style.rubber_hose: on style(rubber_hose) look.surface = flat_color, look.light = curved_limbs, look.finish = stretchy",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   },
+   {
+    "id": "style.noir",
+    "name": "Noir",
+    "line": "Black & white → hard light and shadow → patterned light and rim",
+    "say": "style.noir: on style(noir) look.surface = black_white, look.light = hard_shadow, look.finish = gobo_rim",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   },
+   {
+    "id": "style.pbr_realism",
+    "name": "PBR realism",
+    "line": "Skin and fabric detail → lighting and reflections → fog and film grade",
+    "say": "style.pbr_realism: on style(pbr_realism) look.surface = detail, look.light = lighting, look.finish = fog_grade",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   },
+   {
+    "id": "style.claymation",
+    "name": "Claymation",
+    "line": "Clay pigment → soft light → stop-motion and drips",
+    "say": "style.claymation: on style(claymation) look.surface = clay, look.light = soft_light, look.finish = stop_motion, look.fps = 12hz",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   },
+   {
+    "id": "style.blueprint",
+    "name": "Blueprint",
+    "line": "Cyanotype palette → contour drawing → facets and drafting grid",
+    "say": "style.blueprint: on style(blueprint) look.surface = cyanotype, look.light = contour, look.finish = drafting_grid",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   },
+   {
+    "id": "style.pixel_art",
+    "name": "Pixel art",
+    "line": "Limited palette → pixelated rendering → 6-frame sprite walk",
+    "say": "style.pixel_art: on style(pixel_art) look.surface = limited, look.light = pixelated, look.finish = sprite_walk",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   },
+   {
+    "id": "style.retro_dither",
+    "name": "Retro dither",
+    "line": "Four-tone palette → ordered dithering → pixels, 12 fps",
+    "say": "style.retro_dither: on style(retro_dither) look.surface = four_tone, look.light = ordered_dither, look.finish = chunky, look.fps = 12hz",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   },
+   {
+    "id": "style.pop_art",
+    "name": "Pop art",
+    "line": "Spot colours → flat shadow shapes → graphic outlines",
+    "say": "style.pop_art: on style(pop_art) look.surface = spot_color, look.light = flat_shadow, look.finish = graphic_outline",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   },
+   {
+    "id": "style.iridescent_chrome",
+    "name": "Iridescent chrome",
+    "line": "Silver → mirror reflections → iridescent finish",
+    "say": "style.iridescent_chrome: on style(iridescent_chrome) look.surface = silver, look.light = mirror, look.finish = iridescent",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   },
+   {
+    "id": "style.jelly",
+    "name": "Jelly",
+    "line": "Translucent gel → refraction and gloss → elastic body motion",
+    "say": "style.jelly: on style(jelly) look.surface = gel, look.light = refraction, look.finish = elastic",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   },
+   {
+    "id": "style.woodcut",
+    "name": "Woodcut",
+    "line": "Bold shadow masses → carved light strokes → rough ink edges",
+    "say": "style.woodcut: on style(woodcut) look.surface = shadow_mass, look.light = carved_light, look.finish = rough_ink",
+    "more": "style.base\nscore surface 1900ms, light 1900ms, finish 4300ms, return 850ms;\non surface look.wipe = 0, look.wipe = 1 in(1, 800ms);\non light look.wipe = 0, look.wipe = 1 in(1, 800ms);\non finish look.wipe = 0, look.wipe = 1 in(1, 800ms);\non return look.wipe = 0, look.wipe = 1 in(1, 800ms)",
+    "uses": [
+     "G6"
+    ],
+    "needs": "send style"
+   }
+  ]
+ }
+]

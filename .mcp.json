@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "godot-ai": {
+      "type": "stdio",
+      "command": "${HOME}/.pyenv/versions/feel-lib/bin/python",
+      "args": ["-m", "godot_ai", "attach", "--port", "8642", "--ws-port", "9500", "--disable-telemetry"]
+    }
+  }
+}

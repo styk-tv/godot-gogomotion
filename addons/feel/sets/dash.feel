@@ -1,0 +1,49 @@
+# Dash: short, fast moves with a clear start and stop
+
+## shared
+dash.base: on dash actor go 7.7u along aim in(1, 280ms) then stop
+
+## shared
+dash.body: on crouch actor.stretch * 1.15 out(1.5, 100ms); on dash actor.stretch = 1 out(2, 60ms); on jump actor.stretch = 1 out(2, 60ms); on stop actor.stretch * 1.15 decay(50ms); with speed actor.blur = 0u..0.55u if dash
+
+## shared
+dash.tilt: on crouch actor.lean + -6deg out(1.5, 100ms); on dash actor.lean = 0deg out(2, 40ms); on jump actor.lean = 0deg out(2, 40ms); on stop actor.lean + 6deg decay(40ms)
+
+## Fixed distance | 6.5 u in 340 ms, always the same length
+dash.fixed_distance: on dash actor go 6.5u along aim out(1.3, 340ms)
+
+## Steering | Same dash on a curve round an obstacle, 360 ms, body turns with the curve
+dash.steering: on dash actor go 7.8u along stick in(1, 360ms); while dash actor.yaw = vel follow(40ms)
+
+## Phasing | Passes through an obstacle at 30 % opacity
+dash.phasing: on dash actor go 6.5u along aim in(1, 300ms); while overlap actor.alpha = 0.3
+
+## Wall sliding | Hits the wall and continues along it with sparks
+dash.wall_sliding: on dash actor go 7.8u along aim in(1, 460ms); on touch(wall) actor go over wall keep 1, emit spark every 40ms at contact
+
+## Chained dashes | Two 200 ms dashes in different directions, 120 ms pause between
+dash.chained: score dash 200ms, pause 120ms, dash 200ms; on dash actor go 3.6u along aim in(1, 200ms) then stop; on stop emit shock out(2, 400ms) at feet size 0.8u..1.4u
+
+## Momentum carry | 3.4 u dash in 225 ms, then coasts another 3.1 u with τ = 205 ms
+dash.momentum_carry: on dash actor go 3.4u along aim in(1, 225ms) then coast; on coast actor.vel = 0u/s follow(205ms)
+
+## Constant speed | 7.7 u in 460 ms, even spacing
+dash.constant_speed: on dash actor go 7.7u along aim in(1, 460ms) then stop
+
+## Fast start | Same distance and time, most of it early
+dash.fast_start: on dash actor go 7.7u along aim out(2.1, 440ms) then stop
+
+## Fast finish | Same distance and time, most of it late
+dash.fast_finish: on dash actor go 7.7u along aim in(2.4, 480ms) then stop
+
+## Air dash | Jump, then 6 u straight across in 300 ms with no gravity, then a fall at 70 % gravity
+dash.air_dash: on dash actor go 5.8u along aim in(1, 300ms) if air, actor.gravity * 0 hold(300ms), actor.gravity * 0.7 hold(400ms) after 300ms, emit ring out(2, 300ms) along aim at start size 0.4u..1u
+
+## Dash jump | A jump out of the dash keeps 68 % of its speed: 2.7 u high, 600 ms in the air
+dash.dash_jump: on dash actor go 4.5u along aim in(1, 340ms); on jump actor go 2.7u along up fall(62u/s2) if dash keep 0.68, actor.lean + -7deg out(1.5, 240ms), actor.lean = 0deg both(1.5, 240ms) after 320ms
+
+## Dash reset | Touching the orb gives the dash back; gravity drops to a third for 240 ms, enough to reach the next one
+dash.reset: on dash actor go 3u along aim in(1, 200ms), actor.gravity * 0.7 hold(500ms), emit ring out(2, 300ms) along aim at start size 0.4u..1u; on touch(orb) actor.dashes = 1, actor.gravity * 0.33 hold(240ms), emit ring out(2, 300ms) at orb size 0.4u..1.4u, emit shard 8 out(2, 300ms) at orb
+
+## Stretch | Body swells to twice its length halfway and is back to normal on arrival
+dash.stretch: on dash actor.stretch * 2 out(1.5, 140ms), actor.stretch = 1 in(1.5, 140ms) after 140ms

@@ -1,0 +1,24 @@
+# The words the library knows, one class per line. word:unit gives a channel its unit.
+lead     on with while always score use many
+kernel   in out both follow spring decay kick shake hold fall
+guide    along to round over
+tail     at along after every if by keep then outside inside size spread
+event    windup hold cue lock strike hit recover return pause crouch stuck leap fire token
+event    dash jump land touch leave release turn switch enter idle dive coast step
+event    run brake stop start cruise pass meet style surface light finish
+event    ramp slide vault swing rail wallrun
+signal   speed accel climb travel turn stick
+state    air rising falling ground wall rail rope ramp slide dash strike overlap aim combat sprint lock hidden near tunnel token windup hold cue
+subject  actor target cam world look blocker near rival wheel road
+channel  pos:u vel:u/s yaw:deg pitch:deg lean:deg roll:deg spin:deg bend:deg
+channel  stretch alpha flash outline gravity dashes trail:u smear:u blur:u
+channel  dist:u height:u side:u zoom aim time focus streak edge_blur gap wipe
+channel  surface light finish fps:hz rate dark reach:u
+thing    ring shard dust spark ghost crack debris sound haptic zone block spike shot reticle dot pip shock car
+place    actor target home contact ground feet start end wall box anchor room world poi path orb pillar edge horizon
+place    aim vel up side hit normal stick rail ramp
+place    between nearest toward behind best next fit clear last
+name     warm cel ink flat_color curved_limbs stretchy black_white hard_shadow gobo_rim
+name     detail lighting fog_grade clay soft_light stop_motion cyanotype contour drafting_grid
+name     limited pixelated sprite_walk four_tone ordered_dither chunky spot_color flat_shadow graphic_outline
+name     silver mirror iridescent gel refraction elastic shadow_mass carved_light rough_ink

@@ -4,3 +4,6 @@
 _WIP/
 .env
 .env.*
+
+# recordings that the pages are made from: node site/make.mjs
+site/.work/
