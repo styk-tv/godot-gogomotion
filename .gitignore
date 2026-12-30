@@ -1,0 +1,6 @@
+.DS_Store
+.godot/
+/android/
+_WIP/
+.env
+.env.*
