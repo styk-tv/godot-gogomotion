@@ -189,6 +189,11 @@ func velocity_of(subject: String) -> Vector3:
 	return _velocity.get(subject, Vector3.ZERO)
 
 
+## Where `go to home` leads.
+func home_of(subject: String) -> Vector3:
+	return _home.get(subject, Vector3.ZERO)
+
+
 ## Contacts are noticed between steps, so steps are short, however slowly pictures come.
 const LONGEST := 1.0 / 120.0
 
@@ -890,7 +895,7 @@ func _where(words: Array, subject: String) -> Vector3:
 		"up": return Vector3.UP
 		"down": return Vector3.DOWN
 		"vel": return velocity_of(subject)
-		"home": return _home.get(subject, Vector3.ZERO)
+		"home": return home_of(subject)
 		"start":
 			return _moves[subject].from if _moves.has(subject) else base.get(subject + ".pos", Vector3.ZERO)
 		"feet", "ground", "end": return base.get(subject + ".pos", Vector3.ZERO)

@@ -124,11 +124,20 @@ Arrows run, Enter or space jumps. Now change `2.6u` in `hero.feel` while it runs
 | `tools/film.gd` | Films a running scene with ffmpeg. Only for development |
 
 - **Surfaces:** `set_meta("feel", "ramp")` on a collider gives it a name for `while ramp` or `on touch(box)`.
-- **Places:** `feel.places.anchor = $Hook` makes `at anchor` or `round anchor` work.
+- **Places:** `feel.places.anchor = $Hook` makes `at anchor` or `round anchor` work. `feel.places.world = AABB(…)`, in u, is the room that `inside world` and `camera.bounds` keep to.
 - **Gravity:** `feel.turn(basis)` makes another way up. The body keeps its speed.
 - **Many things, one book:** give every door or weight a `FeelPlayer` of its own with `player.cast = ["door"]`; it then plays only the clauses about doors. `player.moves("door")` says whether it is still under way.
 - **Freeze:** `feel.pace()` is 0 while `world.time = 0`, for everything else that should stop too.
 - **Exported games:** add `*.feel, *.txt` to the export filter. A `.feel` file beside the program, at the same path as in the project, is meant to win over the one inside.
+
+## Tests
+
+```
+godot --headless --path . --import      # once, after a fresh clone
+godot --headless --fixed-fps 60 --path . --script tests/run.gd
+```
+
+They do not see shaders: without a window Godot does not compile them.
 
 ## Thousands
 

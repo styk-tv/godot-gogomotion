@@ -30,6 +30,19 @@ float tremble(float cycles, float seed) {
 	return mix(swing(n, seed), swing(n + 1.0, seed), smoothstep(0.0, 1.0, half_ - n));
 }
 
+// A spring and a kick that are damped with 1 or more and so do not swing. Not inside the switch: Godot takes no blocks there.
+float creep(float t, float w, float b) {
+	if (b < 1.0001) return 1.0 - (1.0 + w * t) * exp(-w * t);
+	float slow = w * (b - sqrt(b * b - 1.0)), quick = w * w / slow;
+	return 1.0 - (quick * exp(-slow * t) - slow * exp(-quick * t)) / (quick - slow);
+}
+
+float push(float t, float w, float b) {
+	if (b < 1.0001) return w * t * exp(1.0 - w * t);
+	float slow = w * (b - sqrt(b * b - 1.0)), quick = w * w / slow, top = log(quick / slow) / (quick - slow);
+	return (exp(-slow * t) - exp(-quick * t)) / (exp(-slow * top) - exp(-quick * top));
+}
+
 float share(int kind, float t, float a, float b, float seed) {
 	if (t < 0.0) return 0.0;
 	float s = clamp(t / max(b, 0.00001), 0.0, 1.0);
@@ -39,9 +52,10 @@ float share(int kind, float t, float a, float b, float seed) {
 		case 2: return 1.0 - pow(1.0 - s, a);
 		case 3: return s < 0.5 ? 0.5 * pow(2.0 * s, a) : 1.0 - 0.5 * pow(2.0 - 2.0 * s, a);
 		case 4: return 1.0 - exp(-t / a);
-		case 5: return 1.0 - exp(-b * w * t) * (cos(wd * t) + b * w / wd * sin(wd * t));
+		case 5: return b > 0.9999 ? creep(t, w, b) : 1.0 - exp(-b * w * t) * (cos(wd * t) + b * w / wd * sin(wd * t));
 		case 6: return exp(-t / a);
 		case 7: {
+			if (b > 0.9999) return push(t, w, b);
 			float peak = atan(sqrt(1.0 - b * b), b) / wd;
 			return exp(-b * w * (t - peak)) * sin(wd * t) / sin(wd * peak);
 		}

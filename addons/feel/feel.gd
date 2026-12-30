@@ -44,7 +44,7 @@ var player := FeelPlayer.new()
 var book := FeelBook.new()
 var things := FeelThings.new()
 var aim := Vector3.RIGHT ## Which way the body faces or is steered, seen by itself: y is always up.
-var places := {} ## name -> Node3D, or Vector3 in the body's own terms: `anchor`, `poi`, `next` ...
+var places := {} ## name -> Node3D, or Vector3 in the body's own terms: `anchor`, `poi`, `next` ... An AABB is a room for `inside world`.
 var frame := Basis.IDENTITY ## How the body's own up stands in the world. Change it with `turn`.
 var orbit := Basis.IDENTITY ## Turns the camera and where it stands about what it looks at.
 var met: Object ## The last collider that was touched.
@@ -105,9 +105,16 @@ func send(event: String, detail := "", keep := 0.0) -> void:
 	player.send(event, detail, 0.0, keep)
 
 
-## Forgets everything that runs, for a new scene or another try.
+## Forgets everything that runs, for a new scene or another try. The body and the target stay where they stand
+## and keep their home; `put` moves the body.
 func start_over() -> void:
+	var stood := {}
+	for who: String in ["actor", "target"]:
+		if player.base.has(who + ".pos"):
+			stood[who] = [player.base[who + ".pos"], player.home_of(who)]
 	player.start_over()
+	for who: String in stood:
+		player.put_back(who, stood[who][0], stood[who][1])
 	player.use_book(book, sentences())
 	_wall = Vector3.ZERO
 	things.wall = Vector3.ZERO
@@ -116,7 +123,7 @@ func start_over() -> void:
 
 ## The sentences of the setup files, for more players than this one.
 func sentences() -> Array:
-	return book.from_files(Array(setup).map(func(p: String) -> String: return p.get_file()))
+	return book.from_files(Array(setup).map(find))
 
 
 ## True while the body is against a wall or a thing.
@@ -331,7 +338,11 @@ func _ray_down(pos: Vector3) -> Dictionary:
 	return {y = to_own(hit.position).y, normal = normal, name = _name_of(hit.collider, "floor"), what = hit.collider} if normal.y >= STEEP else {}
 
 
-func _where(words: Array, _subject: String) -> Variant:
+## `about` is the name of the subject, or for `inside` the place that has to stay in there.
+func _where(words: Array, about: Variant) -> Variant:
+	if words[0] == "inside":
+		var room: Variant = places.get(words[1])
+		return (about as Vector3).clamp(room.position, room.end) if room is AABB else null
 	var mine: Variant = places.get(words[0])
 	match typeof(mine):
 		TYPE_VECTOR3: return mine

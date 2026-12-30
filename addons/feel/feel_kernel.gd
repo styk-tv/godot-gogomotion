@@ -24,12 +24,25 @@ static func share(kind: int, t: float, a := 0.0, b := 0.0, dice := 0) -> float:
 			return 1.0 - exp(-t / a)
 		SPRING:
 			var w := TAU * a
+			if absf(b - 1.0) < 1.0e-4: # damped just so much that it no longer swings
+				return 1.0 - (1.0 + w * t) * exp(-w * t)
+			if b > 1.0: # creeps there, with a slow part and a quick one
+				var slow := _slow(w, b)
+				var quick := w * w / slow
+				return 1.0 - (quick * exp(-slow * t) - slow * exp(-quick * t)) / (quick - slow)
 			var wd := w * sqrt(1.0 - b * b)
 			return 1.0 - exp(-b * w * t) * (cos(wd * t) + b * w / wd * sin(wd * t))
 		DECAY:
 			return exp(-t / a)
 		KICK:
 			var w := TAU * a
+			if absf(b - 1.0) < 1.0e-4:
+				return w * t * exp(1.0 - w * t)
+			if b > 1.0:
+				var slow := _slow(w, b)
+				var quick := w * w / slow
+				var top := log(quick / slow) / (quick - slow)
+				return (exp(-slow * t) - exp(-quick * t)) / (exp(-slow * top) - exp(-quick * top))
 			var wd := w * sqrt(1.0 - b * b)
 			var peak := atan2(sqrt(1.0 - b * b), b) / wd
 			return exp(-b * w * (t - peak)) * sin(wd * t) / sin(wd * peak)
@@ -38,6 +51,11 @@ static func share(kind: int, t: float, a := 0.0, b := 0.0, dice := 0) -> float:
 		HOLD:
 			return 1.0 if t < a - 1.0e-6 else 0.0
 	return 1.0
+
+
+## How fast the slow part of a spring fades that is damped with 1 or more.
+static func _slow(w: float, b: float) -> float:
+	return w * (b - sqrt(b * b - 1.0))
 
 
 ## Swings from side to side once per cycle, by a different amount each time.
@@ -57,7 +75,7 @@ static func length(kind: int, a := 0.0, b := 0.0) -> float:
 	match kind:
 		IN, OUT, BOTH: return b
 		FOLLOW: return 7.0 * a
-		SPRING, KICK: return 5.0 / (b * TAU * a)
+		SPRING, KICK: return 5.0 / (b * TAU * a) if b < 1.0 else 8.0 / _slow(TAU * a, b)
 		DECAY: return 6.0 * a
 		SHAKE: return 6.0 * b if b > 0.0 else FOREVER
 		HOLD: return a

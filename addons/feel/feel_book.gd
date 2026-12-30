@@ -8,10 +8,12 @@ const KERNEL_ARGS := {
 	"decay": ["ms"], "kick": ["hz", ""], "shake": ["hz", "ms?"], "hold": ["ms"], "fall": ["u/s2"],
 }
 
+const AT_ONCE := 1.0e-5 # seconds; stands for 0ms, because the formulas divide by it
+
 var sentences := {} # id -> Array of parts
 var errors: PackedStringArray = []
 
-var _from := {} # id -> the file it was read from
+var _from := {} # id -> path of the file it was read from
 var _words := {} # class -> {word: unit}
 var _lets := {} # name -> [value, unit]
 var _tokens: Array = []
@@ -44,15 +46,15 @@ func load_files(paths: Array) -> bool:
 		if not FileAccess.file_exists(path):
 			errors.append("%s: no such file" % path)
 			continue
-		_read(FileAccess.get_file_as_string(path), path.get_file(), found)
+		_read(FileAccess.get_file_as_string(path), path, found)
 	if errors.is_empty():
 		sentences = found
 	return errors.is_empty()
 
 
-## What was read last from these files, by their names.
-func from_files(names: Array) -> Array:
-	return sentences.keys().filter(func(id: String) -> bool: return _from[id] in names)
+## What was read last from these files, by the paths that `load_files` was given.
+func from_files(paths: Array) -> Array:
+	return sentences.keys().filter(func(id: String) -> bool: return _from[id] in paths)
 
 
 ## The named sentences and everything they `use`.
@@ -99,7 +101,7 @@ func _read(text: String, source: String, found: Dictionary) -> void:
 					_refuse("%s is already defined" % id)
 				mine[id] = parts
 		if not _fault.is_empty():
-			errors.append("%s:%d: %s" % [source, n, _fault])
+			errors.append("%s:%d: %s" % [source.get_file(), n, _fault])
 	found.merge(mine, true)
 	for id: String in mine:
 		_from[id] = source
@@ -293,7 +295,11 @@ func _kernel(c: Dictionary) -> void:
 			if units[i].ends_with("?") and _peek()[1] == ")":
 				break
 			_expect(",")
-		c["ab"[i]] = _number(units[i].trim_suffix("?"))
+		var unit: String = units[i].trim_suffix("?")
+		var value := _number(unit)
+		if value < 0.0 or value == 0.0 and unit == "hz":
+			_refuse("%s cannot have %s" % [name, "0hz" if value == 0.0 else "a negative number"])
+		c["ab"[i]] = maxf(value, AT_ONCE) if unit == "ms" and name != "hold" else value
 	_expect(")")
 
 
