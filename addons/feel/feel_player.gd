@@ -12,6 +12,7 @@ const SIGNED := ["accel", "travel", "turn", "stick", "climb"]
 const DIRECTIONS := ["aim", "vel", "up", "down", "side", "hit", "normal", "stick", "rail", "ramp", "best", "behind"] # places that are ways, not points
 const BENDS := ["stick", "best", "rail"] # ways that are asked for again at every step
 const ENOUGH := 1.0e-6
+const STEP_UP := 0.6 # u a walking body can step up
 
 var signals := {} # name -> number, set by the game
 var states := {} # name -> true, set by the game
@@ -148,6 +149,16 @@ func sets(key: String) -> bool:
 	return _set.has(key)
 
 
+## True while it moves over the floor by its own speed: it walks, coasts or turns round.
+func walks(subject: String) -> bool:
+	return _moves.get(subject, {}).get("kind", "") in ["walk", "coast", "glide"] and not _is_up(subject)
+
+
+## True if some sentence waits for this very event.
+func hears(event: String, detail: String) -> bool:
+	return _listeners.get(event, []).any(func(l: Array) -> bool: return l[2] == detail)
+
+
 ## The game's own physics had the last word: the body got as far as `pos` and cannot go on against `normal`.
 func blocked(subject: String, pos: Vector3, normal: Vector3) -> void:
 	base[subject + ".pos"] = pos
@@ -255,10 +266,15 @@ func _read_speed(dt: float) -> void:
 
 ## What a value is right now: the last `=`, plus every `+`, times every `*`.
 func value(key: String) -> Variant:
+	var parts := _parts(key)
+	return parts[0] if parts[0] is String else (parts[0] + parts[1]) * parts[2]
+
+
+func _parts(key: String) -> Array:
 	var channel := key.get_slice(".", 1)
 	var rest: Variant = Vector3.ZERO if channel in VECTORS else (1.0 if channel in ONES else 0.0)
 	var v: Variant = base.get(key, rest)
-	if v is String: return v # a name, as in look.surface = warm
+	if v is String: return [v] # a name, as in look.surface = warm
 	var plus: Variant = Vector3.ZERO if channel in VECTORS else 0.0
 	var times := 1.0
 	for s in _standing:
@@ -276,7 +292,7 @@ func value(key: String) -> Variant:
 			"=": v = lerp(v if FeelKernel.returns(e.c.kernel) else e.from, e.amount, share)
 			"+": plus += _spread_shake(e, share) if e.shaky else e.amount * share
 			"*": times *= lerpf(1.0, e.amount, share)
-	return (v + plus) * times
+	return [v, plus, times]
 
 
 ## Where the camera looks when it would look at `centre`: turned to cam.aim, moved by cam.pos and cam.height, and so that
@@ -371,6 +387,9 @@ func _start_set(id: String, c: Dictionary, late: float, event := "") -> void:
 		if not FeelKernel.returns(e.c.kernel) and (is_same(e.c, c) or e.age >= FeelKernel.length(e.c.kernel, e.c.a, e.c.b)):
 			base[c.key] = _applied(e.c, base.get(c.key, value(c.key)), e.amount) # it had arrived; start from here
 		_effects.erase(e)
+	var beside := _parts(c.key)
+	if beside.size() == 3 and beside[2] != 0.0: # what the others add and multiply comes on top again
+		now = now / beside[2] - beside[1]
 	for s in _standing:
 		if s.id == id and s.c.key == c.key:
 			s.y = null # starts again from nothing
@@ -481,7 +500,7 @@ func _stand_set(s: Dictionary, d: float) -> void:
 		var size: float = x if x is float else x.length()
 		var t := Vector3(FeelKernel.tremble(clock * c.a, 1), 0.7 * FeelKernel.tremble(clock * c.a, 2), 0.0)
 		s.y = t * size if c.channel in VECTORS else t.x * size
-	elif s.lead == "while" or c.kernel == FeelKernel.NONE or s.y == null:
+	elif s.y == null or c.kernel == FeelKernel.NONE or s.lead == "while" and c.kernel != FeelKernel.FOLLOW:
 		s.y = _held_back(c, base.get(c.key, x * 0.0) if s.y == null else s.y, x) if c.outside > 0.0 else x
 	elif c.kernel == FeelKernel.FOLLOW:
 		s.y = lerp(s.y, _held_back(c, s.y, x), 1.0 - exp(-d / c.a))
@@ -757,14 +776,16 @@ func _floor(pos: Vector3) -> Array:
 	return floor_at.call(pos) if floor_at.is_valid() else [ground, ""]
 
 
-## A walking body follows the floor up, down and on a lift. Where the floor falls away it leaves it.
+## A walking body follows the floor up, down and on a lift, and climbs steps. Where the floor falls away it leaves it.
 func _step_on(s: String, key: String, m: Dictionary, dt: float) -> void:
 	var was: Vector3 = base[key]
 	var under := _floor(was)
 	var lift: float = clampf(under[0] - was.y, -0.6, 0.6) if under[0] > -INF else 0.0
 	var next: Vector3 = was + Vector3(m.v.x, 0.0, m.v.z) * dt
 	var there := _floor(next + Vector3.UP * lift)
-	if there[0] > -INF and absf(there[0] - was.y - lift) <= 1.3 * Vector2(next.x - was.x, next.z - was.z).length() + 0.03:
+	var rise: float = there[0] - was.y - lift
+	var slope := 1.3 * Vector2(next.x - was.x, next.z - was.z).length() + 0.03
+	if rise >= -slope and rise <= maxf(slope, STEP_UP + 0.001):
 		base[key] = Vector3(next.x, there[0], next.z)
 		m.on = there[1]
 		return
@@ -773,7 +794,7 @@ func _step_on(s: String, key: String, m: Dictionary, dt: float) -> void:
 		return
 	var v := velocity_of(s)
 	base[key] = was + v * dt
-	m.merge({kind = "fly", v = v, g = gravity, c = m.c.merged({then = [], guide = "along"}, true)}, true)
+	m.merge({kind = "fly", v = v, g = gravity, walks = true, c = m.c.merged({then = [], guide = "along"}, true)}, true)
 	send("leave", m.get("on", ""))
 
 
@@ -801,7 +822,7 @@ func _fly(s: String, key: String, m: Dictionary, dt: float) -> void:
 		if m.c.guide == "to" and m.get("had", 0.0) > 0.0: # the distance set its speed in the air; now it has its own again
 			_velocity[s] = _velocity[s].normalized() * m.had
 		m.done = true
-		if _is_driven(s) and m.c.guide != "to": # and runs on
+		if (_is_driven(s) or m.has("walks")) and m.c.guide != "to": # and runs on
 			_step_on(s, key, _walk(s, m.c, _velocity[s]), maxf(0.0, dt - fall))
 		var then: Array = m.c.then if m.c.then else ["land"]
 		send(then[0], "/".join(then.slice(1)), dt - fall)

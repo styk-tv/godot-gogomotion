@@ -4,7 +4,7 @@ const Motion = (() => {
 "use strict";
 
 // --- numbers and vectors: a vector is an array of three ------------------------------------------------------------
-const TAU = Math.PI * 2, FOREVER = 1e9, ENOUGH = 1e-6, RAD = Math.PI / 180;
+const TAU = Math.PI * 2, FOREVER = 1e9, ENOUGH = 1e-6, STEP_UP = 0.6, RAD = Math.PI / 180;
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 const lerpf = (a, b, t) => a + (b - a) * t;
 const isV = Array.isArray;
@@ -302,6 +302,8 @@ class Player {
     return !!this.states[name] || !!m && m.event === name && !m.done;
   }
   sets(key) { return !!this.given[key]; }
+  walks(who) { return ["walk", "coast", "glide"].includes(this.moving[who]?.kind) && !this.isUp(who); }
+  hears(event, detail) { return (this.listeners[event] ?? []).some(l => l[2] === detail); }
   blocked(who, pos, normal) {
     this.base[who + ".pos"] = pos;
     const off = v => sub(v, mul(normal, Math.min(0, dot(v, normal))));
@@ -345,10 +347,11 @@ class Player {
       this.was = l;
     }
   }
-  value(key) {
+  value(key) { const p = this.parts(key); return typeof p[0] === "string" ? p[0] : mul(add(p[0], p[1]), p[2]); }
+  parts(key) {
     const channel = key.split(".")[1], vector = VECTORS.includes(channel);
     let v = this.base[key] ?? (vector ? O : ONES.includes(channel) ? 1 : 0);
-    if (typeof v === "string") return v;
+    if (typeof v === "string") return [v];
     let plus = vector ? O : 0, by = 1;
     for (const s of this.standing) {
       if (s.c.key !== key || s.y === null) continue;
@@ -363,7 +366,7 @@ class Player {
       if (e.c.op === "+") plus = add(plus, e.shaky ? mul([k, 0.7 * share(e.c.kernel, e.age, e.c.a, e.c.b, e.dice + 1), 0], e.amount) : mul(e.amount, k));
       if (e.c.op === "*") by *= lerpf(1, e.amount, k);
     }
-    return mul(add(v, plus), by);
+    return [v, plus, by];
   }
   framed(centre) {
     this.base["cam.aim"] = centre;
@@ -417,12 +420,14 @@ class Player {
   // set
   startSet(id, c, late, event) {
     if (c.channel === "vel") { this.startVelocity(c, late, event); return; }
-    const now = this.value(c.key);
+    let now = this.value(c.key);
     for (const e of [...this.effects]) {
       if (e.id !== id || e.c.key !== c.key) continue;
       if (!returns(e.c.kernel) && (e.c === c || e.age >= length(e.c.kernel, e.c.a, e.c.b))) this.base[c.key] = this.applied(e.c, this.base[c.key] ?? this.value(c.key), e.amount);
       this.effects.splice(this.effects.indexOf(e), 1);
     }
+    const [, plus, by] = this.parts(c.key);
+    if (by) now = sub(mul(now, 1 / by), plus); // what the others add and multiply comes on top again
     for (const s of this.standing) if (s.id === id && s.c.key === c.key) s.y = null;
     const amount = this.amount(c);
     if (c.kernel === "none") { this.base[c.key] = this.applied(c, this.base[c.key] ?? now, amount); return; }
@@ -491,7 +496,7 @@ class Player {
     if (c.kernel === "shake") {
       const size = isV(x) ? len(x) : x, t = [tremble(this.clock * c.a, 1), 0.7 * tremble(this.clock * c.a, 2), 0];
       s.y = VECTORS.includes(c.channel) ? mul(t, size) : t[0] * size;
-    } else if (s.lead === "while" || c.kernel === "none" || s.y === null) s.y = c.outside > 0 ? this.heldBack(c, s.y === null ? this.base[c.key] ?? mul(x, 0) : s.y, x) : x;
+    } else if (s.y === null || c.kernel === "none" || (s.lead === "while" && c.kernel !== "follow")) s.y = c.outside > 0 ? this.heldBack(c, s.y === null ? this.base[c.key] ?? mul(x, 0) : s.y, x) : x;
     else if (c.kernel === "follow") s.y = lerp(s.y, this.heldBack(c, s.y, x), 1 - Math.exp(-d / c.a));
     else if (c.kernel === "spring") {
       const w = TAU * c.a;
@@ -651,11 +656,12 @@ class Player {
   stepOn(s, key, m, dt) {
     const was = this.base[key], under = this.floor(was), lift = under[0] > -Infinity ? clamp(under[0] - was[1], -0.6, 0.6) : 0;
     const next = add(was, mul(level(m.v), dt)), there = this.floor(add(next, mul(UP, lift)));
-    if (there[0] > -Infinity && Math.abs(there[0] - was[1] - lift) <= 1.3 * Math.hypot(next[0] - was[0], next[2] - was[2]) + 0.03) { this.base[key] = [next[0], there[0], next[2]]; m.on = there[1]; return; }
+    const rise = there[0] - was[1] - lift, slope = 1.3 * Math.hypot(next[0] - was[0], next[2] - was[2]) + 0.03;
+    if (there[0] > -Infinity && rise >= -slope && rise <= Math.max(slope, STEP_UP + 0.001)) { this.base[key] = [next[0], there[0], next[2]]; m.on = there[1]; return; }
     if (this.gravity <= 0 && !this.floorAt) { this.base[key] = next; return; }
     const v = this.velocityOf(s);
     this.base[key] = add(was, mul(v, dt));
-    Object.assign(m, { kind: "fly", v, g: this.gravity, c: { ...m.c, then: [], guide: "along" } });
+    Object.assign(m, { kind: "fly", v, g: this.gravity, walks: true, c: { ...m.c, then: [], guide: "along" } });
     this.send("leave", m.on ?? "");
   }
   fly(s, key, m, dt) {
@@ -679,7 +685,7 @@ class Player {
       this.velocity[s] = level(m.v);
       if (to && (m.had ?? 0) > 0) this.velocity[s] = mul(norm(this.velocity[s]), m.had);
       m.done = true;
-      if (this.isDriven(s) && !to) this.stepOn(s, key, this.walk(s, m.c, this.velocity[s]), Math.max(0, dt - fall));
+      if ((this.isDriven(s) || m.walks) && !to) this.stepOn(s, key, this.walk(s, m.c, this.velocity[s]), Math.max(0, dt - fall));
       const then = m.c.then.length ? m.c.then : ["land"];
       this.send(then[0], then.slice(1).join("/"), dt - fall);
     }
@@ -795,7 +801,7 @@ class Scene {
     this.spec = spec;
     this.boxes = (spec.boxes ?? []).map(boxOf);
     this.opt = { gravity: 74, top_speed: 24, pitch: 14, yaw: 0, away: 22, above: 1.6, look: [0, 0, 0], follows: false, fov: 30, ...spec.feel };
-    this.aim = spec.aim ?? RIGHT; this.wall = O; this.thingsWall = O; this.under = null; this.met = null; this.metLast = null; this.metWhen = -1; this.touchedAt = O;
+    this.aim = spec.aim ?? RIGHT; this.wall = O; this.thingsWall = O; this.under = null; this.step = null; this.met = null; this.metLast = null; this.metWhen = -1; this.touchedAt = O;
     const p = this.player = new Player();
     p.where = (w, about) => this.where(w, about);
     p.gravity = this.opt.gravity; p.topSpeed = this.opt.top_speed;
@@ -826,10 +832,12 @@ class Scene {
     let motion = sub(p.base["actor.pos"], this.solid), late = 0;
     const far = len(motion), was = this.wall, STEEP = 0.7;
     this.wall = O;
+    if (this.step && !this.onEdge(p.base["actor.pos"])) this.step = null;
     for (let i = 0; i < 4; i++) {
       const hit = len(motion) > 1e-5 ? this.move(motion) : null;
       if (!hit) break;
       const n = hit.normal;
+      if (Math.abs(n[1]) < STEEP && p.walks("actor") && this.climb(hit)) { motion = hit.rest; continue; }
       if (Math.abs(n[1]) < STEEP && !len(this.wall)) { this.wall = norm(level(n)); this.met = hit.what; this.wallName = hit.what.name || "wall"; this.touchedAt = hit.at; late = dt * len(hit.rest) / far; }
       else if (Math.abs(n[1]) >= STEEP && p.hasState("air") && this.passCorner(hit.rest)) { motion = hit.rest; continue; }
       else if (n[1] <= -STEEP) p.blocked("actor", this.solid, [0, -1, 0]);
@@ -851,6 +859,19 @@ class Scene {
     p.states.wall = !!len(this.wall) && up;
     for (const name of ["ramp", "rail"]) p.states[name] = !up && this.under?.name === name;
   }
+  climb(hit) { // onto a step: no higher than STEP_UP, with room above it
+    if (hit.what.name && this.player.hears("touch", hit.what.name)) return false;
+    const way = mul(norm(level(hit.normal)), -1), pos = this.player.base["actor.pos"], far = dot(sub(hit.at, pos), way), at = add(hit.at, mul(way, 0.02));
+    const top = this.rayDown([at[0], pos[1], at[2]]);
+    if (!top || top.y < pos[1] + 0.001) return false;
+    const up = [0, top.y - pos[1], 0];
+    if (this.test(up) || this.test(mul(way, 0.02), add(this.solid, up))) return false;
+    this.solid = add(this.solid, up);
+    this.player.shift("actor", up);
+    this.step = { at, way, far: far + 0.05 };
+    return true;
+  }
+  onEdge(pos) { const ahead = dot(sub(this.step.at, pos), this.step.way); return ahead > 0 && ahead < this.step.far; }
   passCorner(motion) {
     for (const far of [0.05, 0.1, 0.2, 0.3]) for (const way of [RIGHT, [-1, 0, 0], BACK, [0, 0, -1]]) {
       const aside = mul(way, far);
@@ -860,11 +881,15 @@ class Scene {
   }
   rayDown(pos) {
     let best = null;
-    for (const b of this.boxes) { const h = ray(add(pos, [0, 0.6, 0]), add(pos, [0, -80, 0]), b); if (h && (!best || h.t < best.t)) best = { ...h, b }; }
-    return best && best.normal[1] >= 0.7 ? { y: pos[1] + 0.6 - 80.6 * best.t, normal: best.normal, name: best.b.name || "floor", what: best.b } : null;
+    for (const b of this.boxes) { const h = ray(add(pos, [0, STEP_UP + 0.001, 0]), add(pos, [0, -80, 0]), b); if (h && (!best || h.t < best.t)) best = { ...h, b }; }
+    return best && best.normal[1] >= 0.7 ? { y: pos[1] + STEP_UP + 0.001 - (80 + STEP_UP + 0.001) * best.t, normal: best.normal, name: best.b.name || "floor", what: best.b } : null;
   }
   floorAt(pos) {
     let found = this.rayDown(pos);
+    if (this.step && this.onEdge(pos)) {
+      const edge = this.rayDown(add(pos, mul(this.step.way, dot(sub(this.step.at, pos), this.step.way))));
+      if (edge && Math.abs(pos[1] - edge.y) < 0.12) found = edge;
+    }
     if (!found || pos[1] - found.y > 0.35) for (const off of [[0.45, 0, 0], [-0.45, 0, 0], [0, 0, 0.45], [0, 0, -0.45]]) {
       const edge = this.rayDown(add(pos, off));
       if (edge && edge.y > (found?.y ?? -Infinity) && Math.abs(pos[1] - edge.y) < 0.12) found = edge;

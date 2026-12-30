@@ -19,7 +19,6 @@ signal threw(thing: Dictionary) ## Something was thrown out; also "sound" and "h
 signal reloaded(errors: PackedStringArray) ## Empty when the new files are in use.
 
 const SETS := "res://addons/feel/sets/"
-const STEP_UP := 0.6 # u a body can step up
 const STEEP := 0.7 # below this the normal of a surface belongs to a wall
 
 @export var setup: PackedStringArray
@@ -60,6 +59,7 @@ var _touched_at := Vector3.ZERO
 var _met_last: Object
 var _met_when := -1.0
 var _under := {} # the last floor that was found
+var _step := {} # the edge of the step the body is getting onto: where, which way, and how far off its shape ran into it
 var _lens := 0.0
 var _opens := Vector2.ZERO # tangent of half the camera's angle, one tick ago and now
 var _wait := 2 # ticks until the world's own bodies can be felt
@@ -118,6 +118,7 @@ func start_over() -> void:
 		player.put_back(who, stood[who][0], stood[who][1])
 	player.use_book(book, sentences())
 	_wall = Vector3.ZERO
+	_step = {}
 	things.wall = Vector3.ZERO
 	_wait = 2
 
@@ -149,6 +150,7 @@ func turn(to: Basis) -> void:
 	frame = to
 	aim = change * aim
 	_wall = Vector3.ZERO
+	_step = {}
 	things.wall = Vector3.ZERO
 	player.turn(change)
 	player.base["actor.pos"] = to_own(middle) - Vector3.UP * 0.5
@@ -246,19 +248,24 @@ func _physics_process(dt: float) -> void:
 	_show()
 
 
-## Moves the body through the world. At a wall the sentences decide first; whatever still runs into it slides along.
+## Moves the body through the world. It climbs steps. At a wall the sentences decide first; whatever still runs into it slides along.
 func _collide(dt: float) -> void:
 	var solid: PhysicsBody3D = body
 	var motion := to_world(player.base["actor.pos"]) - solid.global_position
 	var far := motion.length()
 	var was := _wall
 	_wall = Vector3.ZERO
+	if _step and not _is_on_edge(player.base["actor.pos"]):
+		_step = {}
 	var late := 0.0
 	for i in 4:
 		var hit := solid.move_and_collide(motion) if motion.length() > 1.0e-5 else null
 		if hit == null:
 			break
 		var normal := frame.inverse() * hit.get_normal()
+		if absf(normal.y) < STEEP and player.walks("actor") and _climb(solid, hit, normal):
+			motion = hit.get_remainder()
+			continue
 		if absf(normal.y) < STEEP and _wall == Vector3.ZERO:
 			_wall = Vector3(normal.x, 0.0, normal.z).normalized()
 			met = hit.get_collider()
@@ -296,6 +303,35 @@ func _collide(dt: float) -> void:
 	_left_at = solid.global_position
 
 
+## Lifts the body onto what its shape ran into, if that is a step: no higher than FeelPlayer.STEP_UP, with room above it.
+## What can be pushed, and what a sentence waits to touch by its name, is no step.
+func _climb(solid: PhysicsBody3D, hit: KinematicCollision3D, normal: Vector3) -> bool:
+	var what := hit.get_collider()
+	if what == null or what is RigidBody3D or what is CharacterBody3D or what.has_meta("feel") and player.hears("touch", _name_of(what, "")):
+		return false
+	var way := -Vector3(normal.x, 0.0, normal.z).normalized()
+	var pos: Vector3 = player.base["actor.pos"]
+	var far := (to_own(hit.get_position()) - pos).dot(way)
+	var edge := to_own(hit.get_position()) + way * 0.02
+	var top := _ray_down(Vector3(edge.x, pos.y, edge.z))
+	if top.is_empty() or top.y < pos.y + 0.001:
+		return false
+	var rise: float = top.y - pos.y
+	var up := frame * Vector3.UP * rise * unit
+	if solid.test_move(solid.global_transform, up) or solid.test_move(solid.global_transform.translated(up), frame * way * 0.02 * unit):
+		return false
+	solid.global_position += up
+	player.shift("actor", Vector3.UP * rise)
+	_step = {at = edge, way = way, far = far + 0.05}
+	return true
+
+
+## From the moment its shape touches a step until its middle is over it, a body stands on the step's edge.
+func _is_on_edge(pos: Vector3) -> bool:
+	var ahead: float = (_step.at - pos).dot(_step.way)
+	return ahead > 0.0 and ahead < _step.far
+
+
 ## A corner that only just catches a falling or rising body lets it by: it is moved aside, up to 0.3 u.
 func _pass_corner(solid: PhysicsBody3D, motion: Vector3) -> bool:
 	for far: float in [0.05, 0.1, 0.2, 0.3]:
@@ -317,6 +353,10 @@ func _name_of(what: Object, otherwise: String) -> String:
 ## The floor under a place: rays from a step above it. A body stands until its last edge has left.
 func _floor_at(pos: Vector3) -> Array:
 	var found := _ray_down(pos)
+	if _step and _is_on_edge(pos):
+		var edge := _ray_down(pos + _step.way * (_step.at - pos).dot(_step.way))
+		if edge and absf(pos.y - edge.y) < 0.12:
+			found = edge
 	if found.is_empty() or pos.y - found.y > 0.35:
 		for off: Vector3 in [Vector3(0.45, 0, 0), Vector3(-0.45, 0, 0), Vector3(0, 0, 0.45), Vector3(0, 0, -0.45)]:
 			var edge := _ray_down(pos + off)
@@ -329,7 +369,7 @@ func _floor_at(pos: Vector3) -> Array:
 
 
 func _ray_down(pos: Vector3) -> Dictionary:
-	var ask := PhysicsRayQueryParameters3D.create(to_world(pos + Vector3.UP * STEP_UP), to_world(pos + Vector3.DOWN * 80.0))
+	var ask := PhysicsRayQueryParameters3D.create(to_world(pos + Vector3.UP * (FeelPlayer.STEP_UP + 0.001)), to_world(pos + Vector3.DOWN * 80.0))
 	var solid: PhysicsBody3D = body
 	ask.exclude = [solid.get_rid()]
 	ask.collision_mask = solid.collision_mask

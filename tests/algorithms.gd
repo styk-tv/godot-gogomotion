@@ -269,6 +269,67 @@ func test_algorithm_M11_walk_on_a_slope() -> void:
 		await process_frame
 
 
+## Everything a body hears on its way, and how high its feet were.
+func _walk_over(sentence: String, ticks: int, blocks: Callable) -> Dictionary:
+	var feel := _scene(_file("t.run: " + sentence))
+	blocks.call(feel)
+	await _ticks(5)
+	var way := {heard = [], heights = [], feel = feel}
+	feel.raised.connect(func(e: String, d: String) -> void: if e != "run": way.heard.append(e + "(" + d + ")" if d else e))
+	feel.player.signals.stick = 1.0
+	feel.send("run")
+	for i in ticks:
+		await physics_frame
+		way.heights.append(feel.body.global_position.y)
+	way.at = feel.body.global_position
+	feel.get_parent().queue_free()
+	await process_frame
+	return way
+
+
+const WALKS := ["with stick actor.vel = 0u/s..%su/s follow(60ms) along aim if ground", "on run actor.vel = %su/s along aim"]
+
+
+func test_algorithm_M11_steps_are_climbed_without_leaving_the_floor() -> void:
+	for walk: String in WALKS:
+		for high: float in [0.1, 0.3, 0.33, 0.45, 0.6]:
+			for pace: float in [1.0, 8.0]:
+				var way := await _walk_over(walk % pace, int(60 * 4.0 / pace), func(feel: Feel) -> void: _block(feel, Vector3(20, high, 6), Vector3(12, high / 2, 0)))
+				var what := "%s, step of %s:" % [walk % pace, high]
+				check("%s it gets to %s" % [what, way.at], way.at.x > 3.0 and absf(way.at.y - high) < 0.002)
+				check("%s it hears %s" % [what, way.heard], way.heard.is_empty())
+				var last := 0.0
+				for y: float in way.heights:
+					check("%s it sinks from %f to %f" % [what, last, y], y > last - 0.002)
+					last = y
+
+
+func test_algorithm_M11_a_staircase_is_climbed() -> void:
+	for deep: float in [0.5, 1.0]:
+		var way := await _walk_over(WALKS[1] % 6, 90, func(feel: Feel) -> void:
+			for i in 5: _block(feel, Vector3(20, 0.5, 6), Vector3(12 + i * deep, 0.25 + i * 0.5, 0)))
+		check("%s deep: it gets to %s" % [deep, way.at], absf(way.at.y - 2.5) < 0.002 and way.at.x > 6.0)
+		check("%s deep: it hears %s" % [deep, way.heard], way.heard.is_empty())
+
+
+func test_algorithm_M11_what_is_no_step_is_still_a_wall() -> void:
+	for row: Array in [
+		["higher than a step", func(feel: Feel) -> void: _block(feel, Vector3(4, 0.65, 6), Vector3(4, 0.325, 0)), "touch(wall)"],
+		["no room above the step", func(feel: Feel) -> void: _block(feel, Vector3(4, 0.5, 6), Vector3(4, 0.25, 0)); _block(feel, Vector3(4, 1, 6), Vector3(4, 1.8, 0)), "touch(wall)"],
+		["a thing that a sentence waits for", func(feel: Feel) -> void: _block(feel, Vector3(4, 0.5, 6), Vector3(4, 0.25, 0)).set_meta("feel", "crate"), "touch(crate)"],
+	]:
+		var way := await _walk_over(WALKS[1] % 8 + "; on touch(crate) actor.flash = 1 decay(90ms)", 60, row[1])
+		check("%s: it gets to %s" % [row[0], way.at], way.at.x < 1.6 and absf(way.at.y) < 0.002)
+		check("%s: it hears %s" % [row[0], way.heard], way.heard == [row[2]])
+
+
+func test_algorithm_M11_a_body_runs_on_after_it_fell_off_an_edge() -> void:
+	for walk: String in WALKS:
+		var way := await _walk_over(walk % 8, 90, func(feel: Feel) -> void: _block(feel, Vector3(3, 0.5, 6), Vector3(3, 0.25, 0)))
+		check("%s: it gets to %s" % [walk, way.at], way.at.x > 9.0 and absf(way.at.y) < 0.002)
+		check("%s: it hears %s" % [walk, way.heard], way.heard == ["leave(floor)", "land"])
+
+
 func test_algorithm_M12_a_speed_that_changes_at_once() -> void:
 	for row: Array in [["actor.vel * 0.5 along up", Vector3(3, 5, 0)], ["actor.vel = 13u/s along aim", Vector3(13, 10, 0)], ["actor.vel + 2u/s along aim", Vector3(5, 10, 0)]]:
 		var player := _player("on lock " + row[0])
@@ -414,6 +475,54 @@ func test_algorithm_V2_to_V6_standing_values() -> void:
 	_follow("V5 outside 2.7u", "t.t: always cam.pos = actor outside 2.7u", 1.0, "cam.pos",
 		func(t: float) -> Vector3: return Vector3(maxf(0.0, 1.0 + 10.0 * t - 2.7), 0, 0), 0.001, Callable(),
 		func(p: FeelPlayer, t: float) -> void: p.base["actor.pos"] = Vector3(1.0 + 10.0 * t, 0, 0))
+
+
+func test_algorithm_V1_a_value_that_is_set_starts_from_where_it_is() -> void:
+	for others: String in ["t.b: always actor.lean + 2deg", "t.b: always actor.lean * 4", "t.b: on hit actor.lean + 5deg hold(1000ms)", "t.b: always actor.lean + 2deg\nt.c: while air actor.lean * 0\nt.d: always actor.lean * 3"]:
+		for own: String in ["on lock actor.lean = 10deg out(1, 100ms)", "on hit actor.lean + 6deg hold(1000ms); on lock actor.lean = 10deg out(1, 100ms)", "always actor.lean + 1deg; on lock actor.lean = 10deg out(1, 100ms)"]:
+			var book := FeelBook.new()
+			var read := book.load_files([_file("t.a: %s\n%s" % [own, others])])
+			check("refused: %s" % [book.errors], read)
+			var p := FeelPlayer.new()
+			p.use_book(book)
+			p.base["actor.lean"] = 3.0
+			p.settle()
+			p.send("hit")
+			p.answer()
+			var before: float = p.value("actor.lean")
+			p.send("lock")
+			p.answer()
+			same("%s beside %s" % [own, others], p.value("actor.lean"), before)
+			p.step(0.05)
+			var half: float = p.value("actor.lean")
+			p.step(0.1)
+			var after: float = p.value("actor.lean")
+			same("half way, %s beside %s" % [own, others], half, (before + after) / 2.0, 0.01)
+			p.base["actor.lean"] = 10.0
+			same("in the end, %s beside %s" % [own, others], after, p.value("actor.lean"))
+
+
+func test_algorithm_V4_while_follows_a_goal_that_changes() -> void:
+	var out := [Vector3.UP]
+	var tilt := func(degrees: float) -> Vector3: return Vector3.UP.rotated(Vector3.BACK, deg_to_rad(degrees))
+	var player := _player("while lock actor.lean = normal follow(50ms)")
+	player.where = func(words: Array, _about: Variant) -> Variant: return {"aim": Vector3.RIGHT, "normal": out[0]}.get(words[0])
+	out[0] = tilt.call(20.0)
+	player.states.lock = true
+	var worst := 0.0
+	var goal := -20.0
+	for part in 2: # the state begins; then the slope changes under it
+		var from: float = player.value("actor.lean")
+		for i in 36:
+			player.step(1.0 / 120.0)
+			worst = maxf(worst, absf(player.value("actor.lean") - lerpf(goal, from, exp(-(i + 1) / 120.0 / 0.05))))
+		out[0] = tilt.call(-30.0)
+		goal = 30.0
+	note("V4 while, goal changes by 50 degrees: off by %f" % worst)
+	check("off by %f" % worst, worst < 0.05)
+	player.states.lock = false
+	player.step(1.0 / 120.0)
+	check("it blends away when the state ends: %f" % player.value("actor.lean"), absf(player.value("actor.lean") - 30.0 * exp(-1.0 / 6.0)) < 0.1)
 
 
 func test_algorithm_V6_turning_goes_the_short_way_round() -> void:
@@ -578,10 +687,11 @@ func test_algorithm_K1_K2_zoom_keeps_its_place_on_the_screen() -> void:
 	var grown := 0.0
 	for i in 30:
 		await physics_frame
+		feel.camera.fov = rad_to_deg(2.0 * atan(feel._opens.y)) # it stands where this tick has put it, so it opens as wide as in this tick
 		most = maxf(most, feel.camera.unproject_position(place).distance_to(before))
 		grown = maxf(grown, feel.camera.unproject_position(place + Vector3.UP).distance_to(feel.camera.unproject_position(place)) / wide)
 	note("the place moves by %.4f points, what is there grows %.3f times" % [most, grown])
-	check("the place moves by %f points" % most, most < 0.5)
+	check("the place moves by %f points" % most, most < 0.05)
 	check("it grows %f times" % grown, grown > 1.25 and grown <= 1.39)
 
 

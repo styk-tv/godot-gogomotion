@@ -144,7 +144,7 @@ All of them are in [feel_player.gd](addons/feel/feel_player.gd). A body has one 
 | **M8** | `actor.vel = 0u/s follow(200ms)` | Coasting to a stop | The distance is `v · τ · (1 − e^(−t/τ))` | exact |
 | **M9** | `actor.vel * -1 both(2, 200ms)` | Gliding from one speed to another: a quick turn | The speed is blended along the curve and added up in four slices | steps: 0.00004 u ([D2](#7-what-was-wrong)) |
 | **M10** | `with stick actor.vel = 0u/s..13u/s follow(60ms)` | Walking and steering in the air | Each step the speed moves on towards what the stick wants, by `1 − e^(−step/τ)` | steps: 0.043 u at 10 u/s, does not grow |
-| **M11** | *(always, on the floor)* | Follows slopes, steps and lifts | The height comes from a ray to the floor. On slopes of 20° and 40° the feet stay on it exactly, at the full level speed | Godot's ray |
+| **M11** | *(always, on the floor)* | Follows slopes, steps and lifts | The height comes from a ray to the floor. On slopes of 20° and 40° the feet stay on it exactly, at the full level speed. Steps up to 0.6 u are climbed | Godot's ray |
 | **M12** | `actor.vel * 0.5 along up` | Changes the speed at once: a short hop when the button is let go | Only the part of the speed along that direction changes | exact |
 
 ### H. Meeting the world
@@ -158,7 +158,7 @@ The Feel node moves a `CharacterBody3D` with Godot's collision functions. See [f
 | **H3** | A corner that only just catches lets by | `test_move` tries places up to 0.3 u to the side | A corner 0.2 u over the body: the jump gets its full 3 u. At 0.4 u it bumps its head |
 | **H4** | A body stands until its last edge has left | One ray in the middle; if that finds nothing near, four more at 0.45 u around it | Stands 0.4 u past the edge, falls at 0.5 u |
 
-Surfaces steeper than about 45° count as walls. A step is climbed if the collision shape clears it: up to 0.3 u with the shape from the README, and never 0.6 u or more, because the rays begin there. Each step is a short `leave` and `land`; a body that was set going by a single event (`on run actor.vel = 7u/s`) stops there, one driven by the stick goes on.
+Surfaces steeper than about 45° count as walls. A walking body climbs steps of up to 0.6 u (`FeelPlayer.STEP_UP`) without a `leave` or `land`. When its collision shape runs into a step, `test_move` looks for room above it, and the body is lifted onto the edge. These are no steps and are touched like a wall: whatever is higher, a `RigidBody3D` or `CharacterBody3D`, and a thing whose name some sentence waits for, as in `on touch(crate)`. A body that walks off an edge falls, sends `leave` and `land`, and walks on.
 
 ### T. Time
 
@@ -180,10 +180,10 @@ A value such as `cam.dist` or `actor.lean` can be changed by many clauses at onc
 
 | | What | How | Kind |
 |---|---|---|---|
-| **V1** | Many effects on one value | First the last `=`, then every `+`, then every `*`. With `= 3deg`, `+ 2deg` and `* 4` the lean is (3 + 2) · 4 = 20° | exact |
+| **V1** | Many effects on one value | First the last `=`, then every `+`, then every `*`. With `= 3deg`, `+ 2deg` and `* 4` the lean is (3 + 2) · 4 = 20°. An `=` that begins later starts from where the value is | exact |
 | **V2** | `always cam.pos = actor follow(120ms)` | Goes a part of the way to the goal in each step: `lerp(y, goal, 1 − e^(−step/τ))` | steps: 0.041 u at 10 u/s, does not grow |
 | **V3** | `with speed actor.bend = 0deg..75deg spring(4hz, 0.35)` | A spring towards a goal that moves, in four small steps for each step | steps: 0.7° on a swing of 30° |
-| **V4** | `while lock cam.dist * 0.8 both(2, 200ms)` | Blends in when the state begins and out when it ends, from wherever it is | exact |
+| **V4** | `while lock cam.dist * 0.8 both(2, 200ms)` | Blends in when the state begins and out when it ends, from wherever it is. With `follow` it also goes after a goal that changes in between, like V2 | exact; steps while the goal changes |
 | **V5** | `… outside 2.7u` | A dead zone: nothing moves until the goal is further away than that | exact |
 | **V6** | `actor.yaw = target` | Turns the short way: from 350° to 90° it goes 100° forward, not 260° back. Uses `wrapf` | exact |
 | **V7** | `… inside world` | Keeps a place in a box with `clamp` | exact |
@@ -304,7 +304,7 @@ For thousands of bodies use a crowd (G1): there the processor only works when an
 
 ## 7. What was wrong
 
-Checking the algorithms one by one found these five mistakes. All are fixed in this version, and each has a test that failed before and passes now.
+Checking the algorithms one by one found the first five of these mistakes, and making the pages in `docs` the other three. All are fixed in this version, and each has a test that failed before and passes now.
 
 | | What happened | Who could notice | Cause | Fix |
 |---|---|---|---|---|
@@ -313,14 +313,17 @@ Checking the algorithms one by one found these five mistakes. All are fixed in t
 | **D3** | A stretched body that spun sank into the floor at 90° and 270° (within 0.3°): 0.93 u at a stretch of 2.3 | Anything that stretches and spins on the ground at the same time. In the library only `jump.dive_roll` does both | A shortcut meant for 0° and 180° was taken at 90° and 270° as well | The shortcut is gone, from `FeelThings.pose` and `crowd.gdshader` |
 | **D4** | `spring` and `kick` with a damping between 0.7 and 1 were cut off too early, with 1 to 8 % left: a small jump at the end | No piece of the library; the highest damping there is 0.6 | Their length was worked out from the damping alone | They never end before `8 / w`, in `FeelKernel.length` |
 | **D5** | The camera's angle changed only with the tick. When a zoom began `at` a place, that place moved by up to 8.8 points on a picture 800 points high | `lens.fov_kick`; every zoom on a screen faster than the tick | Godot moves the camera between two ticks, but does not open it | `Feel._process` sets the angle once per picture. The place now moves by 0.07 points |
+| **D6** | An `=` with a curve jumped at its start if other sentences already added to the same value or multiplied it: with `* 4` on a lean of 12° to 48° | Any two sentences that share a value like this | It started from the finished value, and the part of the others then came on top once more | It starts from the value without their part, in `FeelPlayer._start_set` |
+| **D7** | Steps were climbed only up to 0.3 u, each with a `leave` and a `land`. A body set going by a single event stopped at a step, and after any fall | Stairs and kerbs; `on run actor.vel = 7u/s` | The rule for slopes was used for steps too, the shape took every edge for a wall, and a fall forgot the walk before it | `FeelPlayer._step_on` and `_fly`, `Feel._climb` |
+| **D8** | `while ground actor.lean = normal follow(60ms)` snapped from one slope to the next | `ground.slope_alignment`, `parkour.ramp_launch` | Only the beginning and the end of the state were blended, the goal was taken over at once | With `follow` the value goes after its goal, in `FeelPlayer._stand_set` |
 
 **Things to know that are not mistakes**
 
 - Not everything is a formula of elapsed time. The ten curves and most moves are; M6, M9, M10, V2, V3 and T5 work in small steps, as shown above.
 - `flash` still changes only with the tick, 60 times a second.
 - Some pieces only calculate a value, and your game has to show it. They are marked **show** in the index: Feel cannot know what your background or your wheels are.
-- An `=` that begins while other sentences already add to the same value, or multiply it, starts from the finished value. Their part then counts twice, and the value jumps. Let the `=` come first.
-- The curve of a `while` blends when the state begins and when it ends, not when the goal changes in between. `while ground actor.lean = normal follow(50ms)` therefore snaps from one slope to the next; `always actor.lean = normal follow(50ms)` blends.
+- A `while` with another curve than `follow` blends only when the state begins and when it ends. If its goal moves in between, the value moves with it at once.
+- If the others multiply a value by 0, an `=` that begins then cannot be seen until they let go.
 - `go … follow(…)` and `go … spring(…)` stop when the curve is cut off (see C), not exactly on the spot: `follow` ends 0.09 % short.
 
 ## 8. All 119 pieces
@@ -527,7 +530,7 @@ godot --headless --fixed-fps 240 --path . --script tests/algorithms.gd      # is
 godot --fixed-fps 240 --path . --script tests/algorithms.gd -- _G           # the graphics card; opens a window for a moment
 ```
 
-- In this version `run.gd` passes all 25 tests and `algorithms.gd` all 53, six of which need a graphics card.
+- In this version `run.gd` passes all 25 tests and `algorithms.gd` all 59, six of which need a graphics card.
 - A name after `--` runs only the tests that contain it: `-- _M4` is the jump.
 - Each algorithm is compared with something that does not come from Feel: Godot's own easing, a formula from a textbook, or the equation of motion solved in steps of 0.0001 s. Moves are played with four step lengths, from 1/30 to 1/240 s, to show whether the frame rate matters.
 - Without a graphics card the tests G1 to G6 are left out and say so.
