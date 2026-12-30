@@ -116,8 +116,7 @@ void vertex() {
 		* mat3(vec3(cos(lean), sin(lean), 0.0), vec3(-sin(lean), cos(lean), 0.0), vec3(0.0, 0.0, 1.0));
 	float spin = radians(v[2]);
 	bool stands = pos.y < 0.01;
-	float rise = 0.5 * (stands ? scale.y : own.y); // on the ground it stays on the ground, also on its corners
-	if (stands && abs(sin(spin * 2.0)) > 0.01) rise = 0.5 * (abs(sin(spin)) * scale.x + abs(cos(spin)) * scale.y);
+	float rise = 0.5 * (stands ? abs(sin(spin)) * scale.x + abs(cos(spin)) * scale.y : own.y); // on the ground it stays on the ground, also on its corners
 	VERTEX = turn * (VERTEX * scale) + vec3(0.0, rise, 0.0) + pos;
 	NORMAL = normalize(turn * (NORMAL / scale));
 	paint = COLOR.rgb;

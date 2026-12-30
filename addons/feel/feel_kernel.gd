@@ -75,7 +75,7 @@ static func length(kind: int, a := 0.0, b := 0.0) -> float:
 	match kind:
 		IN, OUT, BOTH: return b
 		FOLLOW: return 7.0 * a
-		SPRING, KICK: return 5.0 / (b * TAU * a) if b < 1.0 else 8.0 / _slow(TAU * a, b)
+		SPRING, KICK: return maxf(5.0 / b, 8.0) / (TAU * a) if b < 1.0 else 8.0 / _slow(TAU * a, b)
 		DECAY: return 6.0 * a
 		SHAKE: return 6.0 * b if b > 0.0 else FOREVER
 		HOLD: return a

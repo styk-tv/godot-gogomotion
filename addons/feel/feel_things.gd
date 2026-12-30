@@ -26,9 +26,7 @@ func pose(ahead: Basis, stands: bool, up := Vector3.UP, thin := 1.0) -> Transfor
 	var spin := deg_to_rad(player.value("actor.spin"))
 	var high := pow(s, -thin)
 	var turn := ahead * Basis(Vector3.RIGHT, deg_to_rad(player.value("actor.roll"))) * Basis(Vector3.BACK, deg_to_rad(-player.value("actor.lean")) - spin)
-	var rise := 0.5 * high if stands else 0.5 # on the ground it stays on the ground, also on its corners
-	if stands and absf(sin(spin * 2.0)) > 0.01:
-		rise = 0.5 * (absf(sin(spin)) * s + absf(cos(spin)) * high)
+	var rise := 0.5 * (absf(sin(spin)) * s + absf(cos(spin)) * high) if stands else 0.5 # on the ground it stays on the ground, also on its corners
 	return Transform3D(turn * Basis.from_scale(Vector3(s, high, 1.0)), up * rise)
 
 

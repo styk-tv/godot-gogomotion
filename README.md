@@ -1,6 +1,6 @@
 # Feel
 
-Movement, impact and camera feel for Godot 4, written as sentences in text files. There are no keyframes: every effect is a formula over elapsed time, so it can start at any moment, overlap with others and be changed while the game runs.
+Movement, impact and camera feel for Godot 4, written as sentences in text files. There are no keyframes: every effect is calculated from elapsed time, so it can start at any moment, overlap with others and be changed while the game runs.
 
 ```
 hero.jump: on jump actor go 2.6u along up fall(74u/s2) if ground keep 1, emit dust 5 out(2, 300ms) at feet
@@ -135,7 +135,10 @@ Arrows run, Enter or space jumps. Now change `2.6u` in `hero.feel` while it runs
 ```
 godot --headless --path . --import      # once, after a fresh clone
 godot --headless --fixed-fps 60 --path . --script tests/run.gd
+godot --headless --fixed-fps 240 --path . --script tests/algorithms.gd
 ```
+
+The second compares every algorithm with a textbook formula or with Godot's own functions. [SPEC.FEEL-LIB.v0.2.md](SPEC.FEEL-LIB.v0.2.md) explains them all.
 
 They do not see shaders: without a window Godot does not compile them.
 

@@ -12,6 +12,7 @@ const SETS := "res://addons/feel/sets/"
 var _dir := DirAccess.create_temp("feel_tests") # is deleted at the end
 var _ear := Ear.new()
 var _faults: PackedStringArray = []
+var _notes: PackedStringArray = []
 
 
 class Ear extends Logger:
@@ -34,9 +35,10 @@ func _run() -> void:
 	var failed := 0
 	for method: Dictionary in (get_script() as Script).get_script_method_list():
 		var name: String = method.name
-		if not name.begins_with("test_") or only and not only[0] in name:
+		if not _is_mine(name) or only and not only[0] in name:
 			continue
 		_faults.clear()
+		_notes.clear()
 		_ear.heard.clear()
 		await call(name)
 		for scene in root.get_children():
@@ -48,13 +50,23 @@ func _run() -> void:
 		ran += 1
 		failed += int(not _faults.is_empty())
 		print("%s  %s" % ["FAIL" if _faults else "ok  ", name.trim_prefix("test_").replace("_", " ")])
-		for fault in _faults: print("        ", fault)
+		for line in _notes: print("        ", line)
+		for fault in _faults: print("      ! ", fault)
 	print("%d tests, %d failed" % [ran, failed])
 	OS.remove_logger(_ear)
 	quit(1 if failed or ran == 0 else 0)
 
 
 # --- what the tests are made of -------------------------------------------
+
+func _is_mine(name: String) -> bool:
+	return name.begins_with("test_")
+
+
+## A number worth seeing, also when all is well.
+func note(what: String) -> void:
+	_notes.append(what)
+
 
 func check(what: String, good: bool) -> void:
 	if not good: _faults.append(what)
@@ -72,7 +84,7 @@ func _file(text: String, name := "test.feel") -> String:
 
 
 ## A body on a floor, a mesh, a camera and, if wanted, a target.
-func _scene(setup: String, target := Vector3.INF) -> Feel:
+func _scene(setup: String, target := Vector3.INF, body: Node3D = CharacterBody3D.new()) -> Feel:
 	var world := Node3D.new()
 	world.set_meta("of_a_test", true)
 	root.add_child(world)
@@ -81,7 +93,7 @@ func _scene(setup: String, target := Vector3.INF) -> Feel:
 	ground.add_child(_solid(Vector3(200, 1, 20)))
 	world.add_child(ground)
 	var feel := Feel.new()
-	feel.body = CharacterBody3D.new()
+	feel.body = body
 	var shape := _solid(Vector3(0.96, 0.66, 0.96))
 	shape.position.y = 0.65
 	feel.body.add_child(shape)
@@ -235,6 +247,88 @@ func test_start_over_remembers_home() -> void:
 	feel.send("recover")
 	await _ticks(12)
 	same("body", feel.body.global_position, Vector3.ZERO)
+
+
+# --- in the air with nothing that moves it --------------------------------
+
+func test_a_body_that_begins_in_the_air_falls_and_lands() -> void:
+	var feel := _scene(_file("t.look: always cam.pos = actor"))
+	var landed := [0]
+	feel.raised.connect(func(event: String, _detail: String) -> void: landed[0] += int(event == "land"))
+	feel.put(Vector3(0, 3, 0))
+	await _ticks(12)
+	check("it is not on its way down: %s" % feel.body.global_position.y, feel.body.global_position.y > 0.5 and feel.body.global_position.y < 2.5)
+	await _ticks(20) # 3 u at 74 u/s2 take 0.285 s
+	same("height", feel.body.global_position.y, 0.0)
+	same("times it landed", landed[0], 1)
+
+
+func test_start_over_in_the_middle_of_a_jump_lets_it_land_and_run_on() -> void:
+	var feel := _scene("example/hero.feel")
+	await _ticks(5)
+	feel.send("jump")
+	await _ticks(12)
+	check("it did not jump: %s" % feel.body.global_position.y, feel.body.global_position.y > 1.5)
+	feel.start_over()
+	await _ticks(30)
+	same("height", feel.body.global_position.y, 0.0)
+	feel.player.signals.stick = 1.0
+	await _ticks(30)
+	check("it does not run: %s" % feel.body.global_position.x, feel.body.global_position.x > 3.0)
+
+
+func test_a_move_that_ends_in_the_air_ends_in_a_fall() -> void:
+	var feel := _scene(_file("t.leap: on leap actor go 3u along up out(2, 200ms)"))
+	await _ticks(5)
+	feel.send("leap")
+	await _ticks(12)
+	check("it is not up there: %s" % feel.body.global_position.y, feel.body.global_position.y > 2.5)
+	await _ticks(24)
+	same("height", feel.body.global_position.y, 0.0)
+
+
+func test_a_move_that_waits_for_its_turn_is_waited_for() -> void:
+	var feel := _scene(_file("t.leap: on leap actor go 3u along up in(1, 100ms), actor go 3u along aim in(1, 100ms) after 400ms"))
+	await _ticks(5)
+	feel.send("leap")
+	await _ticks(20)
+	same("height between the two", feel.body.global_position.y, 3.0, 0.01)
+
+
+func test_a_timeline_may_hold_a_body_up_until_its_cue() -> void:
+	var feel := _scene(_file("t.show: score windup 400ms, enter 100ms; on enter actor go to home fall(60u/s2) then land"))
+	await _ticks(5)
+	feel.put(Vector3(0, 3, 0), false)
+	feel.player.play("t.show")
+	await _ticks(20)
+	same("height before its cue", feel.body.global_position.y, 3.0)
+	await _ticks(30) # 0.4 s, and 3 u at 60 u/s2 take 0.32 s
+	same("height after it", feel.body.global_position.y, 0.0)
+
+
+func test_a_timeline_that_does_not_move_a_body_does_not_hold_it_up() -> void:
+	var feel := _scene(_file("t.show: score windup 900ms, hit 100ms; on hit actor.flash = 1 hold(80ms)"))
+	await _ticks(5)
+	feel.put(Vector3(0, 3, 0))
+	feel.player.play("t.show")
+	await _ticks(30)
+	same("height", feel.body.global_position.y, 0.0)
+
+
+func test_without_gravity_a_body_stays_in_the_air() -> void:
+	var feel := _scene(_file("t.look: always cam.pos = actor"))
+	feel.player.gravity = 0.0
+	feel.put(Vector3(0, 3, 0))
+	await _ticks(30)
+	same("height", feel.body.global_position.y, 3.0)
+
+
+func test_what_does_not_feel_the_floor_stays_in_the_air() -> void:
+	var feel := _scene(_file("t.look: always cam.pos = actor"), Vector3(5, 2, 0), Node3D.new())
+	feel.put(Vector3(0, 3, 0))
+	await _ticks(30)
+	same("height of a body without physics", feel.body.global_position.y, 3.0)
+	same("height of the target", feel.target.global_position.y, 2.0)
 
 
 # --- curves ---------------------------------------------------------------

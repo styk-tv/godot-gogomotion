@@ -224,10 +224,10 @@ func _step(dt: float) -> void:
 	_pace = maxf(0.0, value("world.time"))
 	var feel_dt := dt * _pace
 	_run_scores(feel_dt)
-	_run_waiting(feel_dt)
 	_run_moves(feel_dt)
 	_read_speed(feel_dt)
 	_run_effects(dt, feel_dt)
+	_run_waiting(feel_dt)
 	_run_standing(dt, feel_dt)
 	_run_repeats(feel_dt)
 	_run_emitted(feel_dt)
@@ -660,7 +660,7 @@ func _run_moves(dt: float) -> void:
 		elif m.done:
 			_moves.erase(s)
 			if m.kind == "glide":
-				_walk(s, m.c, m.to)
+				_run_move(s, _walk(s, m.c, m.to), dt + m.age - m.ends)
 				continue
 			_velocity[s] = Vector3.ZERO
 			if _is_up(s) and m.get("falls", 0.0) > 0.0:
@@ -668,6 +668,27 @@ func _run_moves(dt: float) -> void:
 				_run_move(s, _moves[s], dt)
 		else:
 			_run_move(s, m, dt)
+	if _hangs():
+		_moves.actor = _falling({id = "", kind = "walk", age = 0.0, from = base["actor.pos"], v = velocity_of("actor"), c = {}, falls = gravity})
+		_run_move("actor", _moves.actor, dt)
+
+
+## In the air, and nothing moves it or is about to. Only for a body that feels the floor: what has none may float.
+func _hangs() -> bool:
+	return gravity > 0.0 and floor_at.is_valid() and base.has("actor.pos") and not _moves.has("actor") and not moves("actor") and _is_up("actor") and not _is_called("actor")
+
+
+## Something that was sent, or a later step of a running timeline, will move it. It waits for its cue where it is.
+func _is_called(subject: String) -> bool:
+	var coming := _queue.map(func(q: Dictionary) -> Array: return [q.event, q.detail])
+	for s in _scores:
+		for one: Array in s.steps.slice(s.next):
+			coming.append([one[0][0], "/".join(one[0].slice(1))])
+	for one: Array in coming:
+		for l: Array in _listeners.get(one[0], []):
+			if (l[2] == "" or l[2] == one[1]) and l[3].any(func(c: Dictionary) -> bool: return c.kind == "go" and c.subject == subject):
+				return true
+	return false
 
 
 func _falling(after: Dictionary) -> Dictionary:

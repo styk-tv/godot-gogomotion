@@ -61,6 +61,7 @@ var _met_last: Object
 var _met_when := -1.0
 var _under := {} # the last floor that was found
 var _lens := 0.0
+var _opens := Vector2.ZERO # tangent of half the camera's angle, one tick ago and now
 var _wait := 2 # ticks until the world's own bodies can be felt
 var _overlays := {}
 
@@ -223,6 +224,7 @@ func _physics_process(dt: float) -> void:
 		_wait -= 1
 		if _wait == 0:
 			player.settle()
+			_show()
 			_show()
 			_jump_there()
 		return
@@ -418,11 +420,13 @@ func _hold_camera() -> void:
 	var zoom: float = player.value("cam.zoom")
 	camera.global_basis = orbit * Basis.from_euler(Vector3(deg_to_rad(-pitch - player.value("cam.pitch")), deg_to_rad(yaw + player.value("cam.yaw")), deg_to_rad(player.value("cam.roll"))))
 	camera.global_position = middle + camera.global_basis.z * away * unit * float(player.value("cam.dist"))
-	camera.fov = clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(_lens * 0.5)) / zoom)), 1.0, 170.0)
+	_opens = Vector2(_opens.y, tan(deg_to_rad(_lens * 0.5)) / zoom)
 
 
 ## Thrown things are worked out for the moment of the picture, not for the last tick.
 func _process(_dt: float) -> void:
+	if camera: # Godot moves the camera between two ticks, but does not open it
+		camera.fov = clampf(rad_to_deg(2.0 * atan(lerpf(_opens.x, _opens.y, Engine.get_physics_interpolation_fraction()))), 1.0, 170.0)
 	if not draws or _wait > 0:
 		return
 	var ago := (1.0 - Engine.get_physics_interpolation_fraction()) / Engine.physics_ticks_per_second
