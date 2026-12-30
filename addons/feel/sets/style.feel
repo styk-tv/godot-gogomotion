@@ -1,0 +1,40 @@
+# Render styles: surface, light and finish as three passes
+
+## shared
+style.base: score surface 1900ms, light 1900ms, finish 4300ms, return 850ms; on surface look.wipe = 0, look.wipe = 1 in(1, 800ms); on light look.wipe = 0, look.wipe = 1 in(1, 800ms); on finish look.wipe = 0, look.wipe = 1 in(1, 800ms); on return look.wipe = 0, look.wipe = 1 in(1, 800ms)
+
+## Painted toon | Warm palette → cel shading → ink, 12 fps
+style.painted_toon: on style(painted_toon) look.surface = warm, look.light = cel, look.finish = ink, look.fps = 12hz
+
+## Rubber hose | Flat cel colours → curved limbs → stretch and follow-through
+style.rubber_hose: on style(rubber_hose) look.surface = flat_color, look.light = curved_limbs, look.finish = stretchy
+
+## Noir | Black & white → hard light and shadow → patterned light and rim
+style.noir: on style(noir) look.surface = black_white, look.light = hard_shadow, look.finish = gobo_rim
+
+## PBR realism | Skin and fabric detail → lighting and reflections → fog and film grade
+style.pbr_realism: on style(pbr_realism) look.surface = detail, look.light = lighting, look.finish = fog_grade
+
+## Claymation | Clay pigment → soft light → stop-motion and drips
+style.claymation: on style(claymation) look.surface = clay, look.light = soft_light, look.finish = stop_motion, look.fps = 12hz
+
+## Blueprint | Cyanotype palette → contour drawing → facets and drafting grid
+style.blueprint: on style(blueprint) look.surface = cyanotype, look.light = contour, look.finish = drafting_grid
+
+## Pixel art | Limited palette → pixelated rendering → 6-frame sprite walk
+style.pixel_art: on style(pixel_art) look.surface = limited, look.light = pixelated, look.finish = sprite_walk
+
+## Retro dither | Four-tone palette → ordered dithering → pixels, 12 fps
+style.retro_dither: on style(retro_dither) look.surface = four_tone, look.light = ordered_dither, look.finish = chunky, look.fps = 12hz
+
+## Pop art | Spot colours → flat shadow shapes → graphic outlines
+style.pop_art: on style(pop_art) look.surface = spot_color, look.light = flat_shadow, look.finish = graphic_outline
+
+## Iridescent chrome | Silver → mirror reflections → iridescent finish
+style.iridescent_chrome: on style(iridescent_chrome) look.surface = silver, look.light = mirror, look.finish = iridescent
+
+## Jelly | Translucent gel → refraction and gloss → elastic body motion
+style.jelly: on style(jelly) look.surface = gel, look.light = refraction, look.finish = elastic
+
+## Woodcut | Bold shadow masses → carved light strokes → rough ink edges
+style.woodcut: on style(woodcut) look.surface = shadow_mass, look.light = carved_light, look.finish = rough_ink

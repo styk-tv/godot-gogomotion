@@ -1,0 +1,25 @@
+# Surfaces and obstacles: ramps, boxes, walls, ropes and rails
+
+## Ramp launch | Follows the ramp's angle and leaves with it
+parkour.ramp_launch: while ramp actor.lean = normal follow(40ms); on leave(ramp) actor go along vel fall(58u/s2) keep 1
+
+## Landing slide | Drops off a ledge, lands flattened and slides under a low block, then jumps 2.8 u back up
+parkour.landing_slide: while slide actor.stretch * 1.6 follow(30ms), emit dust 2 out(2, 300ms) every 40ms at feet; on jump actor go 2.75u along up fall(210u/s2) if slide keep 1
+
+## Vaulting | Goes over a box in 360 ms with half a turn
+parkour.vaulting: on touch(box) actor go 1.8u along up fall(111u/s2) keep 1, actor.spin + 180deg both(1.2, 360ms), emit dust 6 out(2, 300ms) at feet
+
+## Wall kick | Bounces between two walls every 480 ms, sticks for 40 ms, 1.65 u up each time
+parkour.wall_kick: on touch(wall) world.time = 0 hold(40ms), actor go 1.65u along up fall(68u/s2) keep 1, actor.vel * -1 along normal, actor.stretch * 0.7 decay(40ms), actor.lean + -20deg kick(1.2hz, 0.4), emit dust 6 out(2, 300ms) at contact
+
+## Swing release | Swings on a 3 u rope, lets go, keeps the speed
+parkour.swing_release: while rope actor go round anchor fall(40u/s2) keep 1, actor.lean = anchor follow(40ms); on release(rope) actor go along vel fall(40u/s2) keep 1
+
+## Wall run | Runs 360 ms along a wall with sparks, drops off its end
+parkour.wall_run: while wall actor go over wall keep 1, emit spark every 40ms at feet; on leave(wall) actor go along vel fall(200u/s2) keep 1
+
+## Rail transfer | Hops 1.4 u from one thin rail to the next
+parkour.rail_transfer: while rail actor go over rail keep 1, emit spark every 60ms at feet; on jump actor go 1.4u to next(rail) fall(254u/s2) if rail
+
+## Chaining moves | Ramp, slide, vault, swing, rails, wall run in one 8 s flow. Each move answers to the surface it meets; the camera turns behind the player and back where the course says so
+parkour.chaining_moves: while near(behind) cam.yaw + -90deg both(2, 600ms), cam.pitch + 14deg both(2, 600ms), cam.dist * 0.62 both(2, 600ms); on leap actor go 1.9u along up fall(120u/s2) keep 1; use parkour.ramp_launch, parkour.landing_slide, parkour.vaulting, parkour.swing_release, parkour.rail_transfer, parkour.wall_run

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traces</title>
+<link rel="stylesheet" href="feel.css">
+</head>
+<body>
+<nav aria-label="Sections"><div class="wide"><a href="index.html">All</a><a href="contact.html">Contact</a><a href="trace.html" aria-current=page>Traces</a><a href="dash.html">Dash</a><a href="ground.html">On the ground</a><a href="jump.html">Jumps</a><a href="parkour.html">Surfaces and obstacles</a><a href="speed.html">Sense of speed</a><a href="camera.html">Camera: following</a><a href="framing.html">Camera: framing</a><a href="lens.html">Camera: reactions</a><a href="tell.html">Warnings</a><a href="style.html">Render styles</a></div></nav>
+<header class="wide"><h1>Traces</h1><p>What a fast body leaves behind or smears into</p></header>
+<div class="bar"><div class="wide"><button id="run">Pause</button><button data-speed="1">Full speed</button><button data-speed="0.25">¼</button><button data-speed="0.1">⅒</button></div></div>
+<main class="wide cards">
+<article id="trace.weapon_trails">
+<video data-src="films/trace/weapon_trails.mp4" poster="thumbs/trace/weapon_trails.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Weapon trails">
+<h2>Weapon trails</h2>
+<p>Ribbon behind the attacker, longer with speed, gone about 120 ms after contact</p>
+<pre>trace.weapon_trails: <b>with</b> speed actor.trail = 0u..4.6u <i>follow</i>(55ms)</pre>
+<details><summary>Plays together with</summary><pre>contact.base
+<b>score</b> windup 340ms, strike 120ms, hold 300ms, recover 280ms;
+<b>on</b> strike actor go to target <i>in</i>(1.5, 120ms) then hit;
+<b>on</b> hit actor go -0.93u along aim <i>follow</i>(32ms);
+<b>on</b> recover actor go to home <i>both</i>(1.5, 280ms)
+
+contact.nudge
+<b>on</b> hit target.pos + 0.21u <i>kick</i>(3.8hz, 0.36) along hit</pre></details>
+</article>
+<article id="trace.motion_smears">
+<video data-src="films/trace/motion_smears.mp4" poster="thumbs/trace/motion_smears.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Motion smears">
+<h2>Motion smears</h2>
+<p>During the strike the body itself becomes a wedge up to 3.6 u long, gone at contact</p>
+<pre>trace.motion_smears: <b>with</b> speed actor.smear = 0u..2.6u if strike</pre>
+<details><summary>Plays together with</summary><pre>contact.base
+<b>score</b> windup 340ms, strike 120ms, hold 300ms, recover 280ms;
+<b>on</b> strike actor go to target <i>in</i>(1.5, 120ms) then hit;
+<b>on</b> hit actor go -0.93u along aim <i>follow</i>(32ms);
+<b>on</b> recover actor go to home <i>both</i>(1.5, 280ms)
+
+contact.nudge
+<b>on</b> hit target.pos + 0.21u <i>kick</i>(3.8hz, 0.36) along hit</pre></details>
+</article>
+<article id="trace.strike_blur">
+<video data-src="films/trace/strike_blur.mp4" poster="thumbs/trace/strike_blur.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Dynamic motion blur">
+<h2>Dynamic motion blur</h2>
+<p>During the strike the blur&#x27;s length follows speed, gone at contact</p>
+<pre>trace.strike_blur: <b>with</b> speed actor.blur = 0u..2u if strike</pre>
+<details><summary>Plays together with</summary><pre>contact.base
+<b>score</b> windup 340ms, strike 120ms, hold 300ms, recover 280ms;
+<b>on</b> strike actor go to target <i>in</i>(1.5, 120ms) then hit;
+<b>on</b> hit actor go -0.93u along aim <i>follow</i>(32ms);
+<b>on</b> recover actor go to home <i>both</i>(1.5, 280ms)
+
+contact.nudge
+<b>on</b> hit target.pos + 0.21u <i>kick</i>(3.8hz, 0.36) along hit</pre></details>
+</article>
+<article id="trace.afterimages">
+<video data-src="films/trace/afterimages.mp4" poster="thumbs/trace/afterimages.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Afterimages">
+<h2>Afterimages</h2>
+<p>Copies left at even spacing, faded after about 300 ms</p>
+<pre>trace.afterimages: <b>while</b> dash emit ghost <i>decay</i>(100ms) every 1.2u, actor.blur * 0</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash
+
+dash.tilt
+<b>on</b> crouch actor.lean + -6deg <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> jump actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> stop actor.lean + 6deg <i>decay</i>(40ms)
+
+dash.base
+<b>on</b> dash actor go 7.7u along aim <i>in</i>(1, 280ms) then stop</pre></details>
+</article>
+<article id="trace.dash_dust">
+<video data-src="films/trace/dash_dust.mp4" poster="thumbs/trace/dash_dust.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Dust trails">
+<h2>Dust trails</h2>
+<p>Puffs left all along the dash grow and fade in 300 ms</p>
+<pre>trace.dash_dust: <b>while</b> dash emit dust 1 <i>out</i>(2, 320ms) every 0.45u at feet</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash
+
+dash.tilt
+<b>on</b> crouch actor.lean + -6deg <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> jump actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> stop actor.lean + 6deg <i>decay</i>(40ms)
+
+dash.base
+<b>on</b> dash actor go 7.7u along aim <i>in</i>(1, 280ms) then stop</pre></details>
+</article>
+<article id="trace.speed_blur">
+<video data-src="films/trace/speed_blur.mp4" poster="thumbs/trace/speed_blur.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Motion blur">
+<h2>Motion blur</h2>
+<p>Blur length follows speed</p>
+<pre>trace.speed_blur: <b>with</b> speed actor.blur = 0u..0.9u</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+ground.slope_alignment
+<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+</article>
+<article id="trace.dust_trail">
+<video data-src="films/trace/dust_trail.mp4" poster="thumbs/trace/dust_trail.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Dust trail">
+<h2>Dust trail</h2>
+<p>More dust with more speed</p>
+<pre>trace.dust_trail: <b>with</b> speed emit dust 2 <i>out</i>(2, 260ms) every 16ms at feet by speed</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+ground.slope_alignment
+<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+</article>
+<article id="trace.rotational_smearing">
+<video data-src="films/trace/rotational_smearing.mp4" poster="thumbs/trace/rotational_smearing.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Rotational smearing">
+<h2>Rotational smearing</h2>
+<p>Wheel spokes blur into a disc</p>
+<pre>trace.rotational_smearing: <b>with</b> speed wheel.blur = 0u..0.6u</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+ground.slope_alignment
+<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+</article>
+<article id="trace.object_wake">
+<video data-src="films/trace/object_wake.mp4" poster="thumbs/trace/object_wake.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Object wake">
+<h2>Object wake</h2>
+<p>Small things are thrown up behind the cube</p>
+<pre>trace.object_wake: <b>on</b> pass emit block <i>fall</i>(30u/s2) at feet by speed</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+ground.slope_alignment
+<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+</article>
+</main>
+<script src="feel.js"></script>
+</body>
+</html>

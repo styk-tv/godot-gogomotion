@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera: framing</title>
+<link rel="stylesheet" href="feel.css">
+</head>
+<body>
+<nav aria-label="Sections"><div class="wide"><a href="index.html">All</a><a href="contact.html">Contact</a><a href="trace.html">Traces</a><a href="dash.html">Dash</a><a href="ground.html">On the ground</a><a href="jump.html">Jumps</a><a href="parkour.html">Surfaces and obstacles</a><a href="speed.html">Sense of speed</a><a href="camera.html">Camera: following</a><a href="framing.html" aria-current=page>Camera: framing</a><a href="lens.html">Camera: reactions</a><a href="tell.html">Warnings</a><a href="style.html">Render styles</a></div></nav>
+<header class="wide"><h1>Camera: framing</h1><p>Keeping the things that matter in view</p></header>
+<div class="bar"><div class="wide"><button id="run">Pause</button><button data-speed="1">Full speed</button><button data-speed="0.25">¼</button><button data-speed="0.1">⅒</button></div></div>
+<main class="wide cards">
+<article id="framing.point_of_interest">
+<video data-src="films/framing/point_of_interest.mp4" poster="thumbs/framing/point_of_interest.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Point of interest">
+<h2>Point of interest</h2>
+<p>Moves 4.2 u towards a nearby point within 180 ms, so that both are in view</p>
+<pre>framing.point_of_interest: <b>while</b> near(poi) cam.pos + 4.2u <i>both</i>(2, 180ms) along toward(actor, poi)</pre>
+
+</article>
+<article id="framing.target_framing">
+<video data-src="films/framing/target_framing.mp4" poster="thumbs/framing/target_framing.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Target framing">
+<h2>Target framing</h2>
+<p>Player and target both stay in view, distance adapts</p>
+<pre>framing.target_framing: <b>always</b> cam.aim = between(actor, target) <i>follow</i>(140ms), cam.dist = fit(actor, target) <i>follow</i>(140ms)</pre>
+
+</article>
+<article id="framing.lock_on">
+<video data-src="films/framing/lock_on.mp4" poster="thumbs/framing/lock_on.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Lock-on framing">
+<h2>Lock-on framing</h2>
+<p>Target stays centred with a reticle, camera swings round behind the player</p>
+<pre>framing.lock_on: <b>while</b> lock cam.aim = target <i>follow</i>(100ms), cam.yaw = behind(actor, target) <i>follow</i>(140ms), emit reticle at target</pre>
+
+</article>
+<article id="framing.collision">
+<video data-src="films/framing/collision.mp4" poster="thumbs/framing/collision.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Camera collision">
+<h2>Camera collision</h2>
+<p>Pulled in when a wall is behind it, let out again</p>
+<pre>framing.collision: <b>always</b> cam.dist = clear(actor) <i>follow</i>(100ms)</pre>
+
+</article>
+<article id="framing.occlusion">
+<video data-src="films/framing/occlusion.mp4" poster="thumbs/framing/occlusion.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Occlusion handling">
+<h2>Occlusion handling</h2>
+<p>Rises over a blocking object in 240 ms, sinks back when the way is clear</p>
+<pre>framing.occlusion: <b>while</b> hidden cam.pitch + 28deg <i>both</i>(2, 240ms), cam.dist * 1.35 <i>both</i>(2, 240ms)</pre>
+
+</article>
+<article id="framing.silhouette">
+<video data-src="films/framing/silhouette.mp4" poster="thumbs/framing/silhouette.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Silhouette reveal">
+<h2>Silhouette reveal</h2>
+<p>The hidden part of the player is drawn as an outline</p>
+<pre>framing.silhouette: <b>while</b> hidden actor.outline = 1</pre>
+
+</article>
+<article id="framing.obstacle_fading">
+<video data-src="films/framing/obstacle_fading.mp4" poster="thumbs/framing/obstacle_fading.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Obstacle fading">
+<h2>Obstacle fading</h2>
+<p>The blocking object fades to 15 % in 220 ms</p>
+<pre>framing.obstacle_fading: <b>while</b> hidden blocker.alpha = 0.15 <i>both</i>(2, 220ms)</pre>
+
+</article>
+</main>
+<script src="feel.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Ten thousand towers, one set of sentences. Save while it runs and the change shows at once.
+# `vary` makes each a little different, `seed` always in the same way.
+city.many: many 10000 of city.shock vary 0.55..1.45 seed 7
+city.shock: on hit actor.stretch * 1.35 kick(2.2hz, 0.22) by strength, actor.lean + 0deg..16deg kick(1.8hz, 0.25) by strength, actor.flash + 0..1 decay(170ms) by strength; on jump actor go 0u..6u along up fall(40u/s2) by strength, actor.flash + 0..0.7 decay(260ms) by strength

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sense of speed</title>
+<link rel="stylesheet" href="feel.css">
+</head>
+<body>
+<nav aria-label="Sections"><div class="wide"><a href="index.html">All</a><a href="contact.html">Contact</a><a href="trace.html">Traces</a><a href="dash.html">Dash</a><a href="ground.html">On the ground</a><a href="jump.html">Jumps</a><a href="parkour.html">Surfaces and obstacles</a><a href="speed.html" aria-current=page>Sense of speed</a><a href="camera.html">Camera: following</a><a href="framing.html">Camera: framing</a><a href="lens.html">Camera: reactions</a><a href="tell.html">Warnings</a><a href="style.html">Render styles</a></div></nav>
+<header class="wide"><h1>Sense of speed</h1><p>The body and the surroundings answering to one speed number</p></header>
+<div class="bar"><div class="wide"><button id="run">Pause</button><button data-speed="1">Full speed</button><button data-speed="0.25">¼</button><button data-speed="0.1">⅒</button></div></div>
+<main class="wide cards">
+<article id="speed.stretch">
+<video data-src="films/speed/stretch.mp4" poster="thumbs/speed/stretch.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Stretch">
+<h2>Stretch</h2>
+<p>Up to 1.3 long at speed; pulls to 1.5 while starting, shrinks to 0.7 while braking</p>
+<pre>speed.stretch: <b>with</b> speed actor.stretch * 1..1.3 <i>follow</i>(60ms);
+<b>with</b> accel actor.stretch * 0.7..1.5 <i>follow</i>(60ms)</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+ground.slope_alignment
+<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+</article>
+<article id="speed.secondary_motion">
+<video data-src="films/speed/secondary_motion.mp4" poster="thumbs/speed/secondary_motion.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Secondary motion">
+<h2>Secondary motion</h2>
+<p>Antenna bends back with speed, swings forward past upright on braking</p>
+<pre>speed.secondary_motion: <b>with</b> speed actor.bend = 0deg..75deg <i>spring</i>(4hz, 0.35)</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+ground.slope_alignment
+<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+</article>
+<article id="speed.foreground_motion">
+<video data-src="films/speed/foreground_motion.mp4" poster="thumbs/speed/foreground_motion.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Foreground motion">
+<h2>Foreground motion</h2>
+<p>Near rail moves 2.5 times as fast and blurs</p>
+<pre>speed.foreground_motion: <b>always</b> near.rate = 2.5;
+<b>with</b> speed near.blur = 0u..0.7u</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+ground.slope_alignment
+<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+</article>
+<article id="speed.combined_2d">
+<video data-src="films/speed/combined_2d.mp4" poster="thumbs/speed/combined_2d.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Combined 2D">
+<h2>Combined 2D</h2>
+<p>The methods above at once</p>
+<pre>speed.combined_2d: <b>use</b> speed.stretch, trace.speed_blur, speed.secondary_motion, trace.dust_trail, speed.foreground_motion, trace.object_wake</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+ground.slope_alignment
+<b>while</b> ground actor.lean = normal <i>follow</i>(60ms)</pre></details>
+</article>
+<article id="speed.progressive_spacing">
+<video data-src="films/speed/progressive_spacing.mp4" poster="thumbs/speed/progressive_spacing.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Progressive spacing">
+<h2>Progressive spacing</h2>
+<p>Road marks spread apart</p>
+<pre>speed.progressive_spacing: <b>with</b> speed road.gap * 1..2 <i>follow</i>(140ms)</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+</article>
+<article id="speed.radial_streaks">
+<video data-src="films/speed/radial_streaks.mp4" poster="thumbs/speed/radial_streaks.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Radial streaks">
+<h2>Radial streaks</h2>
+<p>Lines stream from the centre</p>
+<pre>speed.radial_streaks: <b>with</b> speed look.streak = 0..1 <i>follow</i>(100ms)</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+</article>
+<article id="speed.peripheral_blur">
+<video data-src="films/speed/peripheral_blur.mp4" poster="thumbs/speed/peripheral_blur.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Peripheral blur">
+<h2>Peripheral blur</h2>
+<p>Only the edges blur</p>
+<pre>speed.peripheral_blur: <b>with</b> speed look.edge_blur = 0..1 <i>follow</i>(100ms)</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+</article>
+<article id="speed.environmental_compression">
+<video data-src="films/speed/environmental_compression.mp4" poster="thumbs/speed/environmental_compression.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Environmental compression">
+<h2>Environmental compression</h2>
+<p>A tunnel stands at 27 % of the open width: at full speed the surroundings close in within 150 ms</p>
+<pre>speed.environmental_compression: <b>always</b> world.gap = 0.27</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+</article>
+<article id="speed.relative_velocity">
+<video data-src="films/speed/relative_velocity.mp4" poster="thumbs/speed/relative_velocity.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Relative velocity">
+<h2>Relative velocity</h2>
+<p>A second cube falls behind or keeps level</p>
+<pre>speed.relative_velocity: <b>with</b> speed rival.pos + 0u..-4u <i>follow</i>(450ms) along aim</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+</article>
+<article id="speed.oncoming_traffic">
+<video data-src="films/speed/oncoming_traffic.mp4" poster="thumbs/speed/oncoming_traffic.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Oncoming traffic">
+<h2>Oncoming traffic</h2>
+<p>Hollow cubes rush past, player weaves</p>
+<pre>speed.oncoming_traffic: <b>with</b> speed emit car <i>in</i>(1, 800ms) every 16u;
+<b>with</b> travel actor.pos + -0.8u..0.8u <i>follow</i>(50ms) along side</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+</article>
+<article id="speed.combined_3d">
+<video data-src="films/speed/combined_3d.mp4" poster="thumbs/speed/combined_3d.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Combined 3D">
+<h2>Combined 3D</h2>
+<p>Wider view, spreading marks, streaks, tremble, roll and blurred edges at once</p>
+<pre>speed.combined_3d: <b>use</b> lens.dynamic_fov, speed.progressive_spacing, speed.radial_streaks, lens.dynamic_shake, lens.camera_banking, speed.peripheral_blur</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground</pre></details>
+</article>
+</main>
+<script src="feel.js"></script>
+</body>
+</html>

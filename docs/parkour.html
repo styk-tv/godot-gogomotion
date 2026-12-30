@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surfaces and obstacles</title>
+<link rel="stylesheet" href="feel.css">
+</head>
+<body>
+<nav aria-label="Sections"><div class="wide"><a href="index.html">All</a><a href="contact.html">Contact</a><a href="trace.html">Traces</a><a href="dash.html">Dash</a><a href="ground.html">On the ground</a><a href="jump.html">Jumps</a><a href="parkour.html" aria-current=page>Surfaces and obstacles</a><a href="speed.html">Sense of speed</a><a href="camera.html">Camera: following</a><a href="framing.html">Camera: framing</a><a href="lens.html">Camera: reactions</a><a href="tell.html">Warnings</a><a href="style.html">Render styles</a></div></nav>
+<header class="wide"><h1>Surfaces and obstacles</h1><p>Ramps, boxes, walls, ropes and rails</p></header>
+<div class="bar"><div class="wide"><button id="run">Pause</button><button data-speed="1">Full speed</button><button data-speed="0.25">¼</button><button data-speed="0.1">⅒</button></div></div>
+<main class="wide cards">
+<article id="parkour.ramp_launch">
+<video data-src="films/parkour/ramp_launch.mp4" poster="thumbs/parkour/ramp_launch.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Ramp launch">
+<h2>Ramp launch</h2>
+<p>Follows the ramp&#x27;s angle and leaves with it</p>
+<pre>parkour.ramp_launch: <b>while</b> ramp actor.lean = normal <i>follow</i>(40ms);
+<b>on</b> leave(ramp) actor go along vel <i>fall</i>(58u/s2) keep 1</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+jump.body
+<b>on</b> crouch actor.stretch * 1.25 <i>out</i>(1.5, 40ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 40ms);
+<b>with</b> climb actor.stretch * 0.86..0.9 <i>follow</i>(20ms) if air, actor.lean + 14deg..-14deg <i>follow</i>(50ms) if air;
+<b>on</b> land actor.stretch * 1.35 <i>decay</i>(24ms), emit dust 5 <i>out</i>(2, 300ms) at feet</pre></details>
+</article>
+<article id="parkour.landing_slide">
+<video data-src="films/parkour/landing_slide.mp4" poster="thumbs/parkour/landing_slide.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Landing slide">
+<h2>Landing slide</h2>
+<p>Drops off a ledge, lands flattened and slides under a low block, then jumps 2.8 u back up</p>
+<pre>parkour.landing_slide: <b>while</b> slide actor.stretch * 1.6 <i>follow</i>(30ms), emit dust 2 <i>out</i>(2, 300ms) every 40ms at feet;
+<b>on</b> jump actor go 2.75u along up <i>fall</i>(210u/s2) if slide keep 1</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+jump.body
+<b>on</b> crouch actor.stretch * 1.25 <i>out</i>(1.5, 40ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 40ms);
+<b>with</b> climb actor.stretch * 0.86..0.9 <i>follow</i>(20ms) if air, actor.lean + 14deg..-14deg <i>follow</i>(50ms) if air;
+<b>on</b> land actor.stretch * 1.35 <i>decay</i>(24ms), emit dust 5 <i>out</i>(2, 300ms) at feet</pre></details>
+</article>
+<article id="parkour.vaulting">
+<video data-src="films/parkour/vaulting.mp4" poster="thumbs/parkour/vaulting.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Vaulting">
+<h2>Vaulting</h2>
+<p>Goes over a box in 360 ms with half a turn</p>
+<pre>parkour.vaulting: <b>on</b> touch(box) actor go 1.8u along up <i>fall</i>(111u/s2) keep 1, actor.spin + 180deg <i>both</i>(1.2, 360ms), emit dust 6 <i>out</i>(2, 300ms) at feet</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+jump.body
+<b>on</b> crouch actor.stretch * 1.25 <i>out</i>(1.5, 40ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 40ms);
+<b>with</b> climb actor.stretch * 0.86..0.9 <i>follow</i>(20ms) if air, actor.lean + 14deg..-14deg <i>follow</i>(50ms) if air;
+<b>on</b> land actor.stretch * 1.35 <i>decay</i>(24ms), emit dust 5 <i>out</i>(2, 300ms) at feet</pre></details>
+</article>
+<article id="parkour.wall_kick">
+<video data-src="films/parkour/wall_kick.mp4" poster="thumbs/parkour/wall_kick.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Wall kick">
+<h2>Wall kick</h2>
+<p>Bounces between two walls every 480 ms, sticks for 40 ms, 1.65 u up each time</p>
+<pre>parkour.wall_kick: <b>on</b> touch(wall) world.time = 0 <i>hold</i>(40ms), actor go 1.65u along up <i>fall</i>(68u/s2) keep 1, actor.vel * -1 along normal, actor.stretch * 0.7 <i>decay</i>(40ms), actor.lean + -20deg <i>kick</i>(1.2hz, 0.4), emit dust 6 <i>out</i>(2, 300ms) at contact</pre>
+
+</article>
+<article id="parkour.swing_release">
+<video data-src="films/parkour/swing_release.mp4" poster="thumbs/parkour/swing_release.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Swing release">
+<h2>Swing release</h2>
+<p>Swings on a 3 u rope, lets go, keeps the speed</p>
+<pre>parkour.swing_release: <b>while</b> rope actor go round anchor <i>fall</i>(40u/s2) keep 1, actor.lean = anchor <i>follow</i>(40ms);
+<b>on</b> release(rope) actor go along vel <i>fall</i>(40u/s2) keep 1</pre>
+
+</article>
+<article id="parkour.wall_run">
+<video data-src="films/parkour/wall_run.mp4" poster="thumbs/parkour/wall_run.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Wall run">
+<h2>Wall run</h2>
+<p>Runs 360 ms along a wall with sparks, drops off its end</p>
+<pre>parkour.wall_run: <b>while</b> wall actor go over wall keep 1, emit spark every 40ms at feet;
+<b>on</b> leave(wall) actor go along vel <i>fall</i>(200u/s2) keep 1</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+jump.body
+<b>on</b> crouch actor.stretch * 1.25 <i>out</i>(1.5, 40ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 40ms);
+<b>with</b> climb actor.stretch * 0.86..0.9 <i>follow</i>(20ms) if air, actor.lean + 14deg..-14deg <i>follow</i>(50ms) if air;
+<b>on</b> land actor.stretch * 1.35 <i>decay</i>(24ms), emit dust 5 <i>out</i>(2, 300ms) at feet</pre></details>
+</article>
+<article id="parkour.rail_transfer">
+<video data-src="films/parkour/rail_transfer.mp4" poster="thumbs/parkour/rail_transfer.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Rail transfer">
+<h2>Rail transfer</h2>
+<p>Hops 1.4 u from one thin rail to the next</p>
+<pre>parkour.rail_transfer: <b>while</b> rail actor go over rail keep 1, emit spark every 60ms at feet;
+<b>on</b> jump actor go 1.4u to next(rail) <i>fall</i>(254u/s2) if rail</pre>
+<details><summary>Plays together with</summary><pre>jump.body
+<b>on</b> crouch actor.stretch * 1.25 <i>out</i>(1.5, 40ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 40ms);
+<b>with</b> climb actor.stretch * 0.86..0.9 <i>follow</i>(20ms) if air, actor.lean + 14deg..-14deg <i>follow</i>(50ms) if air;
+<b>on</b> land actor.stretch * 1.35 <i>decay</i>(24ms), emit dust 5 <i>out</i>(2, 300ms) at feet</pre></details>
+</article>
+<article id="parkour.chaining_moves">
+<video data-src="films/parkour/chaining_moves.mp4" poster="thumbs/parkour/chaining_moves.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Chaining moves">
+<h2>Chaining moves</h2>
+<p>Ramp, slide, vault, swing, rails, wall run in one 8 s flow. Each move answers to the surface it meets; the camera turns behind the player and back where the course says so</p>
+<pre>parkour.chaining_moves: <b>while</b> near(behind) cam.yaw + -90deg <i>both</i>(2, 600ms), cam.pitch + 14deg <i>both</i>(2, 600ms), cam.dist * 0.62 <i>both</i>(2, 600ms);
+<b>on</b> leap actor go 1.9u along up <i>fall</i>(120u/s2) keep 1;
+<b>use</b> parkour.ramp_launch, parkour.landing_slide, parkour.vaulting, parkour.swing_release, parkour.rail_transfer, parkour.wall_run</pre>
+<details><summary>Plays together with</summary><pre>ground.run
+<b>with</b> stick actor.vel = 0u/s..24u/s <i>follow</i>(60ms) along aim if ground
+
+jump.body
+<b>on</b> crouch actor.stretch * 1.25 <i>out</i>(1.5, 40ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 40ms);
+<b>with</b> climb actor.stretch * 0.86..0.9 <i>follow</i>(20ms) if air, actor.lean + 14deg..-14deg <i>follow</i>(50ms) if air;
+<b>on</b> land actor.stretch * 1.35 <i>decay</i>(24ms), emit dust 5 <i>out</i>(2, 300ms) at feet</pre></details>
+</article>
+</main>
+<script src="feel.js"></script>
+</body>
+</html>

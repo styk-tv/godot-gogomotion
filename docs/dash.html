@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dash</title>
+<link rel="stylesheet" href="feel.css">
+</head>
+<body>
+<nav aria-label="Sections"><div class="wide"><a href="index.html">All</a><a href="contact.html">Contact</a><a href="trace.html">Traces</a><a href="dash.html" aria-current=page>Dash</a><a href="ground.html">On the ground</a><a href="jump.html">Jumps</a><a href="parkour.html">Surfaces and obstacles</a><a href="speed.html">Sense of speed</a><a href="camera.html">Camera: following</a><a href="framing.html">Camera: framing</a><a href="lens.html">Camera: reactions</a><a href="tell.html">Warnings</a><a href="style.html">Render styles</a></div></nav>
+<header class="wide"><h1>Dash</h1><p>Short, fast moves with a clear start and stop</p></header>
+<div class="bar"><div class="wide"><button id="run">Pause</button><button data-speed="1">Full speed</button><button data-speed="0.25">¼</button><button data-speed="0.1">⅒</button></div></div>
+<main class="wide cards">
+<article id="dash.fixed_distance">
+<video data-src="films/dash/fixed_distance.mp4" poster="thumbs/dash/fixed_distance.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Fixed distance">
+<h2>Fixed distance</h2>
+<p>6.5 u in 340 ms, always the same length</p>
+<pre>dash.fixed_distance: <b>on</b> dash actor go 6.5u along aim <i>out</i>(1.3, 340ms)</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash</pre></details>
+</article>
+<article id="dash.steering">
+<video data-src="films/dash/steering.mp4" poster="thumbs/dash/steering.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Steering">
+<h2>Steering</h2>
+<p>Same dash on a curve round an obstacle, 360 ms, body turns with the curve</p>
+<pre>dash.steering: <b>on</b> dash actor go 7.8u along stick <i>in</i>(1, 360ms);
+<b>while</b> dash actor.yaw = vel <i>follow</i>(40ms)</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash</pre></details>
+</article>
+<article id="dash.phasing">
+<video data-src="films/dash/phasing.mp4" poster="thumbs/dash/phasing.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Phasing">
+<h2>Phasing</h2>
+<p>Passes through an obstacle at 30 % opacity</p>
+<pre>dash.phasing: <b>on</b> dash actor go 6.5u along aim <i>in</i>(1, 300ms);
+<b>while</b> overlap actor.alpha = 0.3</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash</pre></details>
+</article>
+<article id="dash.wall_sliding">
+<video data-src="films/dash/wall_sliding.mp4" poster="thumbs/dash/wall_sliding.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Wall sliding">
+<h2>Wall sliding</h2>
+<p>Hits the wall and continues along it with sparks</p>
+<pre>dash.wall_sliding: <b>on</b> dash actor go 7.8u along aim <i>in</i>(1, 460ms);
+<b>on</b> touch(wall) actor go over wall keep 1, emit spark every 40ms at contact</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash</pre></details>
+</article>
+<article id="dash.chained">
+<video data-src="films/dash/chained.mp4" poster="thumbs/dash/chained.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Chained dashes">
+<h2>Chained dashes</h2>
+<p>Two 200 ms dashes in different directions, 120 ms pause between</p>
+<pre>dash.chained: <b>score</b> dash 200ms, pause 120ms, dash 200ms;
+<b>on</b> dash actor go 3.6u along aim <i>in</i>(1, 200ms) then stop;
+<b>on</b> stop emit shock <i>out</i>(2, 400ms) at feet size 0.8u..1.4u</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash</pre></details>
+</article>
+<article id="dash.momentum_carry">
+<video data-src="films/dash/momentum_carry.mp4" poster="thumbs/dash/momentum_carry.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Momentum carry">
+<h2>Momentum carry</h2>
+<p>3.4 u dash in 225 ms, then coasts another 3.1 u with τ = 205 ms</p>
+<pre>dash.momentum_carry: <b>on</b> dash actor go 3.4u along aim <i>in</i>(1, 225ms) then coast;
+<b>on</b> coast actor.vel = 0u/s <i>follow</i>(205ms)</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash</pre></details>
+</article>
+<article id="dash.constant_speed">
+<video data-src="films/dash/constant_speed.mp4" poster="thumbs/dash/constant_speed.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Constant speed">
+<h2>Constant speed</h2>
+<p>7.7 u in 460 ms, even spacing</p>
+<pre>dash.constant_speed: <b>on</b> dash actor go 7.7u along aim <i>in</i>(1, 460ms) then stop</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash</pre></details>
+</article>
+<article id="dash.fast_start">
+<video data-src="films/dash/fast_start.mp4" poster="thumbs/dash/fast_start.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Fast start">
+<h2>Fast start</h2>
+<p>Same distance and time, most of it early</p>
+<pre>dash.fast_start: <b>on</b> dash actor go 7.7u along aim <i>out</i>(2.1, 440ms) then stop</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash</pre></details>
+</article>
+<article id="dash.fast_finish">
+<video data-src="films/dash/fast_finish.mp4" poster="thumbs/dash/fast_finish.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Fast finish">
+<h2>Fast finish</h2>
+<p>Same distance and time, most of it late</p>
+<pre>dash.fast_finish: <b>on</b> dash actor go 7.7u along aim <i>in</i>(2.4, 480ms) then stop</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash</pre></details>
+</article>
+<article id="dash.air_dash">
+<video data-src="films/dash/air_dash.mp4" poster="thumbs/dash/air_dash.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Air dash">
+<h2>Air dash</h2>
+<p>Jump, then 6 u straight across in 300 ms with no gravity, then a fall at 70 % gravity</p>
+<pre>dash.air_dash: <b>on</b> dash actor go 5.8u along aim <i>in</i>(1, 300ms) if air, actor.gravity * 0 <i>hold</i>(300ms), actor.gravity * 0.7 <i>hold</i>(400ms) after 300ms, emit ring <i>out</i>(2, 300ms) along aim at start size 0.4u..1u</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash
+
+dash.tilt
+<b>on</b> crouch actor.lean + -6deg <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> jump actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> stop actor.lean + 6deg <i>decay</i>(40ms)
+
+jump.base
+<b>on</b> jump actor go 2.75u along up <i>fall</i>(74u/s2) keep 1
+
+jump.air_steering
+<b>with</b> travel actor.vel + -8u/s..8u/s <i>follow</i>(120ms) along side if air</pre></details>
+</article>
+<article id="dash.dash_jump">
+<video data-src="films/dash/dash_jump.mp4" poster="thumbs/dash/dash_jump.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Dash jump">
+<h2>Dash jump</h2>
+<p>A jump out of the dash keeps 68 % of its speed: 2.7 u high, 600 ms in the air</p>
+<pre>dash.dash_jump: <b>on</b> dash actor go 4.5u along aim <i>in</i>(1, 340ms);
+<b>on</b> jump actor go 2.7u along up <i>fall</i>(62u/s2) if dash keep 0.68, actor.lean + -7deg <i>out</i>(1.5, 240ms), actor.lean = 0deg <i>both</i>(1.5, 240ms) after 320ms</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash
+
+dash.tilt
+<b>on</b> crouch actor.lean + -6deg <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> jump actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> stop actor.lean + 6deg <i>decay</i>(40ms)</pre></details>
+</article>
+<article id="dash.reset">
+<video data-src="films/dash/reset.mp4" poster="thumbs/dash/reset.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Dash reset">
+<h2>Dash reset</h2>
+<p>Touching the orb gives the dash back; gravity drops to a third for 240 ms, enough to reach the next one</p>
+<pre>dash.reset: <b>on</b> dash actor go 3u along aim <i>in</i>(1, 200ms), actor.gravity * 0.7 <i>hold</i>(500ms), emit ring <i>out</i>(2, 300ms) along aim at start size 0.4u..1u;
+<b>on</b> touch(orb) actor.dashes = 1, actor.gravity * 0.33 <i>hold</i>(240ms), emit ring <i>out</i>(2, 300ms) at orb size 0.4u..1.4u, emit shard 8 <i>out</i>(2, 300ms) at orb</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash
+
+dash.tilt
+<b>on</b> crouch actor.lean + -6deg <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> jump actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> stop actor.lean + 6deg <i>decay</i>(40ms)
+
+jump.base
+<b>on</b> jump actor go 2.75u along up <i>fall</i>(74u/s2) keep 1
+
+jump.air_steering
+<b>with</b> travel actor.vel + -8u/s..8u/s <i>follow</i>(120ms) along side if air</pre></details>
+</article>
+<article id="dash.stretch">
+<video data-src="films/dash/stretch.mp4" poster="thumbs/dash/stretch.jpg" muted loop playsinline preload="none"></video>
+<input type="range" min="0" max="1000" value="0" aria-label="Time in Stretch">
+<h2>Stretch</h2>
+<p>Body swells to twice its length halfway and is back to normal on arrival</p>
+<pre>dash.stretch: <b>on</b> dash actor.stretch * 2 <i>out</i>(1.5, 140ms), actor.stretch = 1 <i>in</i>(1.5, 140ms) after 140ms</pre>
+<details><summary>Plays together with</summary><pre>dash.body
+<b>on</b> crouch actor.stretch * 1.15 <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> jump actor.stretch = 1 <i>out</i>(2, 60ms);
+<b>on</b> stop actor.stretch * 1.15 <i>decay</i>(50ms);
+<b>with</b> speed actor.blur = 0u..0.55u if dash
+
+dash.tilt
+<b>on</b> crouch actor.lean + -6deg <i>out</i>(1.5, 100ms);
+<b>on</b> dash actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> jump actor.lean = 0deg <i>out</i>(2, 40ms);
+<b>on</b> stop actor.lean + 6deg <i>decay</i>(40ms)
+
+dash.base
+<b>on</b> dash actor go 7.7u along aim <i>in</i>(1, 280ms) then stop</pre></details>
+</article>
+</main>
+<script src="feel.js"></script>
+</body>
+</html>
