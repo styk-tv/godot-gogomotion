@@ -10,7 +10,7 @@ const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 function paint() {
   const css = getComputedStyle(document.documentElement);
   [INK, TEXT, DIM, WHEN, WHAT, CURVE, ONLY, GROUND] = ["ink", "text", "dim", "when", "what", "trace", "only", "ground"].map(n => css.getPropertyValue("--" + n).trim());
-  [GREY, LINE, HOT] = THEME.light ? ["#4A5158", "#6F7880", "#DD6200"] : ["#C9CDD2", LINE, "#FF8A1F"];
+  [GREY, LINE, HOT] = THEME.light ? ["#4A5158", "#6F7880", "#DD6200"] : ["#C9CDD2", "#8A9199", "#FF8A1F"];
   TENSION = rgb(HOT); BODY = rgb(GREY).map(c => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 }
 paint();
@@ -25,10 +25,13 @@ function project(p, eye) { // to points of a picture 1120 × 560
   const d = sub(p, eye.at), z = -dot(d, eye.basis[2]), f = VIEW.h / 2 / Math.tan(eye.fov / 2);
   return z < 0.05 ? null : [VIEW.w / 2 + f * dot(d, eye.basis[0]) / z, VIEW.h / 2 - f * dot(d, eye.basis[1]) / z, z, f / z];
 }
+// charts that come when a slider moves something the others do not show
+const ALSO = [{ k: ["speed"], t: "Speed", u: "u/s" }, { k: ["pos.x"], t: "Place", u: "u" }, { k: ["pos.y"], t: "Height of the feet", u: "u" }, { k: ["actor.lean"], t: "Lean", u: "°" }, { k: ["actor.spin"], t: "Spin", u: "°" }, { k: ["actor.stretch"], t: "Length", u: "u" }, { k: ["actor.flash"], t: "Flash", u: "" }];
 const newest = (run, q, thing) => { let e = null; for (const x of run.thrown) if (x.thing === thing && x.born <= q.life + 1e-6 && q.life < Math.min(x.gone, x.born + x.life)) e = x; return e; };
 function reader(key, run) {
-  const m = /^(-?[\d.]+)([*/])(.+)$/.exec(key);
-  if (m) { const f = reader(m[3], run), k = +m[1]; return q => { const x = f(q); return x === null ? null : m[2] === "*" ? k * x : k / x; }; }
+  if (key.startsWith("range:")) { const [, lo, hi, name] = key.split(":"); return q => { const x = q.signals[name] ?? 0; return x < 0 ? -lo * x : hi * x; }; } // a signal that points both ways
+  const m = /^(-?[\d.]+)([*/])(.+?)([+-][\d.]+)?$/.exec(key);
+  if (m) { const f = reader(m[3], run), k = +m[1], more = +(m[4] ?? 0); return q => { const x = f(q); return x === null ? null : (m[2] === "*" ? k * x : k / x) + more; }; }
   const [a, b, c] = key.split("."), axis = { x: 0, y: 1, z: 2 };
   const spot = () => add(sub(run.spec.target, mul(run.spec.aim, 0.855)), [0, 0.6, 0]);
   switch (a) {
@@ -41,12 +44,14 @@ function reader(key, run) {
     case "screen": { const p = spot(); return q => 100 * project(p, q.eye)[0] / VIEW.w; }
     case "plain": { const x = 100 * project(spot(), run.samples[0].eye)[0] / VIEW.w; return q => 50 + (x - 50) * q.values["cam.zoom"]; }
     case "ring": return q => { const e = newest(run, q, "ring"); return e ? lerpf(e.size[0], e.size.at(-1), M.share(e.kernel, q.life - e.born, e.a, e.b)) : null; };
+    case "size": return q => { const e = newest(run, q, b); return e?.size?.length > 1 ? lerpf(e.size[0], e.size.at(-1), M.share(e.kernel, q.life - e.born, e.a, e.b)) : null; };
+    case "count": return q => run.thrown.reduce((n, e) => n + (e.thing === b && e.born <= q.life + 1e-6 && q.life < Math.min(e.gone, e.born + e.life) ? e.count ?? 1 : 0), 0);
     case "age": return q => { const e = newest(run, q, "dust"); return e ? q.life - e.born : null; };
     case "debris": return q => { const e = newest(run, q, "debris"); if (!e) return null; const t = q.life - e.born; return Math.max(0, 5 * t - e.a * t * t / 2); };
   }
   return c ? q => q.values[a + "." + b][axis[c]] : q => q.values[key];
 }
-const wanted = plots => [...new Set(["cam.zoom", ...plots.flatMap(p => p.k).map(k => k.replace(/^-?[\d.]+[*/]/, "")).filter(k => /^(actor|cam|world|target)\./.test(k)).map(k => k.split(".").slice(0, 2).join("."))])];
+const wanted = plots => [...new Set(["cam.zoom", "target.pos.x", "target.stretch", ...[...ALSO, ...plots].flatMap(p => p.k)].map(k => k.replace(/^-?[\d.]+[*/]/, "").replace(/[+-][\d.]+$/, "")).filter(k => /^(actor|cam|world|target)\./.test(k)).map(k => k.split(".").slice(0, 2).join(".")))];
 
 function moment(run, t) { // between two samples
   const S = run.samples, x = clamp(t * 120, 0, S.length - 1), i = Math.min(S.length - 2, Math.floor(x)), f = x - i, a = S[i], b = S[i + 1];
@@ -163,9 +168,11 @@ const plain = s => s.replace(/<[^>]+>|&[a-z]+;/g, "");
 const apart = (rows, S, X, Y, x0, x1, y) => { let d = 99; for (const r of rows) for (let i = 0; i < S.length; i += 2) { const x = X(S[i].t); if (x > x0 - 4 && x < x1 + 4 && r[i] !== null) d = Math.min(d, Math.abs(Y(r[i]) - y)); } return Math.min(d, 14); };
 const PAD = { l: 42, r: 14, t: 16, b: 6 };
 
-function chart(run, plot, last, rec, first) {
-  const get = plot.k.map(k => reader(k, run)), S = run.samples, W = Math.max(300, chart.wide), H = plot.k.length > 1 || last ? 128 : 116, bottom = last ? 24 : 6, h = H - PAD.t - bottom;
-  const rows = get.map(g => S.map(g)), flat = rows.flat().filter(x => x !== null), refs = (plot.lines ?? []).map(l => l.y);
+const LOW = () => innerHeight < 820; // little room: film, charts and sliders should still be seen together
+function chart(run, plot, last, rec, first, was) { // was: the scene as it was before something changed
+  const get = plot.k.map(k => reader(k, run)), S = run.samples, W = Math.max(300, chart.wide), H = (plot.k.length > 1 || last ? 128 : 116) - (LOW() ? 18 : 0), bottom = last ? 24 : 6, h = H - PAD.t - bottom;
+  const real = x => Number.isFinite(x) ? x : null, rows = get.map(g => S.map(q => real(g(q)))), old = was ? was.plot.k.map(k => was.run.samples.map(reader(k, was.run)).map(real)) : [], flat = [...rows, ...old].flat().filter(x => x !== null), refs = (plot.lines ?? []).map(l => l.y);
+  if (!flat.length) flat.push(0);
   let lo = Math.min(...flat, ...refs), hi = Math.max(...flat, ...refs);
   if (hi - lo < 1e-6) { lo -= 0.5; hi += 0.5; }
   const air = (hi - lo) * 0.07; lo -= air; hi += air;
@@ -175,7 +182,7 @@ function chart(run, plot, last, rec, first) {
   let s = `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(plot.t)} over time">`;
   const taken = [], keep = (x0, x1, y) => { taken.push([x0, x1, y]); }, free = (x0, x1, y) => taken.some(([a, b, z]) => x0 < b + 4 && x1 > a - 4 && Math.abs(y - z) < 13) ? -99 : 0; // no label on another
   const near = (x0, x1, y) => Math.min(apart(rows, S, X, Y, x0, x1, y), ...(plot.lines ?? []).map(l => Math.abs(Y(l.y) - y))); // how close a line comes to a label
-  const wide = text => plain(text).length * 6.1, best = list => list.reduce((a, b) => b.d > a.d + 3 ? b : a);
+  const wide = text => plain(text).length * 6.1, best = list => list.reduce((a, b) => b.d > a.d + 3 ? b : a, list[0] ?? { x: PAD.l + 6, y: PAD.t + 12, d: 0 });
   for (const x of run.spec.pressed ?? []) { const w = wide("pressed"), a = X(x) - 6 - w, y = PAD.t + h - 6; keep(a, a + w, y); tags += `<text x="${a}" y="${y}">pressed</text>`; }
   const own = [...new Set((run.spec.acts ?? []).filter(a => a[1] === "state").map(a => a[2]))].map(n => [n, q => q.on.includes(n)]);
   for (const [name, test] of [["air", q => q.up], ["wall", q => len(q.wall) > 0], ["freeze", q => q.pace === 0], ...own]) // states are bands
@@ -193,13 +200,14 @@ function chart(run, plot, last, rec, first) {
   for (const l of plot.lines ?? []) s += `<g class="ref"><path d="M${PAD.l} ${Y(l.y)}H${W - PAD.r}" stroke="var(--dim)" stroke-dasharray="5 4" stroke-width="1.2"/>${l.t ? (w => { const at = best([[W - PAD.r - w, -5], [W - PAD.r - w, 14], [PAD.l + 6, -5], [PAD.l + 6, 14], [(W - w) / 2, -5]].filter(([, o]) => Y(l.y) + o < PAD.t + h + 2 && Y(l.y) + o > PAD.t - 9).map(([x, o]) => ({ x, y: Y(l.y) + o, d: apart(rows, S, X, Y, x, x + w, Y(l.y) + o - 4) + free(x, x + w, Y(l.y) + o) }))); keep(at.x, at.x + w, at.y); return `<text x="${at.x}" y="${at.y}">${l.t.replace("τ", '<tspan class="var">τ</tspan>')}</text>`; })(wide(l.t)) : ""}</g>`;
   if (plot.even) { const a = S.findIndex((q, i) => i && rows[0][i] !== rows[0][0]), b = rows[0].findLastIndex((y, i) => i && Math.abs(y - rows[0][i - 1]) > 1e-5); if (a > 0) s += `<g class="ref"><path d="M${X(S[a - 1].t)} ${Y(rows[0][0])}L${X(S[b].t)} ${Y(rows[0][b])}" stroke="var(--dim)" stroke-dasharray="5 4" stroke-width="1.2"/>${beside(S, rows[0], a, b, X, Y)}</g>`; }
   const colours = ["var(--trace)", "var(--what)"];
+  for (const row of old) { let d = "", on = false; row.forEach((y, i) => { if (y === null) { on = false; return; } const x = X(was.run.samples[i].t).toFixed(1); if (on && plot.step && row[i - 1] !== y) d += `H${x}`; d += `${on ? "L" : "M"}${x} ${Y(y).toFixed(1)}`; on = true; }); s += `<path class="was" d="${d}" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round"/>`; }
   rows.map((r, i) => [r, i]).reverse().forEach(([r, i]) => { s += `<path d="${trace(r)}" fill="none" stroke="${colours[i]}" stroke-width="2" stroke-linejoin="round"/>`; });
   if (plot.births) for (const e of run.thrown) if (e.thing === plot.births) s += `<circle cx="${X(e.born)}" cy="${Y(e.at[0])}" r="4" fill="var(--ground)" stroke="var(--ink)" stroke-width="1.6"/>`;
   if (rec) plot.k.forEach((k, i) => (rec[k] ?? []).forEach((y, n) => { if (n % 4 === 0 && y !== null) s += `<circle cx="${X(n * TICK)}" cy="${Y(y)}" r="1.9" fill="var(--ink)"/>`; }));
   if (last) for (const t of ticksOf(0, run.seconds, 6)) s += `<text x="${X(t)}" y="${H - 5}" text-anchor="${t ? "middle" : "start"}">${Math.round(t * 1000)}${t ? "" : " ms"}</text>`;
   s += `<g class="now"><path stroke="var(--ink)" opacity=".75" d="M0 ${PAD.t}V${PAD.t + h}"/>${rows.map((_, i) => `<circle r="4" fill="${colours[i]}" stroke="var(--ground)" stroke-width="2"/>`).join("")}</g></svg>`;
   const box = el("figure", { className: "chart" }), names = plot.names ?? [];
-  box.innerHTML = `<figcaption><b>${plot.t}${plot.u ? ` <span style="color:var(--dim);font-weight:400">${plot.u}</span>` : ""}</b>${names.map((n, i) => `<span class="key" style="--c:${colours[i]}">${n}</span>`).join("")}${first && rec && plot.k.some(k => rec[k]) ? `<span class="key dot">recorded in Godot</span>` : ""}<output></output></figcaption>${s}`;
+  box.innerHTML = `<figcaption><b>${plot.t}${plot.u ? ` <span style="color:var(--dim);font-weight:400">${plot.u}</span>` : ""}</b>${names.map((n, i) => `<span class="key" style="--c:${colours[i]}">${n}</span>`).join("")}${was ? `<span class="key" style="--c:var(--line)">${was.name}</span>` : ""}${first && rec && plot.k.some(k => rec[k]) ? `<span class="key dot">recorded in Godot</span>` : ""}<output></output></figcaption>${s}`;
   const now = box.querySelector(".now"), out = box.querySelector("output"), dots = [...now.querySelectorAll("circle")];
   box.show = t => {
     const i = clamp(Math.round(t * 120), 0, S.length - 1), ys = rows.map(r => r[i]);
@@ -260,13 +268,41 @@ function numbers(marks) { // which numbers a slider can move, and what they are 
     else if (m.role === "only") name = { keep: "speed kept", after: "later by", every: "one every", outside: "zone", size: "size", spread: "spread" }[tail] ?? tail;
     else if (m.role === "when") name = lead === "score" ? ev : lead;
     else { const next = marks.slice(i + 1).find(n => n.role === "what" && n.kind === "word"), after = marks[marks.indexOf(next) + 1]; name = what === "go" ? (after?.text === "up" || next?.text === "to" ? "height" : "distance") : what === "time" ? "pace" : what; if (op === "*") name += " ×"; if (op === "+") name += " +"; if (marks[i + 1]?.text === "..") name += " from"; if (marks[i - 1]?.text === "..") name += " to"; }
-    max ??= u === "deg" ? Math.max(90, Math.abs(x) * 2) : u === "" ? Math.max(3, Math.abs(x) * 2) : Math.max(Math.abs(x) * 2.5, { u: 2, ms: 100, hz: 4 }[u] ?? 1);
+    max ??= u === "deg" ? Math.max(90, Math.abs(x) * 2) : u === "" ? Math.max(3, Math.abs(x) * 2) : Math.max(Math.abs(x) * (Math.abs(x) > 4 && u !== "ms" ? 2 : 2.5), { u: 2, ms: 100, hz: 4 }[u] ?? 1);
     let min = x < 0 ? -max : name === "power" ? 0.5 : name === "damping" ? 0.05 : u === "hz" ? 0.5 : u === "ms" ? 10 : u === "u/s2" ? 2 : name === "one every" ? 0.1 : 0;
     if (x < 0) max = 0;
+    if (/^(stretch|zoom|dist)$/.test(what) && x > 0 && !["curve", "only", "when"].includes(m.role)) min = 0.1; // nothing has no size, and no camera stands in what it films
+    if (u === "u/s2") min = Math.max(2, Math.round(x / 8));
     if (u === "ms") step = Math.abs(x) > 60 ? 10 : 2; if (u === "deg") step = 1; if (u === "u" && Math.abs(max) > 4 || u.startsWith("u/")) step = u === "u/s2" ? 1 : 0.1;
     out.push({ i, name, x, u, min, max, step, role: m.role });
   });
   return out;
+}
+
+// ─── what else changes when a number does ────────────────────────────────────────────────────────────────────────────
+const alike = (n, first) => n.length === first.length && n.every((x, i) => x.name === first[i].name);
+const worth = (rule, n) => { try { return new Function("n", "return " + rule)(n.map(x => x.x)); } catch { return NaN; } }; // the rules stand in pages/catalog.mjs
+/** Lines and curves that belong to a number of the sentence move with it. If the sentence has another shape they are left out. */
+function follow(plots, n, first) {
+  const same = alike(n, first), moved = same && n.some((x, i) => x.x !== first[i].x), put = text => text.replace(/\{([^}]+)\}/g, (_, rule) => String(Math.round(worth(rule, n) * 1e6) / 1e6));
+  return plots.map(p => ({ ...p, k: p.k.map(k => moved && p.from?.[k] ? put(p.from[k]) : k), lines: p.lines?.filter(l => same || !l.at).map(l => l.at ? { y: worth(l.at, n), t: l.say ? put(l.say) : l.t } : l) }));
+}
+const row = (run, k) => run.samples.map(reader(k, run)), span = r => { const f = r.filter(Number.isFinite); return f.length ? Math.max(...f) - Math.min(...f) : 0; };
+const still3 = (r, i, near) => { const end = r.at(-1); for (let j = i; j < r.length; j++) if (r[j] !== null && end !== null && !(Math.abs(r[j] - end) <= near)) return false; return true; };
+const rests = (run, k) => { const r = row(run, k); return still3(r, r.length - 8, span(r) * 0.012); };
+const differs = (a, b, keys) => keys.some(k => { const x = row(a, k), y = row(b, k); return x.some((v, i) => i < y.length && Math.abs((v ?? -99) - (y[i] ?? -99)) > 1e-4); });
+const leaves = run => run.samples.reduce((far, q) => { for (const o of [[-0.6, -0.6, 0], [0.6, 0.6, 0]]) { const p = project(add(q.pose.at, o), q.eye); far = Math.max(far, p ? Math.max(Math.abs(p[0] / VIEW.w * 2 - 1), Math.abs(p[1] / VIEW.h * 2 - 1)) : 9); } return far; }, 0);
+/** Plays a changed sentence. What came to rest before is given the time to do so again, and the camera steps back if the body would leave the picture. */
+function fitted(spec, book, first) {
+  const keys = wanted(spec.plots), short = spec.seconds; let run = M.run(spec, book, keys);
+  if (first.rest.some(k => !rests(run, k))) {
+    spec.seconds = short * 4; const long = M.run(spec, book, keys), rows = first.rest.map(k => [row(long, k), 0]).map(([r]) => [r, span(r) * 0.012]); let i = Math.round(short * 120);
+    if (rows.every(([r, d]) => still3(r, r.length - 8, d))) while (i < long.samples.length - 1 && !rows.every(([r, d]) => still3(r, i, d))) i += 6; else i = Math.round(short * 2.5 * 120);
+    spec.seconds = Math.min(short * 4, Math.ceil((i / 120 + 0.12) * 10) / 10); run = M.run(spec, book, keys);
+  }
+  const steers = book.marks.some(m => m.role === "what" && /^(zoom|dist|yaw|pitch|roll)$/.test(m.text)), room = 0.97;
+  if (!steers && leaves(run) > Math.max(room, first.out + 0.02)) for (let i = 0, away = spec.feel.away; i < 5 && leaves(run) > room; i++) { away *= clamp(leaves(run) / room * 1.03, 1.05, 2.5); spec.feel = { ...spec.feel, away }; run = M.run(spec, book, keys); }
+  return run;
 }
 
 // ─── a plate ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -277,9 +313,10 @@ class Plate {
     this.box = box; this.id = box.id; this.e = entries[this.id]; this.say = this.e.say; this.way = null; this.t = 0; this.near = false; this.held = calm; this.scrub = null;
     this.film = box.querySelector("video"); this.canvas = box.querySelector("canvas"); this.pre = box.querySelector(".editor pre"); this.area = box.querySelector("textarea"); this.fault = box.querySelector(".fault");
     this.slides = box.querySelector(".sliders"); this.charts = box.querySelector(".charts"); this.hud = box.querySelector(".hud"); this.bar = box.querySelector(".play input"); this.run = box.querySelector(".play .run"); this.modes = [...box.querySelectorAll("[data-mode]")]; this.mode = this.film ? "film" : "live";
-    this.book = new M.Book(words + (this.e.scene?.crowd ? "\nsignal strength" : ""));
+    this.book = this.reads();
     if (this.film) this.film.poster = THEME.of(this.film.dataset.poster);
   }
+  reads() { return new M.Book(words + (this.e.scene?.crowd ? "\nsignal strength" : "")); }
   repaint() { // the page has changed between dark and light
     if (this.film) { this.film.poster = THEME.of(this.film.dataset.poster); if (this.film.src) { this.film.src = THEME.of(this.film.dataset.src); this.film.load(); } }
     if (this.awake) this.draw();
@@ -318,10 +355,26 @@ class Plate {
     this.pre.innerHTML = colour(this.say, this.book);
     this.fault.textContent = good ? "" : `${this.book.errors[0].what}. The last good sentence keeps playing.`;
     if (!good) return;
-    this.result = M.run(spec, this.book, wanted(spec.plots)); this.seconds = spec.seconds; this.plots = spec.plots;
+    const first = this.before(), n = numbers(marks), own = this.say !== first.say;
+    spec.plots = follow(spec.plots, n, first.numbers); this.result = own ? fitted(spec, this.book, first) : first.run; this.seconds = this.result.seconds; this.plots = spec.plots;
+    const was = own ? first : this.way ? this.before({}) : null, same = was && was.plots.length === this.plots.length && was.plots.every((p, i) => p.t === this.plots[i].t && p.k.length === this.plots[i].k.length);
+    this.was = same ? { run: was.run, plots: was.plots, name: own && this.way ? "before" : "as filmed" } : null;
+    if (own && !this.plots.some(p => differs(this.result, first.run, p.k))) { // the charts do not show what was changed: one more that does
+      const seen = this.e.scene.target ? [{ k: ["target.pos.x"], t: "Place of the target", u: "u" }, { k: ["target.stretch"], t: "Length of the target", u: "u" }] : [], things = [...new Set(this.result.thrown.map(e => e.thing))], also = [...ALSO, ...seen, ...things.flatMap(t => [{ k: ["count." + t], t: `How many: ${t}`, u: "", step: 1 }, { k: ["size." + t], t: `Size: ${t}`, u: "u" }])].find(p => differs(this.result, first.run, p.k));
+      if (also) { this.plots = [also, ...this.plots]; if (this.was) this.was = { ...this.was, plots: [also, ...this.was.plots] }; }
+    }
+    this.law(n, first.numbers);
     if (this.changed) this.mode = "live"; else if (typed) this.mode = "film";
     this.sliders(marks); this.chart(); this.press();
     this.sync(); this.draw();
+  }
+  before(way = this.way ?? {}) { // the scene as it was filmed, or as this "what if" has it, before anybody touched it
+    const key = way.n ?? ""; this.kept ??= new Map();
+    if (!this.kept.has(key)) { const spec = M.stage(this.e, way), book = this.reads(); book.load(spec.say); const n = numbers(book.marks); spec.plots = follow(spec.plots, n, n); const run = M.run(spec, book, wanted(spec.plots)); this.kept.set(key, { say: spec.say, numbers: n, plots: spec.plots, run, rest: spec.plots.flatMap(p => p.k).filter(k => rests(run, k)), out: leaves(run) }); }
+    return this.kept.get(key);
+  }
+  law(n, first) { // the numbers in a formula are those of the sentence
+    const same = alike(n, first); for (const e of this.box.querySelectorAll("[data-live]")) { e.dataset.first ??= e.textContent; const x = same ? worth(e.dataset.live, n) : NaN; e.textContent = Number.isFinite(x) ? String(Math.round(x * 10 ** (e.dataset.to ?? 1)) / 10 ** (e.dataset.to ?? 1)) : e.dataset.first; }
   }
   press() {
     const n = this.way ? this.e.ways.indexOf(this.way) : -1, own = this.say !== M.stage(this.e, this.way ?? {}).say;
@@ -329,7 +382,8 @@ class Plate {
     const p = this.box.querySelector(".whatif p"); if (p) p.innerHTML = own ? "Your own version. It plays in the browser; the film shows the sentence as it was." : this.way ? this.way.t : p.dataset.rest;
   }
   sliders(marks) {
-    const list = numbers(marks).slice(0, 7), key = list.map(n => n.name + n.i).join();
+    const all = numbers(marks), idle = alike(all, this.before().numbers) ? this.e.idle?.[this.way?.n ?? ""] ?? [] : []; // numbers that change nothing in this scene get no slider
+    const list = all.filter((_, i) => !idle.includes(i)).slice(0, 10), key = [this.way ? this.e.ways.indexOf(this.way) : -1, ...list.map(n => n.name + n.i)].join();
     if (key !== this.key) { // new ones only when the sentence has another shape: a slider must not vanish under the finger
       this.key = key; this.slides.replaceChildren(...list.map(n => {
         const input = el("input", { type: "range", min: n.min, max: n.max, step: n.step, value: n.x }), out = el("output"), row = el("label", {}, el("span", { innerHTML: n.name }), input, out);
@@ -343,7 +397,7 @@ class Plate {
   chart() {
     chart.wide = this.charts.clientWidth || 700;
     const rec = this.changed ? null : this.e.rec;
-    this.shown = this.plots.map((p, i) => chart(this.result, p, i === this.plots.length - 1, rec, !i));
+    this.shown = this.plots.map((p, i) => chart(this.result, p, i === this.plots.length - 1, rec, !i, this.was && { run: this.was.run, plot: this.was.plots[i], name: this.was.name }));
     this.charts.replaceChildren(...this.shown);
     for (const c of this.shown) { const svg = c.querySelector("svg"); svg.onpointermove = e => { this.scrub = c.time(e.clientX); this.t = this.scrub; this.sync(); }; svg.onpointerleave = () => { this.scrub = null; this.sync(); }; svg.onpointerdown = e => { this.held = true; this.scrub = c.time(e.clientX); this.t = this.scrub; this.sync(); }; }
     const table = this.box.querySelector(".numbers"); if (table?.open) this.table(table);
@@ -453,5 +507,5 @@ const spy = () => { let at = ""; for (const s of document.querySelectorAll(".ent
 const here = document.querySelector(".rail > .here"); if (here) here.parentNode.scrollLeft = here.offsetLeft - 18; // on a phone the sections stand in one row
 let waiting = false; addEventListener("scroll", () => { if (!waiting) { waiting = true; setTimeout(() => { waiting = false; spy(); }, 90); } }, { passive: true }); spy();
 document.addEventListener("theme", () => { for (const p of plates) p.repaint(); });
-window.PLATES = plates;
+window.PLATES = plates; plates.reader = reader; plates.colours = () => ({ INK, TEXT, DIM, WHEN, WHAT, CURVE, ONLY, GROUND, LINE, GREY, HOT });
 })();

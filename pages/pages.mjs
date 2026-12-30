@@ -24,6 +24,7 @@ function tex(src) {
     const t = T[i++];
     if (t === "\\frac") { const a = group(), b = group(); return `<mfrac>${a}${b}</mfrac>`; }
     if (t === "\\sqrt") return `<msqrt>${group()}</msqrt>`;
+    if (t === "\\live") { const rule = raw().replace(/ /g, ""), first = raw(); return `<mn data-live="${esc(rule)}"${rule.startsWith("100*") ? ' data-to="2"' : ""}>${first}</mn>`; } // follows the sliders
     if (t === "\\text") { const first = i === 1, s = esc(raw().replace(/ ,/g, ",").replace(/ (?=\d\b)/g, "")); return `<mtext>${first ? "" : "&#160;"}${s}${T[i] === "(" || i === T.length ? "" : "&#160;"}</mtext>`; }
     if (t === "\\ddot" || t === "\\dot") return `<mover>${group()}<mo>${t === "\\dot" ? "˙" : "¨"}</mo></mover>`;
     if (t === "{") { i--; return group(); }
@@ -77,7 +78,7 @@ function recorded(e) {
 }
 
 // ─── the frame of every page ─────────────────────────────────────────────────────────────────────────────────────────
-const page = ({ title, about, here: at, body, scripts = "", speed }) => `<!doctype html>
+const page = ({ title, about, here: at, file, body, scripts = "", speed }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -103,6 +104,7 @@ ${body}
 <nav aria-label="More"><a href="algorithms.html">Sixty algorithms</a><a href="contact.html">119 ready-made pieces</a><a href="index.html#start">Get started</a><a href="licences.html">Licences and attribution</a></nav>
 <nav aria-label="Elsewhere"><a href="${SOURCE}" rel="noopener">styk-tv/godot-gogomotion</a><a href="${AUTHOR}" rel="noopener me">styk.tv</a><a href="${LINKEDIN}" rel="noopener me">Peter Styk on LinkedIn</a><a href="${DISCORD}" rel="noopener">Discord</a></nav></div>
 <p>Texts, films, pictures and charts <a href="${CC}" rel="license noopener">CC BY 4.0</a>, credited to <a href="${AUTHOR}" rel="noopener">Peter Styk</a> with links to ${SITE.slice(8)} and <a href="${SOURCE}" rel="noopener">the project</a> · library and all other code <a href="licences.html#code">MIT</a> · <a href="licences.html#use">how to credit it</a></p>
+<p>Something on this page is wrong or does not work? <a href="${SOURCE}/issues/new?title=${encodeURIComponent(`${file}: `)}&amp;body=${encodeURIComponent("What is wrong:\n\nWhere on the page (for example M4, the chart):\n\nBrowser and device:\n")}" rel="noopener">Tell us on GitHub</a> · <a href="${SOURCE}/issues" rel="noopener">all issues</a></p>
 <p>© 2026 <a href="${AUTHOR}" rel="noopener">Peter Styk</a> · <a href="${LINKEDIN}" rel="noopener">LinkedIn</a> · <a href="${SOURCE}" rel="noopener">GitHub</a> · <a href="${DISCORD}" rel="noopener">Discord</a></p>
 </div></footer>
 ${scripts}
@@ -127,15 +129,16 @@ function entry(e) {
   const plate = e.panel ? "" : `<div class="plate${e.scene.crowd || e.scene.style ? " full" : ""}"><div class="film"><video data-src="plates/${e.id}.mp4" data-poster="plates/${e.id}.jpg" muted loop playsinline preload="none" aria-label="Film: ${esc(e.title)}"></video></div><canvas aria-hidden="true"></canvas><span class="hud"></span></div>
 <div class="play"><button class="run" aria-label="Pause"></button><input type="range" min="0" max="1000" value="0" aria-label="Time">${e.scene.shader ? "" : `<div class="switch" role="group" aria-label="Which picture"><button data-mode="film">Godot’s film</button><button data-mode="live">Live here</button></div>`}</div>`;
   const side = [];
-  if (e.say) side.push(`<h4>The sentence</h4><div class="editor"><pre aria-hidden="${e.scene.shader ? "false" : "true"}">${coloured(e.say)}</pre>${e.scene.shader ? "" : `<textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The sentence, can be changed">${esc(e.say)}</textarea>`}</div>${e.scene.shader ? "" : `<p class="fault" role="status"></p><div class="sliders"></div>`}`);
+  side.push(`<div class="said">${e.say ? "<h4>The sentence</h4>" : ""}<span class="syntax">${esc(e.name)}</span></div>`);
+  if (e.say) side.push(`<div class="editor"><pre aria-hidden="${e.scene.shader ? "false" : "true"}">${coloured(e.say)}</pre>${e.scene.shader ? "" : `<textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The sentence, can be changed">${esc(e.say)}</textarea>`}</div>${e.scene.shader ? "" : `<p class="fault" role="status"></p><div class="sliders"></div>`}`);
   if (e.ways?.length) side.push(`<div class="whatif"><h4>What if …</h4><div class="row"><button data-way="-1" aria-pressed="true">As filmed</button>${e.ways.map((w, i) => `<button data-way="${i}" aria-pressed="false">${w.n}</button>`).join("")}</div><p data-rest="Choose one, move a slider, or write something else.">Choose one, move a slider, or write something else.</p></div>`);
   side.push(`<div class="law"><h4>The law</h4>${e.law.map(tex).join("")}<p>${e.where}</p></div>`);
   const extra = e.panel === "tick" ? `<div class="row" style="display:flex;gap:6px;margin-bottom:12px"><button data-hz="60" aria-pressed="true">60 ticks a second</button><button data-hz="30" aria-pressed="false">30 ticks a second</button></div><div data-panel="tick"></div>` : e.panel ? `<div data-panel="${e.panel}"></div>` : "";
   return `<article class="entry" id="${e.id}"${e.panel ? "" : " data-plate"}>
-<header><h3><a href="#${e.id}"><span class="no">${e.id}</span>${e.title}</a></h3><span class="syntax">${esc(e.name)}</span></header>
+<div class="bench"><div class="main"><h3><a href="#${e.id}"><span class="no">${e.id}</span>${e.title}</a></h3>
 <p class="line">${e.line}</p>
 <p class="kind"><svg viewBox="0 0 13 13" aria-hidden="true">${icon}</svg><span><b>${kind}</b> · ${e.err}</span></p>
-<div class="bench"><div>${plate}${extra}<div class="charts"></div></div><div class="side">${side.join("\n")}</div></div>
+${plate}${extra}<div class="charts"></div></div><div class="side">${side.join("\n")}</div></div>
 <div class="facts3"><div class="how"><h4>How it works</h4>${e.how}${e.note ? `<p>${e.note}</p>` : ""}</div>
 <div><h4>${e.uses.length ? "Godot does this part" : "Godot’s part"}</h4><ul class="gd">${e.uses.map(u => gd(u)).join("") || "<li>None: plain arithmetic in GDScript.</li>"}</ul>${e.same ? `<h4 style="margin-top:14px">The same numbers from Godot</h4><ul class="gd">${e.same.map(u => gd(u)).join("")}</ul>` : ""}${e.notused ? `<h4 style="margin-top:14px">Left out on purpose</h4><ul class="gd">${e.notused.map(u => gd(u, true)).join("")}</ul>` : ""}</div>
 <div>${meets.length ? `<h4>When it meets something</h4><dl class="meets">${meets.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>` : ""}${steps ? `<h4>Does the frame rate matter?</h4>${steps}` : ""}${e.cost ? `<h4>What it costs</h4><p class="small">${e.cost} µs for one value, on an Apple M2 Max.</p>` : ""}${c ? `<h4>Is the browser’s version true?</h4><p class="small">${c.n > 1 ? `This scene and its ${c.n - 1} “what if${c.n > 2 ? "s" : ""}”` : "This scene"} differ from the recording in Godot by at most ${c.off < 0.0001 ? "0.0001" : (Math.ceil(c.off * 1e4) / 1e4)}, in every tick.</p>` : ""}</div></div>
@@ -179,15 +182,28 @@ const PAGES = [...FAMILIES.map(f => [section(f.id), f.title]), [SCALE, "At scale
 const onward = i => `<nav class="onward" aria-label="Next section">${[[PAGES[i - 1] ?? ["algorithms.html", "All sixty"], "Before"], [PAGES[i + 1] ?? ["algorithms.html", "All sixty"], "Next"]].map(([[u, n], w]) => `<a href="${u}"><span>${w}</span>${n}</a>`).join("")}</nav>`;
 const near = (html, own) => html.replace(/href="#([A-Z]\d+)"/g, (all, id) => section(id) === own ? all : `href="${place(id)}"`); // the texts name algorithms of every section
 const scripts = (data, js) => `<script src="motion.js"></script>\n<script${js ? ` src="${js}">` : `>${data}`}</script>\n<script src="plate.js"></script>`;
-const slim = e => ({ say: e.say, scene: e.scene, plots: e.plots, ways: e.ways, data: e.data, rec: recorded(e) });
+// numbers of a sentence that change nothing in this scene: the plate shows no slider for them
+const plateSource = read(docs + "plate.js"), part = (a, b) => plateSource.slice(plateSource.indexOf(a), plateSource.indexOf(b));
+const numbers = new Function(part("const ARG = {", "function colour(") + part("function numbers(", "// ─── what else changes") + "return numbers")();
+function idle(e) {
+  if (!e.scene || e.scene.shader) return undefined;
+  const out = {}, play = (spec, say) => { const book = new Motion.Book(words); if (!book.load(say)) return ""; const r = Motion.run({ ...spec, say }, book, ["actor.stretch", "actor.lean", "actor.spin", "world.time"]); return JSON.stringify([r.samples.map(({ signals, ...q }) => q), r.thrown, r.events]); };
+  for (const way of [{}, ...(e.ways ?? [])]) {
+    const spec = Motion.stage(e, way), book = new Motion.Book(words); book.load(spec.say); const as = play(spec, spec.say);
+    const none = numbers(book.marks).flatMap((n, i) => { const m = book.marks[n.i]; return [0.1, 0.5, 0.9].every(f => play(spec, spec.say.slice(0, m.from) + +(n.min + (n.max - n.min) * f).toFixed(2) + m.unit + spec.say.slice(m.to)) === as) ? [i] : []; });
+    if (none.length) out[way.n ?? ""] = none;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+const slim = e => ({ idle: idle(e), say: e.say, scene: e.scene, plots: e.plots, ways: e.ways, data: e.data, rec: recorded(e) });
 for (const old of fs.readdirSync(docs)) if (/^(catalog.*\.js|algorithms-.*\.html)$/.test(old)) fs.rmSync(docs + old);
 FAMILIES.forEach((f, i) => {
   const file = section(f.id), js = file.replace("algorithms", "catalog").replace(".html", ".js");
   fs.writeFileSync(docs + js, `// Written by pages/pages.mjs from pages/catalog.mjs.\nconst CATALOG = ${JSON.stringify({ words, entries: Object.fromEntries(of(f).map(e => [e.id, slim(e)])) })};\n`);
-  fs.writeFileSync(docs + file, page({ title: `${f.title} · ${NAME}`, about: `${plain(f.line)} ${of(f).map(e => plain(e.title)).join(", ")}: film, chart, law and a sentence to change.`, here: "algorithms.html", speed: 1, scripts: scripts("", js),
+  fs.writeFileSync(docs + file, page({ file: file, title: `${f.title} · ${NAME}`, about: `${plain(f.line)} ${of(f).map(e => plain(e.title)).join(", ")}: film, chart, law and a sentence to change.`, here: "algorithms.html", speed: 1, scripts: scripts("", js),
     body: near(`<div class="page catalog">${rail(f)}\n<div><section class="family">${head(f.title, f.line)}<div class="words">${f.text}<p class="small"><a href="algorithms.html#read">How to read a plate</a></p></div>${of(f).length > 1 ? `<ol class="jump">${of(f).map(e => `<li><a href="#${e.id}"><span>${e.id}</span>${esc(plain(e.title))}</a></li>`).join("")}</ol>` : ""}${EXTRA[f.id] ?? ""}\n${of(f).map(entry).join("\n")}</section>\n${onward(i)}</div></div>`, file) }));
 });
-fs.writeFileSync(docs + SCALE, page({ title: `At scale · ${NAME}`, about: "What one hero, a thousand bodies and a hundred thousand cost, measured in three ways.", here: "algorithms.html", scripts: scripts('const CATALOG = { words: "", entries: {} };'), body: `<div class="page catalog">${rail("scale")}\n<div>${atScale}\n${onward(FAMILIES.length)}</div></div>` }));
+fs.writeFileSync(docs + SCALE, page({ file: SCALE, title: `At scale · ${NAME}`, about: "What one hero, a thousand bodies and a hundred thousand cost, measured in three ways.", here: "algorithms.html", scripts: scripts('const CATALOG = { words: "", entries: {} };'), body: `<div class="page catalog">${rail("scale")}\n<div>${atScale}\n${onward(FAMILIES.length)}</div></div>` }));
 const overview = `<script>{ const go = () => { const id = location.hash.slice(1), at = ${JSON.stringify(SECTION)}[id.replace(/^f/, "")[0]]; if (id === "scale") location.replace("${SCALE}"); else if (at && /^(f[A-Z]|[A-Z]\\d+)$/.test(id)) location.replace("algorithms-" + at + ".html" + (id[0] === "f" ? "" : "#" + id)); }; go(); addEventListener("hashchange", go); } // all sixty were once on this page</script>
 <div class="page catalog">${rail()}
 <div><header class="intro"><h1>Sixty algorithms</h1><p class="lead">Everything that moves in ${NAME} is worked out from time, by one of these. Here they are with films from Godot, charts of the same moment, the law behind each, and sentences that you can change right here.</p>
@@ -197,7 +213,7 @@ const overview = `<script>{ const go = () => { const id = location.hash.slice(1)
 <div class="sheet"><h3><a href="${SCALE}">At scale</a></h3><p>One hero or a hundred thousand pieces of rubble: what it costs, in a chart and a table.</p></div></div>
 <div class="panel" id="read"><h4>How to read a plate</h4><p>One cube edge is 1 u. The outlines are exposures, twelve a second: where they stand close together, the body is slow. <span class="w-what">Blue</span> is its speed, grey its gravity, <span class="w-only">green</span> the normal of a wall and the states <em>air</em>, <em>wall</em> and <em>freeze</em>, <span class="w-when">pink</span> what happens. The dots in a chart were recorded in Godot. Point at a chart to hold the film at that moment.</p>
 <p>Four kinds: ${Object.values(KIND).map(([n, t, i]) => `<span class="kind" style="display:inline-flex;margin:0 18px 0 0"><svg viewBox="0 0 13 13" aria-hidden="true">${i}</svg><span><b>${n}</b>, ${t}</span></span>`).join("")}</p></div></div></div>`;
-fs.writeFileSync(docs + "algorithms.html", page({ title: `Sixty algorithms · ${NAME}`, about: "Every algorithm behind godot-gogomotion: film, chart, law, Godot features and a sentence to change, for each of the sixty.", here: "algorithms.html", body: overview, scripts: `<script src="films.js"></script>` }));
+fs.writeFileSync(docs + "algorithms.html", page({ file: "algorithms.html", title: `Sixty algorithms · ${NAME}`, about: "Every algorithm behind godot-gogomotion: film, chart, law, Godot features and a sentence to change, for each of the sixty.", here: "algorithms.html", body: overview, scripts: `<script src="films.js"></script>` }));
 
 // ─── the first page ──────────────────────────────────────────────────────────────────────────────────────────────────
 const HELLO = "hello.jump: on jump actor go 1.5u along up fall(34u/s2), actor.stretch * 0.8 decay(80ms); on land actor.stretch * 1.4 kick(4hz, 0.3), actor.lean + 9deg kick(3hz, 0.25)";
@@ -229,11 +245,11 @@ ${FAMILIES.map(f => `<div class="sheet"><h3><a href="${section(f.id)}">${f.title
 <div class="bench" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div class="side"><h4>hero.feel</h4><div class="editor"><pre>${coloured(HERO)}</pre></div><p class="small" style="margin-top:12px">Switch on Project Settings → Physics → Common → Physics Interpolation. The collision shape should begin 0.3 u above the feet: floors and steps are felt with rays.</p></div><div class="side"><h4>hero.gd</h4><div class="editor"><pre style="overflow-wrap:normal;white-space:pre;overflow-x:auto">${esc(START).replace(/(#.*)$/gm, '<span class="w-note">$1</span>')}</pre></div></div></div></div></section>
 <section class="band" id="pieces"><div class="page"><h2>119 ready-made pieces</h2><p class="lead">You need not start from nothing. <code>use jump.body, camera.look_ahead</code> takes these into your own file.</p>
 ${pieces.map(s => `<div class="sheet"><h3><a href="${s.id}.html">${esc(s.name)}</a></h3><p>${esc(s.line)}</p><ul class="prints old">${s.pieces.map(p => print({ ...p, s: s.id })).join("")}</ul></div>`).join("\n")}</div></section>`;
-fs.writeFileSync(docs + "index.html", page({ title: `${NAME}: movement, impact and camera feel for Godot 4`, about: "Movement, impact and camera feel for Godot 4. Written as sentences in text files, calculated from time, without a single keyframe.", here: "index.html", body: first, scripts: `<script src="motion.js"></script>\n<script>const WORDS = ${JSON.stringify(words)};</script>\n<script src="field.js"></script>\n<script src="hello.js"></script>\n<script src="films.js"></script>` }));
+fs.writeFileSync(docs + "index.html", page({ file: "index.html", title: `${NAME}: movement, impact and camera feel for Godot 4`, about: "Movement, impact and camera feel for Godot 4. Written as sentences in text files, calculated from time, without a single keyframe.", here: "index.html", body: first, scripts: `<script src="motion.js"></script>\n<script>const WORDS = ${JSON.stringify(words)};</script>\n<script src="field.js"></script>\n<script src="hello.js"></script>\n<script src="films.js"></script>` }));
 
 // ─── what may be done with it ────────────────────────────────────────────────────────────────────────────────────────
 const link = (u, n) => `<a href="${u}">${n}</a>`, credit = `From ${link(SITE, NAME)} by ${link(AUTHOR, "Peter Styk")}, ${link(CC, "CC BY 4.0")}. Project: ${link(SOURCE, "styk-tv/" + NAME)}.`;
-fs.writeFileSync(docs + "licences.html", page({ title: `Licences and attribution · ${NAME}`, about: `On what terms you may use the library and the content of this site, and how to credit ${NAME}.`, here: "licences.html", body: `<div class="page terms"><header class="intro"><h1>Licences and attribution</h1><p class="lead">The library is yours to build games with, under the MIT License. What this site says and shows is yours to use under CC BY 4.0, with credit to Peter Styk and links to the site and the project.</p></header>
+fs.writeFileSync(docs + "licences.html", page({ file: "licences.html", title: `Licences and attribution · ${NAME}`, about: `On what terms you may use the library and the content of this site, and how to credit ${NAME}.`, here: "licences.html", body: `<div class="page terms"><header class="intro"><h1>Licences and attribution</h1><p class="lead">The library is yours to build games with, under the MIT License. What this site says and shows is yours to use under CC BY 4.0, with credit to Peter Styk and links to the site and the project.</p></header>
 <section id="use"><h2>Use and attribution</h2><p>You may copy, share and change what you find here, for any purpose, also a commercial one, as long as you give credit: name the author, link this site or the page you used, link the project and the licence, and say whether you changed anything.</p>
 <div class="scroll"><table><tr><th>What</th><th>Licence</th><th>Credit</th></tr>
 <tr><td><b>The content of this site</b>: its texts, films, pictures, charts and measured numbers</td><td>${link(CC, "CC BY 4.0")}<br>${link("CC-BY-4.0.txt", "full text")}</td><td>Peter Styk, ${link(AUTHOR, "styk.tv")}<br>${link(SITE, SITE.slice(8))}<br>${link(SOURCE, "styk-tv/" + NAME)}</td></tr>
@@ -247,7 +263,7 @@ fs.writeFileSync(docs + "licences.html", page({ title: `Licences and attribution
 
 // ─── the ready-made pieces ───────────────────────────────────────────────────────────────────────────────────────────
 const together = text => text.split("\n\n").map(b => { const [id, ...rest] = b.split("\n"), whole = `${id}: ${rest.join("\n")}`; return coloured(whole).replace(/^(<span class="w-id">.*?)<span class="w-sign">:<\/span> /, "$1\n"); }).join("\n\n");
-for (const s of pieces) fs.writeFileSync(docs + s.id + ".html", page({ title: `${s.name} · ${NAME}`, about: `${s.line}: ${s.pieces.length} ready-made pieces for Godot 4, each with its film and its sentence.`, here: "contact.html", speed: 1, scripts: '<script src="feel.js"></script>',
+for (const s of pieces) fs.writeFileSync(docs + s.id + ".html", page({ file: s.id + ".html", title: `${s.name} · ${NAME}`, about: `${s.line}: ${s.pieces.length} ready-made pieces for Godot 4, each with its film and its sentence.`, here: "contact.html", speed: 1, scripts: '<script src="feel.js"></script>',
   body: `<div class="page"><header class="intro" style="padding-bottom:0"><h1>${esc(s.name)}</h1><p class="lead" style="margin:0">${esc(s.line)}</p></header>
 <ul class="sections" aria-label="Sections">${pieces.map(o => `<li><a href="${o.id}.html"${o === s ? " aria-current=page" : ""}>${esc(o.name)}</a></li>`).join("")}</ul>
 <div class="cards">
