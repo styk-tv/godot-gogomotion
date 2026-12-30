@@ -56,4 +56,4 @@ There are no keyframes and no tweens. Every effect is calculated from elapsed ti
 
 ## AI usage disclosure
 
-> This addon contains no AI and uses none when it runs. It was made with the assistance of AI (code, tests, documentation, website), directed by Peter Styk. Pictures and films are rendered by the library itself.
+> AI was used to assist with development.
