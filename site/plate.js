@@ -67,7 +67,7 @@ const shade = (n, flash = 0) => { const l = 0.26 + 1.05 * Math.max(0, dot(n, SUN
 const chance = seed => { let s = seed * 7919 + 13; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
 class Pen {
-  constructor(ctx, eye) { this.c = ctx; this.eye = eye; }
+  constructor(ctx, eye) { this.c = ctx; this.eye = eye; this.taken = []; }
   at(p) { return project(p, this.eye); }
   path(points, close) { let on = false; this.c.beginPath(); for (const p of points) { const q = this.at(p); if (!q) { on = false; continue; } on ? this.c.lineTo(q[0], q[1]) : this.c.moveTo(q[0], q[1]); on = true; } if (close) this.c.closePath(); }
   line(points, colour, wide = 1.5, alpha = 1, close = false) { const c = this.c; c.globalAlpha = alpha; c.strokeStyle = colour; c.lineWidth = wide; this.path(points, close); c.stroke(); c.globalAlpha = 1; }
@@ -92,10 +92,15 @@ class Pen {
     const u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d], c = this.c; c.strokeStyle = c.fillStyle = colour; c.lineWidth = 2.2;
     c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0] - u[0] * 8, b[1] - u[1] * 8); c.stroke();
     c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(b[0] - u[0] * 11 - u[1] * 5, b[1] - u[1] * 11 + u[0] * 5); c.lineTo(b[0] - u[0] * 11 + u[1] * 5, b[1] - u[1] * 11 - u[0] * 5); c.fill();
-    if (beside) this.say(b[0] + (beside === "far" ? -11 : 11), b[1] + 4, name, INK, beside === "far" ? "right" : "left");
-    else this.say(b[0] + u[0] * 12, b[1] + u[1] * 14 + (Math.abs(u[0]) > 0.5 ? 5 : u[1] > 0 ? 12 : 0), name, INK, Math.abs(u[0]) > 0.5 ? (u[0] > 0 ? "left" : "right") : "center");
+    if (beside) this.say(b[0] + (beside === "far" ? -11 : 11), b[1] + 4, name, INK, beside === "far" ? "right" : "left", 15, true);
+    else this.say(b[0] + u[0] * 12, b[1] + u[1] * 14 + (Math.abs(u[0]) > 0.5 ? 5 : u[1] > 0 ? 12 : 0), name, INK, Math.abs(u[0]) > 0.5 ? (u[0] > 0 ? "left" : "right") : "center", 15, true);
   }
-  say(x, y, text, colour = TEXT, align = "left", size = 15) { const c = this.c; c.font = `500 ${size * this.big}px Archivo, sans-serif`; c.textAlign = align; c.lineWidth = 4; c.strokeStyle = GROUND; y = clamp(y, 17, VIEW.h - 10); c.strokeText(text, x, y); c.fillStyle = colour; c.fillText(text, x, y); }
+  say(x, y, text, colour = TEXT, align = "left", size = 15, free = false) { // free: takes another line where a text stands already
+    const c = this.c; c.font = `500 ${size * this.big}px Archivo, sans-serif`; c.textAlign = align; c.lineWidth = 4; c.strokeStyle = GROUND;
+    const w = c.measureText(text).width, l = align === "right" ? x - w : align === "center" ? x - w / 2 : x, high = size * this.big, at = n => clamp(y + n * high * 1.3, 17, VIEW.h - 10);
+    const hit = n => this.taken.some(o => o.l < l + w + 4 && o.l + o.w > l - 4 && Math.abs(o.y - at(n)) < high); y = at(free ? [0, -1, 1, -2, 2].find(n => !hit(n)) ?? 0 : 0);
+    this.taken.push({ l, w, y }); c.strokeText(text, x, y); c.fillStyle = colour; c.fillText(text, x, y);
+  }
 }
 
 function drawWorld(pen, run, q) {
@@ -147,12 +152,22 @@ function drawMarks(pen, run, q, all) {
     if (all) { pen.c.setLineDash([2, 6]); pen.line([q.pose.at, ...next], CURVE, 1.6, 0.6); pen.c.setLineDash([]); }
     if (!follows || all) for (let i = 0; i < S.length; i += 10) if (all ? Math.abs(S[i].t - q.t) > 0.02 : S[i].t < q.t - 0.02) pen.cube(S[i].pose, { stroke: TEXT, alpha: all ? 0.55 : clamp(0.62 - (q.t - S[i].t) * 0.5, 0.13, 0.6) });
   }
+  // what happens is named where it happened; names of the same moment stand below each other, a touch behind its wall
+  const names = [], c = pen.c; c.font = `500 ${17 * pen.big}px Archivo, sans-serif`;
+  for (const e of run.events) if (names.length < 12 && Math.abs(q.t - e.t) < 0.8 && e.event !== "swing") {
+    const n = e.event === "touch" ? run.samples.find(s => s.t >= e.t - 1e-6 && s.t < e.t + 0.1 && len(s.wall))?.wall ?? [0, 0, 0] : [0, 0, 0], body = pen.at(add(e.at, [0, 0.5, 0])), wall = len(n) && body ? pen.at(add(e.at, add([0, 0.5, 0], mul(n, -1.15)))) : null, foot = pen.at(add(e.at, [0, -0.32, 0.8])), p = wall ?? foot; if (!p) continue;
+    const under = !wall && q.gravity > 0 && Math.abs(q.pos[0] - e.at[0]) < 1.2, flat = wall && Math.abs(wall[0] - body[0]) > Math.abs(wall[1] - body[1]), text = e.event + (e.detail && e.detail !== e.event ? `(${e.detail})` : ""), w = c.measureText(text).width, align = under ? "right" : flat ? wall[0] > body[0] ? "left" : "right" : "center";
+    let x = p[0] - (under ? 0.72 * p[3] : 0), l = align === "right" ? x - w : align === "left" ? x : x - w / 2; const in_ = clamp(l, 6, VIEW.w - w - 6) - l; x += in_; l += in_;
+    const step = 22 * pen.big; let y = p[1] + (wall ? 5 : 22), way = y + 2 * step > VIEW.h ? -1 : 1; y = Math.min(VIEW.h - 12, y);
+    for (let i = 0; i < 6 && names.some(o => Math.abs(o.y - y) < step - 1 && Math.abs(o.t - e.t) < 0.4 && o.l < l + w + 8 && o.l + o.w > l - 8); i++) y += way * step;
+    names.push({ t: e.t, l, w, y }); if (q.t < e.t || q.t >= e.t + 0.4) continue;
+    c.globalAlpha = clamp((e.t + 0.4 - q.t) * 6, 0, 1); pen.say(x, y, text, WHEN, align, 17); c.globalAlpha = 1; c.font = `500 ${17 * pen.big}px Archivo, sans-serif`;
+  }
   const mid = q.pose.at;
-  const v = len(q.vel); // the arrows begin where the body ends
-  if (q.gravity > 0) pen.arrow(add(mid, [0, -0.6, 0]), [0, -clamp(q.gravity * 0.016, 0.4, 1.5), 0], DIM, short(q.gravity) + " u/s²", true);
-  if (v > 0.4) pen.arrow(add(mid, mul(q.vel, 0.6 / v)), mul(q.vel, Math.min(0.07, 2.2 / v)), WHAT, short(v) + " u/s", q.gravity > 0 && q.vel[1] < -0.9 * v ? "far" : false);
+  const v = len(q.vel), from = pen.at(mid), to = pen.at(add(mid, mul(q.vel, 0.02))), ahead = from && to && to[0] - from[0] > 0.5; // the arrows begin where the body ends; gravity is written behind the body, the speed before it
+  if (q.gravity > 0) pen.arrow(add(mid, [0, -0.6, 0]), [0, -clamp(q.gravity * 0.016, 0.4, 1.5), 0], DIM, short(q.gravity) + " u/s²", ahead ? "far" : true);
+  if (v > 0.4) pen.arrow(add(mid, mul(q.vel, 0.6 / v)), mul(q.vel, Math.min(0.07, 2.2 / v)), WHAT, short(v) + " u/s", q.gravity > 0 && q.vel[1] < -0.6 * v ? (ahead ? true : "far") : false);
   if (len(q.wall)) pen.arrow(add(mid, mul(q.wall, 0.6)), mul(q.wall, 0.8), ONLY, "normal");
-  for (const e of run.events) if (q.t >= e.t && q.t < e.t + 0.4 && !["swing"].includes(e.event)) { const p = pen.at(add(e.at, [0, -0.32, 0.8])); if (p) { const under = q.gravity > 0 && Math.abs(q.pos[0] - e.at[0]) < 1.2; pen.c.globalAlpha = clamp((e.t + 0.4 - q.t) * 6, 0, 1); pen.say(p[0] - (under ? 0.72 * p[3] : 0), Math.min(VIEW.h - 12, p[1] + (under ? 0 : 22)), e.event + (e.detail && e.detail !== e.event ? `(${e.detail})` : ""), WHEN, under ? "right" : "center", 17); pen.c.globalAlpha = 1; } }
 }
 
 // ─── charts ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -269,7 +284,7 @@ function numbers(marks) { // which numbers a slider can move, and what they are 
     else if (m.role === "when") name = lead === "score" ? ev : lead;
     else { const next = marks.slice(i + 1).find(n => n.role === "what" && n.kind === "word"), after = marks[marks.indexOf(next) + 1]; name = what === "go" ? (after?.text === "up" || next?.text === "to" ? "height" : "distance") : what === "time" ? "pace" : what; if (op === "*") name += " ×"; if (op === "+") name += " +"; if (marks[i + 1]?.text === "..") name += " from"; if (marks[i - 1]?.text === "..") name += " to"; }
     max ??= u === "deg" ? Math.max(90, Math.abs(x) * 2) : u === "" ? Math.max(3, Math.abs(x) * 2) : Math.max(Math.abs(x) * (Math.abs(x) > 4 && u !== "ms" ? 2 : 2.5), { u: 2, ms: 100, hz: 4 }[u] ?? 1);
-    let min = x < 0 ? -max : name === "power" ? 0.5 : name === "damping" ? 0.05 : u === "hz" ? 0.5 : u === "ms" ? 10 : u === "u/s2" ? 2 : name === "one every" ? 0.1 : 0;
+    let min = x < 0 ? -max : name === "power" ? 0.5 : name === "damping" ? 0.05 : u === "hz" ? 0.5 : u === "ms" ? 10 : u === "u/s2" ? 2 : name === "one every" || name === "height" ? 0.1 : 0; // a jump of no height would end, and jump again, without end
     if (x < 0) max = 0;
     if (/^(stretch|zoom|dist)$/.test(what) && x > 0 && !["curve", "only", "when"].includes(m.role)) min = 0.1; // nothing has no size, and no camera stands in what it films
     if (u === "u/s2") min = Math.max(2, Math.round(x / 8));
