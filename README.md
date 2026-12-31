@@ -11,7 +11,9 @@ hero.library: use jump.body, trace.afterimages, camera.look_ahead
 
 The folder is `addons/gogomotion`, the classes are `Gogomotion`, `GogomotionPlayer`, `GogomotionCrowd` and so on, and the text files end in `.gogomotion`.
 
-[![A wave runs through 2760 blocks](site/plates/G3.jpg)](https://godot-gogomotion.styk.tv/algorithms-graphics.html#graphics.wave)
+[![Jumps, dashes, hits, cameras and render styles, each written as a sentence](store/reel.webp)](https://godot-gogomotion.styk.tv)
+
+[Watch the full reel](https://youtu.be/y-lYk7dh4mM) (30 seconds).
 
 **See it all move at [godot-gogomotion.styk.tv](https://godot-gogomotion.styk.tv).** Every push to `main` publishes the `site` folder there. It holds:
 
