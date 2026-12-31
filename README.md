@@ -9,8 +9,6 @@ hero.camera: always cam.pos = actor follow(120ms)
 hero.library: use jump.body, trace.afterimages, camera.look_ahead
 ```
 
-Motion visualisation credit: [Daniel Davis](https://www.linkedin.com/in/daniel-%F0%9F%94%9Cgdc-davis-36670a410/). The motion GIFs in his series of LinkedIn posts were the inspiration for this library and its site.
-
 The folder is `addons/gogomotion`, the classes are `Gogomotion`, `GogomotionPlayer`, `GogomotionCrowd` and so on, and the text files end in `.gogomotion`.
 
 [![A wave runs through 2760 blocks](site/plates/G3.jpg)](https://godot-gogomotion.styk.tv/algorithms-graphics.html#graphics.wave)
